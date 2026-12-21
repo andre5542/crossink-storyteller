@@ -32,7 +32,9 @@ jobs:
 
       - name: Install simulator libraries
         run: |
-          sudo apt-get update
+          # The runner image's packages.microsoft.com source sometimes answers
+          # 403, which fails apt-get update although the Ubuntu indexes loaded.
+          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
           sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
           # python3 is the PlatformIO penv here (no pip); the runner needs Pillow.
           uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
