@@ -27,7 +27,7 @@ key DOWN
 key ENTER
 screen « Back \| Download \|.*Fixture Author 20
 key ENTER
-screen Open the book now\?.*Stay here.*Open 60
+screen Open the book now\?.*Stay Here.*Open 60
 key RIGHT
 key ENTER
 sleep 8

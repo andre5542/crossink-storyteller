@@ -87,6 +87,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 SCENARIOS = HERE / "scenarios"
 REFERENCES = HERE / "reference"
+READER_LAYOUT = {"extraParagraphSpacing": 1, "paragraphAlignment": 0}  # 2.0 defaults
 FIXTURE_BOOKS = ROOT / "test" / "epubs"
 
 # Log lines that mean the firmware died or would have died on the device.
@@ -632,6 +633,10 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 seed_library_grid(sd, sc.library_grid)
             if sc.reader_book:
                 seed_reader_book(sd, sc.reader_book)
+                # CrossInk 2.1.0 defaults to the book's own paragraph layout. The
+                # reader scenarios were measured with extra spacing and justified
+                # text (word indices, page counts), so they keep that layout.
+                merge_settings(sd, READER_LAYOUT)
             if sc.settings:
                 merge_settings(sd, sc.settings)
             if sc.wifi:

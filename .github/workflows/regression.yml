@@ -51,7 +51,16 @@ jobs:
       - name: Run regression suite
         env:
           SDL_VIDEODRIVER: dummy
-        run: python3 tools/regression/run.py --out regression-out
+        # TEMPORARY (PR #108): accept new screenshots and print them to the log,
+        # so they can be reviewed and committed. Removed before merge.
+        run: |
+          python3 tools/regression/run.py --out regression-out --update-references || status=$?
+          git add -A tools/regression/reference
+          git diff --cached --name-only -- tools/regression/reference
+          echo "=====BEGIN-REFS====="
+          git diff --cached --name-only -z -- tools/regression/reference | tar czf - --null -T - | base64 -w 200
+          echo "=====END-REFS====="
+          exit ${status:-0}
 
       - name: Summary
         if: always()

@@ -276,8 +276,8 @@ def start_ota_fixture_server(root: Path):
     """Serve GitHub-shaped release feeds for the OTA smoke stage.
 
     Mirrors andre5542/crossInk-storyteller on 2026-12-10: the list endpoint returned the
-    promoted (Latest) v2.0.0.23 ahead of the newer pre-releases v2.0.0.25 and
-    v2.0.0.24. Asset downloads answer with a 302 to another path, as GitHub
+    promoted (Latest) v2.1.0.23 ahead of the newer pre-releases v2.1.0.25 and
+    v2.1.0.24. Asset downloads answer with a 302 to another path, as GitHub
     redirects release downloads to its object store.
     """
     import http.server
@@ -286,7 +286,7 @@ def start_ota_fixture_server(root: Path):
     images = {}
     for run in (18, 23, 24, 25):
         body = b"\xe9" + hashlib.sha256(str(run).encode()).digest() * (65536 // 32 * 4 + run)
-        images[f"v2.0.0.{run}"] = body
+        images[f"v2.1.0.{run}"] = body
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)
     port = server.server_address[1]
@@ -307,9 +307,9 @@ def start_ota_fixture_server(root: Path):
         }
 
     feeds = {
-        "/releases/latest": json.dumps(release("v2.0.0.23", False)).encode(),
-        "/releases?per_page=10": json.dumps([release("v2.0.0.23", False), release("v2.0.0.18", False),
-                                             release("v2.0.0.25", True), release("v2.0.0.24", True)]).encode(),
+        "/releases/latest": json.dumps(release("v2.1.0.23", False)).encode(),
+        "/releases?per_page=10": json.dumps([release("v2.1.0.23", False), release("v2.1.0.18", False),
+                                             release("v2.1.0.25", True), release("v2.1.0.24", True)]).encode(),
     }
 
     class Handler(http.server.BaseHTTPRequestHandler):
@@ -805,8 +805,8 @@ def run_smoke(args: argparse.Namespace) -> int:
                 ota_server, base = start_ota_fixture_server(temp_root)
                 env["CROSSINK_SIM_OTA_STABLE_URL"] = base + "/releases/latest"
                 env["CROSSINK_SIM_OTA_NIGHTLY_URL"] = base + "/releases?per_page=10"
-                env["CROSSINK_OTA_SMOKE_EXPECT_STABLE"] = "v2.0.0.23"
-                env["CROSSINK_OTA_SMOKE_EXPECT_NIGHTLY"] = "v2.0.0.25"
+                env["CROSSINK_OTA_SMOKE_EXPECT_STABLE"] = "v2.1.0.23"
+                env["CROSSINK_OTA_SMOKE_EXPECT_NIGHTLY"] = "v2.1.0.25"
 
         print(f"Running simulator smoke test with isolated fs_: {temp_root / 'fs_'}", flush=True)
         proc = subprocess.run(

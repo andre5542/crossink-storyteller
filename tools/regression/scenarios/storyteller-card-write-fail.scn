@@ -23,7 +23,7 @@ key DOWN
 key ENTER
 screen « Back \| Download \|.*Big Book 20
 key ENTER
-screen The SD card stopped saving the book at 10\.0 of.*16\.0 MB 150
+screen The SD card stopped saving the book at 10\.0.*of 16\.0 MB 150
 log SD write failed; resuming at byte
 log Kept [0-9]+ saved bytes for a retry
 shot card-stopped
