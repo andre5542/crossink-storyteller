@@ -401,8 +401,6 @@ void OpdsBookBrowserActivity::loop() {
       activateSelected();
     } else if (mappedInput.wasReleased(MappedInputManager::Button::Back)) {
       navigateBack();
-    } else if (mappedInput.wasReleased(MappedInputManager::Button::Left)) {
-      if (hasSearch() && selectorIndex == 0) launchSearch();
     }
     // Up never opens search: paging up past the top of a list only moves the
     // selection (below). Search is a row the reader selects and confirms.
@@ -848,9 +846,8 @@ void OpdsBookBrowserActivity::render(RenderLock&&) {
                                      entries[selectorIndex].selfHref.empty() && !entries[selectorIndex].indirect &&
                                      !entries[selectorIndex].unsupportedAcquisition;
       const char* confirmLabel = downloadsDirectly ? tr(STR_DOWNLOAD) : tr(STR_OPEN);
-      const char* searchLabel = (hasSearch() && selectorIndex == 0) ? tr(STR_SEARCH) : tr(STR_DIR_UP);
-      labels =
-          mappedInput.mapLabels(mappedInput.withBackArrow(tr(STR_BACK)), confirmLabel, searchLabel, tr(STR_DIR_DOWN));
+      labels = mappedInput.mapLabels(mappedInput.withBackArrow(tr(STR_BACK)), confirmLabel, tr(STR_DIR_UP),
+                                     tr(STR_DIR_DOWN));
       break;
     }
     case BrowserState::DESCRIPTION:
