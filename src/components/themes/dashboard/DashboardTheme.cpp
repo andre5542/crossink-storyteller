@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdio>
 #include <numeric>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -202,7 +203,7 @@ void formatCompactDuration(const uint32_t seconds, char* buf, const size_t len) 
   }
   const uint32_t minutes = (seconds + 30u) / 60u;
   if (minutes < 60) {
-    snprintf(buf, len, "%lu min", static_cast<unsigned long>(minutes));
+    snprintf(buf, len, "%lu%s", static_cast<unsigned long>(minutes), tr(STR_STATS_MINUTE_SUFFIX));
     return;
   }
   const uint32_t hours = minutes / 60u;
@@ -210,7 +211,8 @@ void formatCompactDuration(const uint32_t seconds, char* buf, const size_t len) 
   if (remainder == 0) {
     snprintf(buf, len, "%luh", static_cast<unsigned long>(hours));
   } else {
-    snprintf(buf, len, "%luh %lum", static_cast<unsigned long>(hours), static_cast<unsigned long>(remainder));
+    snprintf(buf, len, "%luh %lu%s", static_cast<unsigned long>(hours), static_cast<unsigned long>(remainder),
+             tr(STR_STATS_MINUTE_SUFFIX));
   }
 }
 
@@ -293,7 +295,8 @@ void drawStatsRow(const GfxRenderer& renderer, const Rect& bounds, const int y, 
 }
 
 void drawDashboardStats(const GfxRenderer& renderer, const Rect& coverRect, const BookReadingStats* stats,
-                        const float progressPercent, const bool showStats, const bool black = true) {
+                        const float progressPercent, const bool showStats, const bool black,
+                        const std::optional<uint32_t> dashboardWpm = std::nullopt) {
   const int blockH = statsBlockHeight(renderer);
   const bool showRtcStats = halClock.isAvailable();
   const int rowCount = showRtcStats ? kStatsRowCount : kStatsRowCountX4;
@@ -359,8 +362,17 @@ void drawDashboardStats(const GfxRenderer& renderer, const Rect& coverRect, cons
   }
 
   rowY = statsBlockTop(coverRect, ++rowIndex, blockH, rowCount);
-  snprintf(value, sizeof(value), "%.1f", pagesPerMinute(bookStats.totalPagesTurned, bookStats.totalReadingSeconds));
-  drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_PAGES_PER_MIN), black);
+  if (dashboardWpm) {
+    if (*dashboardWpm > 0) {
+      snprintf(value, sizeof(value), "%lu", static_cast<unsigned long>(*dashboardWpm));
+    } else {
+      snprintf(value, sizeof(value), "-");
+    }
+    drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_EST_WPM), black);
+  } else {
+    snprintf(value, sizeof(value), "%.1f", pagesPerMinute(bookStats.totalPagesTurned, bookStats.totalReadingSeconds));
+    drawStatsRow(renderer, coverRect, rowY, value, tr(STR_STATS_PAGES_PER_MIN), black);
+  }
 
   if (!showRtcStats) {
     rowY = statsBlockTop(coverRect, ++rowIndex, blockH, rowCount);
@@ -654,7 +666,11 @@ void DashboardTheme::drawRecentBookCover(GfxRenderer& renderer, Rect rect, const
   }
   TouchRegistry::getInstance().add(coverRect, 0, TouchRegistry::Cover);
 
-  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(recentBooks[0].path));
+  const auto& bookPath = recentBooks[0].path;
+  std::optional<uint32_t> estimatedWpm;
+  if (FsHelpers::hasEpubExtension(bookPath)) estimatedWpm = stats ? stats->readingSpeed.wordsPerMinute() : 0;
+  drawDashboardStats(renderer, layout.stats, stats, progressPercent, showBookStatsForPath(bookPath), true,
+                     estimatedWpm);
   drawBookText(renderer, layout.text, recentBooks[0], currentChapterTitle);
   if (SETTINGS.shouldTrackReadingStats()) drawFooterStats(renderer, layout.footer, globalStats);
 }

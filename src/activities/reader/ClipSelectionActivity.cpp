@@ -13,6 +13,7 @@
 #include "ClipSelectionPaging.h"
 #include "CrossPointSettings.h"
 #include "MappedInputManager.h"
+#include "ReaderRefreshScope.h"
 #include "ReaderRuling.h"
 #include "ReaderUtils.h"
 #include "activities/ActivityResult.h"
@@ -577,7 +578,7 @@ void ClipSelectionActivity::render(RenderLock&&) {
     GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
   }
 
-  renderer.displayBuffer();
+  ReaderUtils::displayTextSelection(renderer);
 }
 
 bool ClipSelectionActivity::switchToPage(const int pageIdx) {

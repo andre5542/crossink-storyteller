@@ -17,7 +17,8 @@ class JpegToBmpConverter {
   static bool jpegFileToBmpStreamInternal(FsFile& jpegFile, Print& bmpOut, int targetWidth, int targetHeight,
                                           bool oneBit, bool crop = true, bool adaptiveContain = false,
                                           ImageToneProfile toneProfile = ImageToneProfile::Legacy,
-                                          const JpegThumbnailTarget* second = nullptr, size_t minFreeHeap = 0);
+                                          const JpegThumbnailTarget* second = nullptr,
+                                          MonoDither monoDither = MonoDither::Atkinson, size_t minFreeHeap = 0);
 
  public:
   // Free heap a small thumbnail (a catalog cover of about 120x180) needs before
@@ -33,5 +34,6 @@ class JpegToBmpConverter {
   // Convert with custom target size (for thumbnails)
   // Convert to 1-bit BMP (black and white only, no grays) for fast home screen rendering
   static bool jpegFileTo1BitBmpStreamWithSize(FsFile& jpegFile, Print& bmpOut, int targetMaxWidth, int targetMaxHeight,
-                                              bool adaptiveContain = false, size_t minFreeHeap = 0);
+                                              bool adaptiveContain = false,
+                                              MonoDither monoDither = MonoDither::Atkinson, size_t minFreeHeap = 0);
 };

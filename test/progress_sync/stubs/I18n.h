@@ -14,6 +14,7 @@ enum {
   STR_STORYTELLER_BOOK_NOT_FOUND,
   STR_STORYTELLER_LINK_EXPIRED,
   STR_SYNC_FAILED_MSG,
+  STR_SYNC_SD_ERROR,
   STR_UNKNOWN_ERROR
 };
 inline const char* tr(int) { return "test"; }

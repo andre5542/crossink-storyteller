@@ -38,19 +38,22 @@ enum Row : uint8_t {
   ROW_AUTHENTICATE,
   ROW_INCLUDE_STATS,
   ROW_INCLUDE_CLIPPINGS,
+  ROW_INCLUDE_BOOKMARKS,
   ROW_SYNC_NEWER,
   ROW_SYNC_OLDER,
   ROW_AUTO_SYNC,
   ROW_WAKE_SLEEP_SYNC,
+  ROW_SYNC_ON_SLEEP,
   ROW_DOCUMENT_MATCHING,
   ROW_SEND_METADATA,
   ROW_COUNT
 };
 constexpr StrId ROW_LABELS[ROW_COUNT] = {
-    StrId::STR_USERNAME,        StrId::STR_PASSWORD,        StrId::STR_SYNC_SERVER_URL,   StrId::STR_SERVER_TYPE,
-    StrId::STR_CUSTOM_HEADER_1, StrId::STR_CUSTOM_HEADER_2, StrId::STR_SIGN_UP,           StrId::STR_AUTHENTICATE,
-    StrId::STR_READING_STATS,   StrId::STR_CLIPPINGS,       StrId::STR_SYNC_NEWER,        StrId::STR_SYNC_OLDER,
-    StrId::STR_AUTO_SYNC,       StrId::STR_SYNC_WAKE_SLEEP, StrId::STR_DOCUMENT_MATCHING, StrId::STR_SEND_METADATA};
+    StrId::STR_USERNAME,          StrId::STR_PASSWORD,        StrId::STR_SYNC_SERVER_URL, StrId::STR_SERVER_TYPE,
+    StrId::STR_CUSTOM_HEADER_1,   StrId::STR_CUSTOM_HEADER_2, StrId::STR_SIGN_UP,         StrId::STR_AUTHENTICATE,
+    StrId::STR_READING_STATS,     StrId::STR_CLIPPINGS,       StrId::STR_BOOKMARKS,       StrId::STR_SYNC_NEWER,
+    StrId::STR_SYNC_OLDER,        StrId::STR_AUTO_SYNC,       StrId::STR_SYNC_WAKE_SLEEP, StrId::STR_SYNC_ON_SLEEP,
+    StrId::STR_DOCUMENT_MATCHING, StrId::STR_SEND_METADATA};
 // getOpenCloseSync() order.
 constexpr StrId OPEN_CLOSE_CHOICES[] = {StrId::STR_OFF, StrId::STR_SYNC_ON_OPEN, StrId::STR_SYNC_ON_CLOSE,
                                         StrId::STR_SYNC_ON_BOTH};
@@ -287,6 +290,38 @@ void KOReaderSettingsActivity::handleSelection() {
       requestUpdate();
       break;
     }
+    case ROW_INCLUDE_BOOKMARKS:
+      // Bookmark sync uses CrossPoint Sync's API, which KOSync and Storyteller servers lack.
+      if (!KOREADER_STORE.hasCredentials() || KOREADER_STORE.getServerType() == KOReaderServerType::KOSYNC ||
+          KOREADER_STORE.isStoryteller())
+        return;
+      KOREADER_STORE.setSyncBookmarks(!KOREADER_STORE.getSyncBookmarks());
+      if (!KOREADER_STORE.saveToFile()) LOG_ERR("KOSync", "Cannot save bookmark sync setting");
+      requestUpdate();
+      break;
+    case ROW_SYNC_ON_SLEEP: {
+      if (!KOREADER_STORE.hasCredentials()) return;
+      const auto save = [this](bool enabled) {
+        KOREADER_STORE.setSyncOnSleep(enabled);
+        if (!KOREADER_STORE.saveToFile()) LOG_ERR("KOSync", "Cannot save sleep sync setting");
+        requestUpdate();
+      };
+      if (KOREADER_STORE.getSyncOnSleep()) {
+        save(false);
+        break;
+      }
+
+      auto confirmation = makeUniqueNoThrow<ConfirmationActivity>(renderer, mappedInput, std::string{},
+                                                                  tr(STR_SYNC_ON_SLEEP_REQUIREMENT));
+      if (!confirmation) {
+        LOG_ERR("KOSync", "Cannot allocate sleep sync confirmation");
+        break;
+      }
+      startActivityForResult(std::move(confirmation), [save](const ActivityResult& result) {
+        if (!result.isCancelled) save(true);
+      });
+      break;
+    }
     case ROW_SYNC_NEWER:
     case ROW_SYNC_OLDER: {
       const bool newer = selectedIndex == ROW_SYNC_NEWER;
@@ -406,6 +441,23 @@ void KOReaderSettingsActivity::fillRow(const uint16_t row, fui::ListItem& item) 
         item.toggle = true;
         item.toggleChecked =
             row == ROW_INCLUDE_STATS ? KOREADER_STORE.getSyncStats() : KOREADER_STORE.getSyncClippings();
+      }
+      break;
+    case ROW_INCLUDE_BOOKMARKS:
+      if (KOREADER_STORE.getServerType() == KOReaderServerType::KOSYNC || KOREADER_STORE.isStoryteller()) {
+        rowValue = tr(STR_REQUIRES_CROSSPOINT_SYNC);
+        item.enabled = false;
+        break;
+      }
+      [[fallthrough]];
+    case ROW_SYNC_ON_SLEEP:
+      if (needsCredentials) {
+        rowValue = tr(STR_SET_CREDENTIALS_FIRST);
+        item.enabled = false;
+      } else {
+        item.toggle = true;
+        item.toggleChecked =
+            row == ROW_SYNC_ON_SLEEP ? KOREADER_STORE.getSyncOnSleep() : KOREADER_STORE.getSyncBookmarks();
       }
       break;
     case ROW_SYNC_NEWER:
