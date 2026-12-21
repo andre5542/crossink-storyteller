@@ -74,6 +74,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-failed-rows` | One book refused during a slow Download all: its row shows `Failed` mid-run and after the run (not `Queued`), and Resume retries it |
 | `storyteller-failed-download-all-cursor` | A Download all where every book fails, then Back: the Storyteller menu gains `Resume downloads` and the cursor stays on All books |
 | `storyteller-sleep-sync` | Sync on Sleep in a downloaded Storyteller book: the position is sent, `Progress synced` shows, then `Sleeping...` replaces it, then the sleep screen |
+| `storyteller-download-stall` | A server that sends half a book and goes quiet: the download stops after three silent tries (about 3 minutes) with `The connection dropped partway through` |
 | `storyteller-700-paging` (slow) | Every page of a 706-book list forward and back over a server-page boundary, memory stays flat |
 | `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German. Tagged `network`, not `gate`: a PR that adds a string fails it until the catalog is published after the merge, so CI reports it without blocking |
 | `ota-both-channels` | Check for Updates on Stable and Nightly, download and sha256 check (the firmware's OTA smoke stage) |
