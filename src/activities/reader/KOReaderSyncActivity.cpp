@@ -652,7 +652,8 @@ void KOReaderSyncActivity::finishComparison(const KOReaderSyncClient::Error resu
       statusMessage = completed && extrasResult.stats == StatsUploadClient::Result::Ok
                           ? tr(STR_SYNC_COMPLETION_UPLOADED)
                           : tr(STR_DONE);
-      if (smartSyncEnabled()) markAutoReturn();
+      // Sync Newer Silently and Sync Older Never is what CrossInk calls Smart Sync.
+      if (KOREADER_STORE.getSyncBehavior() == KOReaderSyncBehavior::SMART) markAutoReturn();
       requestUpdate(true);
       return;
     }
