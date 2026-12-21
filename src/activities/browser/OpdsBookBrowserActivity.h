@@ -149,19 +149,16 @@ class OpdsBookBrowserActivity final : public Activity {
   void pushHistory();
   std::string currentPath;
   std::string searchTemplate;
-  std::string searchBaseUrl;  // Final feed/descriptor URL; templates remain unencoded until expansion.
-  // The last linked OpenSearch description fetched this visit and what it gave
-  // (an empty template: it failed). Catalogs such as Project Gutenberg link the
-  // same description from every page, and a 404 one cost a TLS handshake per
-  // page; a few short strings held for the visit avoid that.
-  std::string searchDescriptionUrl;
-  std::string searchDescriptionTemplate;
-  std::string searchDescriptionBase;
+  std::string searchDescriptionUrl;  // Resolved against the feed, fetched only when searching.
+  std::string searchBaseUrl;         // Final feed/descriptor URL; templates remain unencoded until expansion.
   int selectorIndex = 0;
   std::string errorMessage;
   std::string statusMessage;
   size_t downloadProgress = 0;
   size_t downloadTotal = 0;
+  freeink::ui::Rect downloadProgressRect{};
+  freeink::ui::Rect lastDownloadProgressRect{};
+  GfxRenderer::Orientation lastDownloadOrientation{};
 
   OpdsCatalogClient catalogClient;
   OpdsServer server;            // Copied at construction — safe even if the store changes during browsing
@@ -443,10 +440,12 @@ class OpdsBookBrowserActivity final : public Activity {
   // Retry on a failed download's error screen: the same book again from its
   // saved part when one is kept, otherwise back to the catalog.
   void retryAfterDownloadError();
+  bool hasSearch() const { return !searchTemplate.empty() || !searchDescriptionUrl.empty(); }
+  bool ensureSearchTemplate();
   void launchSearch();
   // Fork: search is offered on a list's first page only; later pages start
   // with the previous-page row.
-  bool searchOnFirstPage() const { return !searchTemplate.empty() && !hasPrevPageRow; }
+  bool searchOnFirstPage() const { return hasSearch() && !hasPrevPageRow; }
   void addSearchRow();
   void performSearch(const std::string& query);
   bool preventAutoSleep() override;

@@ -38,7 +38,7 @@ screen « Back \| Download \| Next Book \| Storyteller 20
 heap-min-free 60000
 heap-min-block 50000
 key ENTER
-screen Open the book now\?.*Stay here.*Open 60
+screen Open the book now\?.*Stay Here.*Open 60
 key BACK
 screen Downloaded 20
 key ENTER

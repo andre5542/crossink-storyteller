@@ -65,7 +65,7 @@ key LEFT
 screen Block Font Sizes 20
 shot desc-prev
 key ENTER
-screen Open the book now\?.*Block Font.*Stay here.*Open 60
+screen Open the book now\?.*Block Font.*Stay Here.*Open 60
 key BACK
 screen Download all \(19\).*Downloaded.*Block Font Sizes 20
 shot list-after-download

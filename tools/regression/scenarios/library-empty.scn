@@ -5,7 +5,7 @@ key BACK
 screen Browse Files
 key DOWN
 key ENTER
-screen Library.*No recent books
+screen Library.*No Recent Books
 shot library
 key LEFT
 screen Sort By:.*Title.*Author

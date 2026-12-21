@@ -17,7 +17,7 @@ key RIGHT
 key RIGHT
 key RIGHT
 screen Check for Updates
-key DOWN x9
+key DOWN x10
 key ENTER
 screen WiFi Networks.*regression-wifi 30
 key ENTER

@@ -122,10 +122,11 @@ Result download(const std::string&, const std::string&, Cancel, void*) { return 
 // store and retry flow; no test code substitutes the merge implementation.
 int StatsUploadClient::lastHttpCode = 0;
 struct StatsUploadClient::Impl {};
-StatsUploadClient::StatsUploadClient(Relay* relay) : relay(relay) {}
+StatsUploadClient::StatsUploadClient(Relay* relay, Cancel cancel, void* context, const uint32_t timeoutMs)
+    : relay(relay), cancel(cancel), cancelContext(context), timeoutMs(timeoutMs) {}
 StatsUploadClient::~StatsUploadClient() = default;
 void StatsUploadClient::close() {}
-Result StatsUploadClient::put(const char*, const char* payload, unsigned, bool, const char*) {
+Result StatsUploadClient::put(const char*, const char* payload, unsigned, unsigned, const char*) {
   if (offline) return Result::Network;
   ++putCount;
   JsonDocument request;
