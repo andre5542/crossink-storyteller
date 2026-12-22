@@ -86,10 +86,9 @@ inline const Fixture* find(const std::vector<Fixture>& all, const std::string& c
 inline bool isFeed(const Fixture& fixture) {
   if (fixture.name == "search-description" || fixture.name == "download-start") return false;
   const auto& type = fixture.contentType;
-  return fixture.status == 200 && (type.find("atom+xml") != std::string::npos ||
-                                   type.find("opds+json") != std::string::npos ||
-                                   type.find("application/xml") != std::string::npos ||
-                                   type.find("text/xml") != std::string::npos);
+  return fixture.status == 200 &&
+         (type.find("atom+xml") != std::string::npos || type.find("opds+json") != std::string::npos ||
+          type.find("application/xml") != std::string::npos || type.find("text/xml") != std::string::npos);
 }
 
 // A feed run through the browser's parser, written in pieces of `chunk`
@@ -102,6 +101,7 @@ struct ParsedFeed {
   std::string searchTemplate;
   std::string searchDescriptionUrl;
   std::string nextPageUrl;
+  std::string prevPageUrl;
   int32_t totalResults = -1;
 };
 
@@ -121,6 +121,7 @@ inline ParsedFeed parseFeed(const std::string& body, size_t chunk = 1460) {
   result.searchTemplate = parser.getSearchTemplate();
   result.searchDescriptionUrl = parser.getSearchDescriptionUrl();
   result.nextPageUrl = parser.getNextPageUrl();
+  result.prevPageUrl = parser.getPrevPageUrl();
   result.totalResults = parser.getTotalResults();
   return result;
 }

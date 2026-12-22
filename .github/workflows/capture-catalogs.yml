@@ -12,11 +12,6 @@ on:
         type: choice
         options: [all, gutenberg, standard-ebooks, gallica]
         default: all
-  # TEMPORARY, first capture only: GitHub offers a manual start only once the
-  # workflow is on main. Removed before review.
-  push:
-    branches: [test/recorded-catalogs]
-    paths: [.github/workflows/capture-catalogs.yml]
 
 permissions:
   contents: write  # only to push the catalog-captures branch
@@ -26,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CATALOG: ${{ inputs.catalog || 'standard-ebooks' }}
+      CATALOG: ${{ inputs.catalog }}
     steps:
       - uses: actions/checkout@v6
 
