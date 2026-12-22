@@ -51,6 +51,23 @@ allocation (resolve the addresses with `addr2line -C -f -e .pio/build/simulator/
 | `CROSSPOINT_SIM_NET_LATENCY_MS` / `_TLS_HANDSHAKE_MS` | 30 / 700 | Estimate. |
 | `CROSSPOINT_SIM_SD_READ_KBPS` / `_SD_WRITE_KBPS` | 1200 / 400 | Estimate for SPI SD through SdFat. `0` turns a throttle off. |
 
+The wolfSSL figures above are higher than a home server costs. Measured on
+wolfSSL 5.7.2 with the X3/X4 build's flags and patches, compiled 32-bit on a PC
+with a counting allocator, against OpenSSL servers (the C3's hardware SHA and
+AES are not part of that, so a reader may differ a little):
+
+| Server certificate | Handshake peak, not checked | Handshake peak, checked | Largest block |
+| --- | --- | --- | --- |
+| Home authority, P-256, TLS 1.3 | 15.9 KB | 18.6 KB | 1.3 KB |
+| Home authority, RSA 2048, TLS 1.3 | 19.2 KB | 22.0 KB | 5.4 KB |
+| Self-signed, RSA 4096, TLS 1.3 | 22.2 KB | 26.7 KB | 5.4 KB |
+| P-256 under a P-384 and an RSA 4096 authority (as Let's Encrypt), TLS 1.3 | 15.9 KB | 38.6 KB | 6.4 KB |
+| Home authorities above, TLS 1.2 | 29.9 KB | 30.3-30.6 KB | 6.4 KB |
+
+An open connection holds 4-5 KB, and 6-7 KB while a body arrives in 2 KB
+records. A server that ignores the reader's request for 2 KB records makes that
+21 KB, in one 16.4 KB block. Sizes are in thousands of bytes.
+
 Every variable can also come from a `KEY=VALUE` file named by
 `CROSSPOINT_SIM_DEVICE_PROFILE`. `tools/device-rig/calibrate_heap.py` writes
 one from a real reader's serial log (see `tools/device-rig/README.md`).
@@ -99,6 +116,8 @@ close a flow comes to the limit.
 | Boot to home | 134 KB / 131 KB | 130 KB / 125 KB |
 | Storyteller "Download all" (18 books incl. a 24 MB EPUB, then a 300-book collection) | 76 KB / 72 KB | 80 KB / 76 KB |
 | Check for Updates (network boot, Wi-Fi) | 94 KB free, 64.5 KB largest with Wi-Fi up | - |
+| Storyteller over HTTPS with a checked home certificate: browse, sign in, cover, download, sync on sleep | 75 KB / 64.5 KB (plain HTTP: 90 KB / 64.5 KB) | - |
+| Self-test over HTTPS with a checked home certificate | 35 KB / 30 KB (plain HTTP: 50 KB / 44 KB) | - |
 | OPDS: Project Gutenberg over HTTPS, browse and download | 51 KB / 48 KB | - |
 | Settings > Download Languages > German (live GitHub catalog over TLS) | 47 KB / 46 KB | 43 KB / 43 KB |
 | `run_simulator_smoke_test.py --online-updates --device-limits` | 29 KB | 58 KB (failed at 34 KB largest block before the settings-capacity fix) |

@@ -269,6 +269,7 @@ if(NODE_EXECUTABLE)
     COMMAND ${NODE_EXECUTABLE} --test ${REPO_ROOT}/scripts/test_web_files.cjs)
 endif()
 add_subdirectory(progress_sync)
+add_subdirectory(server_certificate)
 add_subdirectory(sleep_progress_policy)
 add_test(NAME WebDavCredentialsRegression
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_webdav_credentials.py)

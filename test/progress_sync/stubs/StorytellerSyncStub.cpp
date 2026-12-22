@@ -11,3 +11,13 @@ Error getProgress(const std::string&, const KOReaderMetadata*, KOReaderProgress&
 
 Error updateProgress(const KOReaderProgress&) { return KOReaderSyncClient::SERVER_ERROR; }
 }  // namespace StorytellerSync
+
+// The trust policy has its own test (test/server_certificate).
+#include "ServerCertificate.h"
+
+namespace ServerCertificate {
+Mode apply(freeink::SecureHttpClient& http, const std::string&) {
+  http.setInsecure();
+  return Mode::NotApplicable;
+}
+}  // namespace ServerCertificate
