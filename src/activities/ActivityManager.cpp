@@ -1696,7 +1696,8 @@ bool ActivityManager::prepareSleepPlugins(bool quickResume, bool fromReaderOrHom
   for (auto& activity : stackActivities) activity->prepareForSleep();
   if (currentActivity) currentActivity->prepareForSleep();
   const std::string book = getCurrentBookPath();
-  pluginevents::queueSleep(book.c_str(), getScreenshotInfo().progressPercent);
+  const ScreenshotInfo info = getScreenshotInfo();
+  pluginevents::queueSleep(book.c_str(), info.progressPercent, info.endProgressPercent);
   if (powerManager.getBatteryPercentage() < 20) return false;
 
   // Built-in screens don't need downloaded artwork. Book pages and Home have

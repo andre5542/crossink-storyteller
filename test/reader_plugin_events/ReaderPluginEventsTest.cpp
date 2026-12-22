@@ -2,7 +2,9 @@
 
 #include <cassert>
 #include <cstdio>
+#include <map>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "activities/RenderLock.h"
@@ -13,6 +15,7 @@ namespace {
 bool renderBusy = false;
 unsigned int lockAttempts = 0;
 std::vector<pluginevents::Event> emitted;
+std::map<std::string, std::string> lastVars;
 }  // namespace
 // Model the real RenderLock contract: a blocking acquisition while the renderer
 // owns it is an error in this test, rather than hanging the test indefinitely.
@@ -27,7 +30,11 @@ RenderLock::~RenderLock() {
 }
 namespace pluginevents {
 bool anySubscriber(Event) { return true; }
-void emit(Event event, const Var*, size_t) { emitted.push_back(event); }
+void emit(Event event, const Var* vars, size_t count) {
+  emitted.push_back(event);
+  lastVars.clear();
+  for (size_t i = 0; i < count; ++i) lastVars[vars[i].key] = vars[i].value;
+}
 }  // namespace pluginevents
 
 int main() {
@@ -49,8 +56,11 @@ int main() {
     assert(lockAttempts == attempts && emitted.size() == 1);
     renderBusy = false;
     RenderLock exitLock;
-    events.exit(book, 10);
+    events.exit(book, 10, 12);
     assert(emitted.size() == 2 && emitted[1] == pluginevents::Event::ReaderExit);
+    // Progress plugins need both ends of the visible page (Readeck uses end_percent).
+    assert(lastVars.size() == 3 && lastVars["book"] == book);
+    assert(lastVars["percent"] == "10" && lastVars["end_percent"] == "12");
   }
   emitted.clear();
   {
@@ -61,7 +71,7 @@ int main() {
     renderBusy = false;
     // Leaving before a deferred poll still delivers open before exit.
     RenderLock exitLock;
-    events.exit(book, 20);
+    events.exit(book, 20, 100);
     assert(emitted.size() == 2);
     assert(emitted[0] == pluginevents::Event::ReaderOpen);
     assert(emitted[1] == pluginevents::Event::ReaderExit);

@@ -2916,7 +2916,8 @@ void EpubReaderActivity::onExit() {
     sleepSyncBook->path = epub->getPath();
     sleepSyncBook->progressSafe = progressSaved;
   }
-  pluginEvents.exit(getCurrentBookPath(), getScreenshotInfo().progressPercent);
+  const ScreenshotInfo exitInfo = getScreenshotInfo();
+  pluginEvents.exit(getCurrentBookPath(), exitInfo.progressPercent, exitInfo.endProgressPercent);
 
   // Reset orientation back to portrait for the rest of the UI
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -10396,7 +10397,18 @@ ScreenshotInfo EpubReaderActivity::getScreenshotInfo() const {
       if (pct < 0) pct = 0;
       if (pct > 100) pct = 100;
       info.progressPercent = pct;
+      // 100 only on the last page of a fully laid-out last chapter: rounding must not
+      // report a long book finished early.
+      const bool lastPage = currentSpineIndex == epub->getSpineItemsCount() - 1 && !section->isBuilding() &&
+                            !section->isPartial() && info.currentPage >= totalPages;
+      const float chapterEnd = std::min(1.0f, static_cast<float>(info.currentPage) / static_cast<float>(totalPages));
+      const int endPct = static_cast<int>(epub->calculateProgress(currentSpineIndex, chapterEnd) * 100.0f);
+      info.endProgressPercent = lastPage ? 100 : std::clamp(endPct, 0, 99);
     }
+  }
+  // The end-of-book screen sits one past the last chapter and has no section.
+  if (epub && epub->getSpineItemsCount() > 0 && currentSpineIndex >= epub->getSpineItemsCount()) {
+    info.endProgressPercent = 100;
   }
   return info;
 }

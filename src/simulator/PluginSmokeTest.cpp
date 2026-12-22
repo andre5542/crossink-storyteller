@@ -567,7 +567,7 @@ struct PluginCatalogSmokeTest {
                   "long-path session dropped");
           for (int i = 0; i < 5; ++i) pluginevents::emit(pluginevents::Event::ReaderOpen, vars, 2);
           for (int i = 0; i < 6; ++i) pluginevents::emit(pluginevents::Event::ReaderExit, vars, 2);
-          pluginevents::queueSleep("/Books/Fixture.txt", 25);
+          pluginevents::queueSleep("/Books/Fixture.txt", 25, 26);
           require(
               Storage.readFileToString("TEST", outbox, 8192, after) && after.find("sleep.enter") != std::string::npos,
               "sleep event missing before deferred delivery");

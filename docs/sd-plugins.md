@@ -79,6 +79,20 @@ Some plugins work in the background after setup and have no catalog to open.
 Downloaded books appear in their chosen folder. If a book is missing from
 Library, choose **Refresh Library** or look in **Browse Files**.
 
+### Example: articles saved in Readeck
+
+[Readeck](https://readeck.org/) is a self-hosted read-later server, and the
+[Readeck plugin](https://github.com/TranquilMarmot/crosspoint-readeck) puts its
+articles on the reader. Open `Plugins > Readeck`, pick a list or a tag, and
+select an article to download it to the `Readeck` folder on the SD card.
+
+<img src="./images/plugins/readeck-browse.png" width="700" alt="The Readeck plugin: lists and tags, unread articles, and a finished download" />
+
+Articles open like any other book, without Wi-Fi. When you close one, or let the
+reader sleep on it, how far you read goes back to Readeck.
+
+<img src="./images/plugins/readeck-article.png" width="700" alt="Two articles open in the reader, with a picture and a code sample" />
+
 ## Update, disable, or remove a plugin
 
 - **Update:** Open Plugin Hub and use its update option when available. Follow

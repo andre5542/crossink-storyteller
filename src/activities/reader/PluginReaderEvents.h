@@ -14,7 +14,7 @@ class PluginReaderEvents {
   // Callers of poll/flush/exit hold RenderLock (including sleep preparation).
   void poll(const std::string& book);
   void flush(const std::string& book);
-  void exit(const std::string& book, int percent);
+  void exit(const std::string& book, int percent, int endPercent);
 
  private:
   ReaderSession session;
