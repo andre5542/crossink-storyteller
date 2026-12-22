@@ -78,6 +78,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-700-paging` (slow) | Every page of a 706-book list forward and back over a server-page boundary, memory stays flat |
 | `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German. Tagged `network`, not `gate`: a PR that adds a string fails it until the catalog is published after the merge, so CI reports it without blocking |
 | `ota-both-channels` | Check for Updates on Stable and Nightly, download and sha256 check (the firmware's OTA smoke stage) |
+| `self-test` | `Settings > System > Advanced > Self-test` with a linked Storyteller server and Wi-Fi off: it asks for Wi-Fi, then each check shows a result (Wi-Fi, SD card write and read speed, the Storyteller server, `storyteller.local` on port 8001, free memory, battery), the report saved to `/crossink-selftest.txt` has a line per check, and `Rerun` runs again without asking for Wi-Fi |
 | `ota-retry` | Check for Updates against a feed that cannot be reached: `Update failed` offers Retry, and Retry checks again |
 
 Storyteller scenarios start `scripts/mock_storyteller_server.py` on a free

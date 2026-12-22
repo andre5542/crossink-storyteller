@@ -1172,9 +1172,9 @@ inline std::vector<SettingInfo> buildSystemSettingsParentList(const std::vector<
 inline std::vector<SettingInfo> buildSystemAdvancedSettingsList(const std::vector<SettingInfo>& allSettings) {
   std::vector<SettingInfo> settings;
 #if FREEINK_DEVICE_EEGO_A4
-  settings.reserve(6);
+  settings.reserve(7);
 #else
-  settings.reserve(5);
+  settings.reserve(6);
 #endif
   addSettingByKey(settings, allSettings, "wifiTransmitPower");
   addSettingByKey(settings, allSettings, "batteryLogging");
@@ -1186,6 +1186,8 @@ inline std::vector<SettingInfo> buildSystemAdvancedSettingsList(const std::vecto
   if (BatteryGaugeReadout::available()) {
     settings.push_back(SettingInfo::Action(StrId::STR_BATTERY_CURRENT, SettingAction::BatteryCurrent));
   }
+  // Wi-Fi, SD card, Storyteller server, memory and battery checks with a report.
+  settings.push_back(SettingInfo::Action(StrId::STR_SELF_TEST, SettingAction::SelfTest));
 #if FREEINK_DEVICE_EEGO_A4
   settings.push_back(SettingInfo::Action(StrId::STR_EEGO_DISPLAY_CALIBRATION, SettingAction::EegoDisplayCalibration));
 #endif

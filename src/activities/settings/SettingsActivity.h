@@ -48,6 +48,7 @@ enum class SettingAction {
   ReleaseNotes,
   About,
   BatteryCurrent,
+  SelfTest,
   PrepareBooksCharging,
   SystemDevice,
   SystemAdvanced,
