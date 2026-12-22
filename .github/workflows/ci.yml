@@ -145,25 +145,39 @@ jobs:
           done
           ls -l "$RUNNER_TEMP"/*.bin
 
-      - name: Build stand-in apps and the install tool
+      # An ESP-IDF 4.4 bootloader (Arduino-ESP32 2.0.17), as in the local
+      # runs. eenk's own ESP-IDF 5.x bootloader stops in QEMU before it loads
+      # any app, with or without the shim, so it only gets a report below.
+      - name: Build stand-in apps, the install tool and a bootloader
         run: |
           set -euo pipefail
-          cd test/other_firmware/emulator
-          ./build.sh "$RUNNER_TEMP/emu"
+          test/other_firmware/emulator/build.sh "$RUNNER_TEMP/emu"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/emu/bootloader.elf" \
+            https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/sdk/esp32c3/bin/bootloader_dio_80m.elf
+          python3 -m esptool --chip esp32c3 elf2image --flash-mode dio --flash-freq 80m --flash-size 16MB \
+            -o "$RUNNER_TEMP/emu/bootloader.bin" "$RUNNER_TEMP/emu/bootloader.elf"
 
       - name: Shim in QEMU, stand-in apps
         run: >-
           python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
-          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --bootloader "$RUNNER_TEMP/emu/bootloader.bin" --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
           --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/emu/standin_B.bin"
           --patch-tool "$RUNNER_TEMP/emu/patch_image" --verbose
 
       - name: Shim in QEMU, real eenk
         run: >-
           python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
-          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --bootloader "$RUNNER_TEMP/emu/bootloader.bin" --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
           --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/x3x4-firmware.bin"
           --other-tag "" --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 20 --verbose
+
+      - name: Shim in QEMU, eenk's own bootloader (report only)
+        continue-on-error: true
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/emu/standin_B.bin"
+          --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 6 --verbose
 
       # Report only: what the latest releases of other X3 firmwares weigh and
       # whether the shim fits them (docs/other-firmware.md, candidates).

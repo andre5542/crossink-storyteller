@@ -144,7 +144,7 @@ def main():
     p.add_argument("--bios", help="directory with esp32c3-rom.bin, if not built in")
     p.add_argument("--bootloader", help="bootloader image (flash offset 0)")
     p.add_argument("--partitions", help="partition table image (flash offset 0x8000)")
-    p.add_argument("--factory", help="a merged factory image to take both from")
+    p.add_argument("--factory", help="a merged factory image to take whichever of the two is not given from")
     p.add_argument("--crossink", required=True)
     p.add_argument("--other", required=True)
     p.add_argument("--patch-tool", required=True)
@@ -154,15 +154,19 @@ def main():
     p.add_argument("--seconds", type=float, default=12)
     p.add_argument("--verbose", action="store_true")
     args = p.parse_args()
-    if args.factory:
-        factory = open(args.factory, "rb").read()
-        args.bootloader_bytes = factory[:0x8000].rstrip(b"\xff")
-        args.partitions_bytes = factory[0x8000:0x9000]
-    elif args.bootloader and args.partitions:
+    factory = open(args.factory, "rb").read() if args.factory else None
+    if args.bootloader:
         args.bootloader_bytes = open(args.bootloader, "rb").read()
-        args.partitions_bytes = open(args.partitions, "rb").read()
+    elif factory:
+        args.bootloader_bytes = factory[:0x8000]
     else:
-        sys.exit("give --factory, or --bootloader and --partitions")
+        sys.exit("give --bootloader or --factory")
+    if args.partitions:
+        args.partitions_bytes = open(args.partitions, "rb").read()
+    elif factory:
+        args.partitions_bytes = factory[0x8000:0x9000]
+    else:
+        sys.exit("give --partitions or --factory")
     check_partitions(args.partitions_bytes)
 
     with tempfile.TemporaryDirectory() as workdir:
