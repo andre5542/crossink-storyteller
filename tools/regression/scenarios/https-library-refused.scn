@@ -1,0 +1,20 @@
+# A server whose certificate does not match gets nothing from the reader: the
+# library does not open, and no user name or password is sent.
+@tags gate https
+@storyteller --virtual 3
+@tls other-ca
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Retry \|.*Error: \| Can.t reach server 90
+log wolfSSL request failed: https://localhost 5

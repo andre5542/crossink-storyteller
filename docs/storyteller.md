@@ -40,6 +40,42 @@ Notes:
 - Changing the server address or type, or entering a different username or
   password, removes the link.
 
+## HTTPS
+
+Storyteller itself speaks plain HTTP. If a reverse proxy in front of it serves
+HTTPS, enter its `https://` address in **Sync Server URL**. Sync, the library,
+downloads and covers then travel encrypted. Plain `http://` addresses work as
+before.
+
+By default the reader does **not** check the server's certificate, so HTTPS
+hides the traffic but does not prove which server answers. To have it checked:
+
+1. Get the certificate of the authority that signed your server's certificate,
+   as a PEM text file (it starts with `-----BEGIN CERTIFICATE-----`). For Caddy
+   with `tls internal` that is `pki/authorities/local/root.crt` in Caddy's data
+   folder; for a self-signed certificate it is the certificate itself; for a
+   public one it is the authority's root. Copy only certificates, never a key.
+2. Save it as `sync-server-ca.pem` in the top folder of the SD card, 8 KB at
+   most. It can hold several certificates.
+3. Run **Settings > System > Advanced > Self-test**. The Storyteller server row
+   says `certificate checked`.
+
+![Self-test with a checked certificate, and with one that does not match](images/storyteller/https-self-test.png)
+
+From then on, the reader refuses that server when the certificate does not
+match, has expired, or was issued to another name, and sends it nothing. Things
+to know:
+
+- The address must be a name in the certificate, such as `storyteller.local`.
+  A certificate for an IP address is refused.
+- If `sync-server-ca.pem` cannot be read, the server is refused too. Delete the
+  file and restart the reader to go back to unchecked HTTPS.
+- Restart the reader after replacing the file.
+- Certificates have dates, so the reader sets its clock over Wi-Fi first when
+  it does not know the time.
+- Only the sync server is checked. Other catalogs, plugins and font downloads
+  are not.
+
 ## Browse and download
 
 Once Storyteller is set up, **File Transfer > Storyteller** opens your library.
@@ -141,6 +177,9 @@ nearby CrossInk reader; see [Reading Stats Sync](reading-stats-sync.md).
 - **The link address does not open on the phone**: the phone must reach the
   same address as the reader. If Storyteller reports `localhost` or `0.0.0.0`,
   the reader shows the address you entered instead.
+- **"Can't reach server" with an `https://` address**: run
+  **Settings > System > Advanced > Self-test**. It tells a refused certificate
+  (`Refused: certificate does not match`) from a server that does not answer.
 - **"This book is not in your Storyteller library"**: download the book from
   the Storyteller menu, or give both copies the same title.
 - **"Your Storyteller link has expired"** (usually after a month): choose

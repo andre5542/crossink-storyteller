@@ -1,0 +1,21 @@
+# Nothing listens at the https address: "No answer", not a certificate problem.
+@tags gate https
+@storyteller
+@tls down
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Check for Updates
+key DOWN x4
+key ENTER
+screen Advanced.*Battery Current \| Self-test 10
+key DOWN x5
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Report \| Saved to /crossink-selftest\.txt 60
+sd-file /crossink-selftest.txt ^\[FAIL\] Storyteller server: No answer \(error -[0-9]+\)$

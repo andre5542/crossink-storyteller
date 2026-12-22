@@ -8,6 +8,7 @@
 #include <Logging.h>
 #include <Memory.h>
 #include <SecureHttpClient.h>
+#include <ServerCertificate.h>
 #include <SyncLog.h>
 #include <TransferWriteCheckpoint.h>
 #include <mbedtls/base64.h>
@@ -172,7 +173,7 @@ StatsUploadClient::Result StatsUploadClient::putBody(const char* endpoint, const
   }
   // Do not follow redirects or send Basic credentials: this API only needs
   // the x-auth headers. Reuse the existing KOReader TLS policy.
-  http.setInsecure();
+  ServerCertificate::apply(http, KOREADER_STORE.getBaseUrl());
   http.setTimeout(timeoutMs);
   if (!http.begin(KOREADER_STORE.getBaseUrl() + endpoint)) {
     LOG_ERR("StatsSync", "Invalid server URL");
@@ -303,7 +304,7 @@ StatsUploadClient::Result StatsUploadClient::get(const char* endpoint, const cha
     LOG_ERR("StatsSync", "Insufficient memory for download");
     return request.finish(Result::LowMemory);
   }
-  http.setInsecure();
+  ServerCertificate::apply(http, KOREADER_STORE.getBaseUrl());
   http.setTimeout(timeoutMs);
   if (!http.begin(KOREADER_STORE.getBaseUrl() + endpoint)) return request.finish(Result::Network);
   http.addHeader("Accept", "application/json");
@@ -366,7 +367,7 @@ StatsUploadClient::Result StatsUploadClient::probe(const bool trustHtml) {
     LOG_ERR("StatsSync", "Insufficient memory for capability probe");
     return request.finish(Result::LowMemory);
   }
-  http.setInsecure();
+  ServerCertificate::apply(http, KOREADER_STORE.getBaseUrl());
   http.setTimeout(15000);
   if (!http.begin(KOREADER_STORE.getBaseUrl() + "/api/v1/stats/summary")) {
     LOG_ERR("StatsSync", "Invalid server URL");
@@ -440,7 +441,7 @@ StatsUploadClient::Result StatsUploadClient::downloadStreak() {
   char endpoint[48];
   const int tz = -(int(SETTINGS.clockUtcOffsetQ) - 48) * 15;
   snprintf(endpoint, sizeof(endpoint), "/api/v1/stats/streak?tz=%d", tz);
-  http.setInsecure();
+  ServerCertificate::apply(http, KOREADER_STORE.getBaseUrl());
   http.setTimeout(15000);
   if (!http.begin(KOREADER_STORE.getBaseUrl() + endpoint)) {
     LOG_ERR("StatsSync", "Invalid streak server URL");

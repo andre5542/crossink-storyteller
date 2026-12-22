@@ -12,6 +12,7 @@
 #include <Logging.h>
 #include <Memory.h>
 #include <SecureHttpClient.h>
+#include <ServerCertificate.h>
 #include <WiFi.h>
 
 #include <algorithm>
@@ -288,7 +289,7 @@ void SelfTestActivity::probeHttp(const char* url, Row& out) const {
     return;
   }
   freeink::SecureHttpClient http;
-  http.setInsecure();
+  const auto certificate = ServerCertificate::apply(http, url);
   http.setTimeout(HTTP_TIMEOUT_MS);
   if (!http.begin(url)) {
     LOG_ERR(TAG, "Bad URL: %s", url);
@@ -306,11 +307,25 @@ void SelfTestActivity::probeHttp(const char* url, Row& out) const {
   http.end();
   if (status <= 0) {
     out.result = Result::Fail;
-    snprintf(out.detail, sizeof(out.detail), tr(STR_SELF_TEST_NO_ANSWER_FORMAT), status);
+    if (certificate == ServerCertificate::Mode::Unreadable) {
+      snprintf(out.detail, sizeof(out.detail), tr(STR_SELF_TEST_CERT_FILE_FORMAT), ServerCertificate::PATH);
+    } else if (certificate == ServerCertificate::Mode::Checked && ServerCertificate::wasRefused(url, HTTP_TIMEOUT_MS)) {
+      LOG_ERR(TAG, "The server's certificate does not match %s", ServerCertificate::PATH);
+      snprintf(out.detail, sizeof(out.detail), "%s", tr(STR_SELF_TEST_CERT_REFUSED));
+    } else {
+      snprintf(out.detail, sizeof(out.detail), tr(STR_SELF_TEST_NO_ANSWER_FORMAT), status);
+    }
     return;
   }
   out.result = status >= 500 ? Result::Warn : Result::Pass;
-  snprintf(out.detail, sizeof(out.detail), tr(STR_SELF_TEST_HTTP_FORMAT), status, ms);
+  const int length = snprintf(out.detail, sizeof(out.detail), tr(STR_SELF_TEST_HTTP_FORMAT), status, ms);
+  if (certificate == ServerCertificate::Mode::NotApplicable || length < 0 ||
+      static_cast<size_t>(length) >= sizeof(out.detail)) {
+    return;
+  }
+  snprintf(out.detail + length, sizeof(out.detail) - length, ", %s",
+           certificate == ServerCertificate::Mode::Checked ? tr(STR_SELF_TEST_CERT_CHECKED)
+                                                           : tr(STR_SELF_TEST_CERT_UNCHECKED));
 }
 
 void SelfTestActivity::checkServer(Row& out) const {

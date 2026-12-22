@@ -18,6 +18,7 @@
 
 #include "KOReaderCredentialStore.h"
 #include "Memory.h"
+#include "ServerCertificate.h"
 
 namespace StorytellerSync {
 namespace {
@@ -150,7 +151,7 @@ int send(const char* method, const std::string& url, const char* contentType, co
     return -1;
   }
   freeink::SecureHttpClient http;
-  http.setInsecure();
+  ServerCertificate::apply(http, url);
   if (!http.begin(url)) {
     LOG_ERR(TAG, "Bad URL: %s", url.c_str());
     file.close();
