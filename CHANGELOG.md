@@ -65,6 +65,7 @@
 
 ### Fixed
 
+- EPUBs moved to `Read` are marked as finished (CrossInk #1042).
 - A cover that stops being made partway no longer leaves an incomplete picture behind (CrossInk, adapted from CrossPoint #4926).
 - Reading progress reaches Readeck when you also read other books. The reader ignored the plugin's request to hear about its own articles only (`require_meta`, as in CrossPoint), so closing any other book queued an update Readeck refused, and every article read after it waited behind that one. Updates already stuck this way are dropped at the next sync.
 - `Auto Sync` leaves saved articles and other plugin downloads alone, and no longer shows `Progress sync failed` for a book your Storyteller server doesn't have. It said so for several seconds each time you opened or closed a Readeck article. `Fetch Progress` and `Push Progress` still say why they can't sync such a book.
