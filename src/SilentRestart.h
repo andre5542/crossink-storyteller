@@ -18,6 +18,7 @@ enum class NetworkBootTarget : uint32_t {
   MANAGE_FONTS = 7,
   DOWNLOAD_ASSETS = 8,
   PLUGINS = 9,
+  OTHER_FIRMWARE = 10,  // payload: the row of the firmware to download
 };
 
 constexpr bool isNetworkBootTargetValue(const uint32_t value) {
@@ -30,6 +31,7 @@ constexpr bool isNetworkBootTargetValue(const uint32_t value) {
     case NetworkBootTarget::MANAGE_FONTS:
     case NetworkBootTarget::DOWNLOAD_ASSETS:
     case NetworkBootTarget::PLUGINS:
+    case NetworkBootTarget::OTHER_FIRMWARE:
       return true;
   }
   return false;
@@ -42,7 +44,8 @@ static_assert(isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::FILE_TRANSFER)) &&
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::MANAGE_FONTS)) &&
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::DOWNLOAD_ASSETS)) &&
-                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::PLUGINS)),
+                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::PLUGINS)) &&
+                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::OTHER_FIRMWARE)),
               "Every network boot target must pass RTC target validation");
 
 // The next silent restart draws no "Loading" popup: the screen still shows

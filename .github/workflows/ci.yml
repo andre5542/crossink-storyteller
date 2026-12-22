@@ -94,10 +94,134 @@ jobs:
       #   and CrossInk 2.1.0's Bulgarian pack holds about 65.4 KB of translations,
       #   more than a 64 KB language slot takes, so it fails to install. That
       #   comes from CrossInk, not this fork.
+      # test/other_firmware also runs on the latest eenk release for the X3/X4
+      # when it can be downloaded; without it that one case is skipped.
+      - name: Fetch eenk for the Other Firmware test
+        run: |
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/x3x4-firmware.bin" \
+              https://github.com/t0mg/eenk/releases/latest/download/x3x4-firmware.bin; then
+            echo "EENK_FIRMWARE=$RUNNER_TEMP/x3x4-firmware.bin" >> "$GITHUB_ENV"
+            ls -l "$RUNNER_TEMP/x3x4-firmware.bin"
+          else
+            echo "::notice::eenk release not reachable; OtherFirmware.RealEenkImage is skipped"
+          fi
+
+      # The three firmwares the Other Firmware list downloads, each held to the
+      # SHA-256 its own latest release gives, as the reader does. A release that
+      # stops giving a checksum, or no longer fits, shows here first.
+      - name: Fetch the Other Firmware list's releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          list=""
+          while read -r repo asset; do
+            info=$(gh api "repos/$repo/releases/latest" \
+              --jq ".tag_name as \$t | .assets[] | select(.name == \"$asset\") | \"\(\$t) \(.size) \(.digest) \(.browser_download_url)\"") || true
+            read -r tag size digest url <<< "$info" || true
+            echo "$repo: ${tag:-no release} $asset ${size:-?} bytes ${digest:-no digest}"
+            file="$RUNNER_TEMP/$(basename "$repo").bin"
+            if [ -n "${url:-}" ] && curl -fsSL --retry 3 -o "$file" "$url"; then
+              list="$list $file=${digest#sha256:}"
+            else
+              echo "::notice::$repo not reachable; left out of OtherFirmware.RealCatalogImages"
+            fi
+          done <<'LIST'
+          t0mg/eenk x3x4-firmware.bin
+          trilwu/crosspet firmware.bin
+          smalltomatowater-boop/crosspoint-reader-x3 firmware.bin
+          LIST
+          echo "CATALOG_FIRMWARE=$list" >> "$GITHUB_ENV"
+
       - name: Run native tests
         run: >-
           ctest --test-dir build-tests --output-on-failure -j"$(nproc)"
           -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$'
+
+  return-shim:
+    # The "Other Firmware" return shim (tools/return-shim): the generated blobs
+    # must match shim.c, and the shim must boot in Espressif's ESP32-C3 QEMU,
+    # behind a real ESP-IDF bootloader, both on stand-in apps and on eenk.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-unknown-elf libssl-dev libsdl2-2.0-0 libslirp0 libgcrypt20
+          pip install esptool==5.7.0
+
+      - name: Generated shim headers match tools/return-shim/shim.c
+        run: python3 tools/return-shim/build.py --check
+
+      - name: Fetch Espressif QEMU and eenk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=$(gh api repos/espressif/qemu/releases/latest \
+            --jq '.assets[] | select(.name | test("^qemu-riscv32-softmmu-.*x86_64-linux-gnu\\.tar\\.xz$")) | .browser_download_url')
+          echo "QEMU: $url"
+          curl -fsSL --retry 3 "$url" | tar -xJ -C "$RUNNER_TEMP"
+          echo "QEMU=$(find "$RUNNER_TEMP/qemu" -name qemu-system-riscv32 -type f | head -1)" >> "$GITHUB_ENV"
+          for f in x3x4-firmware.bin x3x4-firmware-factory.bin; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/t0mg/eenk/releases/latest/download/$f"
+          done
+          ls -l "$RUNNER_TEMP"/*.bin
+
+      # An ESP-IDF 4.4 bootloader (Arduino-ESP32 2.0.17), as in the local
+      # runs. eenk's own ESP-IDF 5.x bootloader stops in QEMU before it loads
+      # any app, with or without the shim, so it only gets a report below.
+      - name: Build stand-in apps, the install tool and a bootloader
+        run: |
+          set -euo pipefail
+          test/other_firmware/emulator/build.sh "$RUNNER_TEMP/emu"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/emu/bootloader.elf" \
+            https://raw.githubusercontent.com/espressif/arduino-esp32/2.0.17/tools/sdk/esp32c3/bin/bootloader_dio_80m.elf
+          python3 -m esptool --chip esp32c3 elf2image --flash-mode dio --flash-freq 80m --flash-size 16MB \
+            -o "$RUNNER_TEMP/emu/bootloader.bin" "$RUNNER_TEMP/emu/bootloader.elf"
+
+      - name: Shim in QEMU, stand-in apps
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --bootloader "$RUNNER_TEMP/emu/bootloader.bin" --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/emu/standin_B.bin"
+          --patch-tool "$RUNNER_TEMP/emu/patch_image" --verbose
+
+      - name: Shim in QEMU, real eenk
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --bootloader "$RUNNER_TEMP/emu/bootloader.bin" --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/x3x4-firmware.bin"
+          --other-tag "" --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 20 --verbose
+
+      - name: Shim in QEMU, eenk's own bootloader (report only)
+        continue-on-error: true
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/emu/standin_B.bin"
+          --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 6 --verbose
+
+      # The other two firmwares of the list (OtherFirmwareCatalog.cpp), as eenk
+      # above: held Right must hand back to CrossInk at once. What each does
+      # without a button depends on hardware QEMU lacks, so this only reports.
+      - name: Shim in QEMU, the list's other firmwares (report only)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for repo in trilwu/crosspet smalltomatowater-boop/crosspoint-reader-x3; do
+            echo "== $repo"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/cand.bin" \
+              "https://github.com/$repo/releases/latest/download/firmware.bin" || continue
+            python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU" \
+              --bootloader "$RUNNER_TEMP/emu/bootloader.bin" --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin" \
+              --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/cand.bin" \
+              --other-tag "" --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 20 --verbose || true
+          done
 
   build:
     # Firmware artifacts are validated on pull requests; release builds stay

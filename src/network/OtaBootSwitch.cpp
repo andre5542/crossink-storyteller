@@ -11,7 +11,9 @@ uint32_t computeSeqCrc(uint32_t seq) {
   return esp_rom_crc32_le(UINT32_MAX, reinterpret_cast<const uint8_t*>(&seq), kOtaSeqCrcLen);
 }
 
-bool switchTo(const esp_partition_t* dest) {
+bool switchTo(const esp_partition_t* dest) { return switchTo(dest, kOtaImgNew); }
+
+bool switchTo(const esp_partition_t* dest, const uint32_t otaState) {
   if (!dest || dest->type != ESP_PARTITION_TYPE_APP || dest->subtype < ESP_PARTITION_SUBTYPE_APP_OTA_0 ||
       dest->subtype > ESP_PARTITION_SUBTYPE_APP_OTA_0 + 1) {
     return false;
@@ -64,7 +66,7 @@ bool switchTo(const esp_partition_t* dest) {
   SelectEntry next = {};
   next.ota_seq = newSeq;
   memset(next.seq_label, 0xFF, sizeof(next.seq_label));
-  next.ota_state = kOtaImgNew;
+  next.ota_state = otaState;
   next.crc = computeSeqCrc(next.ota_seq);
 
   // Write to the OTHER slot (so the bootloader sees a higher seq there).

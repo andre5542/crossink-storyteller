@@ -71,6 +71,15 @@ Collections, Reading status, Series and Authors. (2.0.0.52)
 
 ## Other additions
 
+- **Other Firmware** in `Settings > System`: download eenk (interactive
+  stories), CrossPet or Typewriter (a text editor for Bluetooth keyboards), or
+  use a `.bin` file of your own, and run it from the reader's spare slot without
+  removing CrossInk. Hold the front Right button while turning the reader on to
+  come back. See [Other Firmware](other-firmware.md).
+
+<img src="./images/other-firmware/list.png" height="400" alt="Other Firmware: eenk installed, CrossPet and Typewriter not downloaded, and a file on the SD card" />
+<img src="./images/other-firmware/detail.png" height="400" alt="eenk on the SD card, with Start and Update, and how to come back to CrossInk" />
+
 - **Self-test** in `Settings > System > Advanced`: Wi-Fi, the SD card's speed,
   the Storyteller server and `storyteller.local`, free memory and the battery,
   saved to `/crossink-selftest.txt`. (Nightly 2.1.0.61)

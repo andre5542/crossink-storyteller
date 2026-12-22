@@ -24,9 +24,10 @@ struct __attribute__((packed)) SelectEntry {
 };
 static_assert(sizeof(SelectEntry) == 32, "SelectEntry must be 32 bytes");
 
-constexpr uint32_t kOtaImgNew = 0;      // ESP_OTA_IMG_NEW
-constexpr uint32_t kOtaImgInvalid = 3;  // ESP_OTA_IMG_INVALID
-constexpr uint32_t kOtaImgAborted = 4;  // ESP_OTA_IMG_ABORTED
+constexpr uint32_t kOtaImgNew = 0;                  // ESP_OTA_IMG_NEW
+constexpr uint32_t kOtaImgUndefined = 0xFFFFFFFFu;  // ESP_OTA_IMG_UNDEFINED: no rollback handling
+constexpr uint32_t kOtaImgInvalid = 3;              // ESP_OTA_IMG_INVALID
+constexpr uint32_t kOtaImgAborted = 4;              // ESP_OTA_IMG_ABORTED
 constexpr size_t kOtaSeqCrcLen = 4;
 
 // CRC32-LE over the 4-byte ota_seq, init UINT32_MAX. Matches IDF and web flasher.
@@ -39,5 +40,10 @@ uint32_t computeSeqCrc(uint32_t seq);
 //
 // Returns true on success.
 bool switchTo(const esp_partition_t* dest);
+
+// Same, with the entry's ota_state. "Other firmware" uses kOtaImgUndefined:
+// its return shim later marks the entry ABORTED by clearing bits, which only
+// works from all-ones.
+bool switchTo(const esp_partition_t* dest, uint32_t otaState);
 
 }  // namespace ota_boot

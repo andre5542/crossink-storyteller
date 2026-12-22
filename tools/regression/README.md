@@ -84,6 +84,11 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `https-download-sync` | A whole Storyteller round over https with a checked certificate: library, book page, download, open, position sent on sleep, with memory floors |
 | `https-library-refused` | The library stays closed when the server's certificate does not match |
 | `ota-retry` | Check for Updates against a feed that cannot be reached: `Update failed` offers Retry, and Retry checks again |
+| `other-firmware` | Settings > System > Other Firmware with a file of one's own: choose a `.bin` on the card, Start copies it into the (simulated) spare slot and restarts back into CrossInk, then the list reads Installed and a second Start copies nothing |
+| `other-firmware-download` | The download list over https: eenk downloads although the first two transfers stop partway, `Update` finds nothing newer, Start and back, and CrossInk's sign-in file survives the stay |
+| `other-firmware-update` | An older CrossPet on the card: a cancelled download keeps it, Update replaces it, and a release too large for the slot is refused before any download |
+| `other-firmware-refused` | No answer (three tries), a file that does not match its release's checksum, and a release without a checksum: each says so and keeps nothing |
+| `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |
 
 Storyteller scenarios start `scripts/mock_storyteller_server.py` on a free
 port with the EPUBs in `test/epubs` and link the reader to it.

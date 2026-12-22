@@ -120,10 +120,12 @@ inline esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return ESP_SLEEP_
 #include "activities/settings/KOReaderAuthActivity.h"
 #include "activities/settings/KOReaderSettingsActivity.h"
 #include "activities/settings/OtaUpdateActivity.h"
+#include "activities/settings/OtherFirmwareActivity.h"
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
 #include "components/icons/tablerFilledIcons.h"
 #include "fontIds.h"
+#include "network/OtherFirmware.h"
 #include "network/UsbSerialFileTransfer.h"
 #ifndef SIMULATOR
 #include "WifiCredentialStore.h"
@@ -1861,6 +1863,8 @@ void setup() {
   // I2C light capabilities must be known before settings validate saved gestures.
   // Apply brightness and wake policy only after the saved settings are loaded.
   Frontlight.initializeHardware();
+  // Before anything reads them: files another firmware may have rewritten.
+  other_firmware::restoreSharedFiles();
   SETTINGS.loadFromFile();
 #if FREEINK_DEVICE_EEGO_A4
   // Up + Down resets EEGO, so every boot must restore touch as the recovery path.
@@ -2102,6 +2106,18 @@ void setup() {
           launched = true;
         } else {
           LOG_ERR("MAIN", "OOM: asset downloads after minimal boot");
+        }
+        break;
+      }
+      case NetworkBootTarget::OTHER_FIRMWARE: {
+        if (snapshotPayload >= other_firmware::kCatalogSize) break;
+        auto firmware =
+            makeUniqueNoThrow<OtherFirmwareActivity>(renderer, mappedInputManager, static_cast<int>(snapshotPayload));
+        if (firmware) {
+          activityManager.replaceActivity(std::move(firmware));
+          launched = true;
+        } else {
+          LOG_ERR("MAIN", "OOM: Other Firmware after minimal boot");
         }
         break;
       }

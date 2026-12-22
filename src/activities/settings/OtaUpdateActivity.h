@@ -28,6 +28,8 @@ class OtaUpdateActivity : public Activity {
   unsigned int lastUpdaterPercentage = UNINITIALIZED_PERCENTAGE;
   StrId failureMessage = StrId::STR_UPDATE_FAILED;
   OtaUpdater updater;
+  // The spare slot holds the "Other firmware", which this update overwrites.
+  bool replacesOtherFirmware = false;
 
   void onWifiSelectionComplete(bool success);
   void runUpdateInstall();
