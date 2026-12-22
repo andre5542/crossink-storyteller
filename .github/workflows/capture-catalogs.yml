@@ -6,6 +6,12 @@ name: Capture catalog responses
 # catalog-captures branch, to read through before any becomes a fixture.
 on:
   workflow_dispatch:
+    inputs:
+      catalog:
+        description: Which catalog to ask
+        type: choice
+        options: [all, gutenberg, standard-ebooks, gallica]
+        default: all
   # TEMPORARY, first capture only: GitHub offers a manual start only once the
   # workflow is on main. Removed before review.
   push:
@@ -19,26 +25,29 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      CATALOG: ${{ inputs.catalog || 'standard-ebooks' }}
     steps:
       - uses: actions/checkout@v6
 
-      - name: Capture as the X3
+      - name: Capture Project Gutenberg as the X3 and as the Storyteller server
+        if: contains(fromJSON('["all", "gutenberg"]'), env.CATALOG)
         run: |
-          set -u
-          out=captures/crossink
           python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ --search dickens \
-            --extra "search-query=https://www.gutenberg.org/ebooks/search.opds/?query=dickens" --out "$out" || true
-          python3 scripts/capture_opds_fixtures.py standard-ebooks https://standardebooks.org/feeds/opds --search austen \
-            --extra new-releases=https://standardebooks.org/feeds/atom/new-releases --out "$out" || true
-          python3 scripts/capture_opds_fixtures.py gallica https://gallica.bnf.fr/opds --search hugo --out "$out" || true
-
-      - name: Capture as the Storyteller server
-        run: |
-          set -u
-          out=captures/storyteller
+            --extra "search-query=https://www.gutenberg.org/ebooks/search.opds/?query=dickens" --out captures/crossink
           python3 scripts/capture_opds_fixtures.py gutenberg \
-            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --out "$out" \
-            --user-agent Storyteller --accept "application/atom+xml, application/xml;q=0.9, */*;q=0.1" || true
+            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --out captures/storyteller \
+            --user-agent Storyteller --accept "application/atom+xml, application/xml;q=0.9, */*;q=0.1"
+
+      - name: Capture Standard Ebooks as the X3
+        if: contains(fromJSON('["all", "standard-ebooks"]'), env.CATALOG)
+        run: |
+          python3 scripts/capture_opds_fixtures.py standard-ebooks https://standardebooks.org/feeds/opds --search austen \
+            --extra new-releases=https://standardebooks.org/feeds/atom/new-releases --out captures/crossink
+
+      - name: Capture Gallica as the X3
+        if: contains(fromJSON('["all", "gallica"]'), env.CATALOG)
+        run: python3 scripts/capture_opds_fixtures.py gallica https://gallica.bnf.fr/opds --search hugo --out captures/crossink
 
       # Kept apart from the code: an orphan branch that holds only the latest
       # captures. Nothing reads it but the person who picks fixtures from it.

@@ -79,7 +79,8 @@ def fetch(url: str, accept: str | None = None, preview_only: bool = False) -> di
             current = urllib.parse.urljoin(current, location)
             time.sleep(DELAY_S / 2)
             continue
-        limit = DOWNLOAD_PREVIEW if preview_only else MAX_BODY
+        # A page sent in place of the book is kept whole: it says why.
+        limit = DOWNLOAD_PREVIEW if preview_only and "html" not in content_type else MAX_BODY
         body = response.read(limit)
         response.close()
         return {
