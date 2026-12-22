@@ -28,6 +28,7 @@ prefix = r'''
 #include <vector>
 #include <Memory.h>
 #include <XmlParserUtils.h>
+#include "util/GutenbergCatalog.h"
 #include "util/OpdsFeedError.h"
 #include <algorithm>
 #include <cassert>
@@ -316,6 +317,21 @@ int main() {
   browser.searchTemplate = "../search?q={searchTerms}&page={startPage?}";
   browser.performSearch("new book");
   assert(HttpDownloader::requestedUrl == "http://opds.example/catalog/search?q=new%20book&page=");
+  // Gutenberg links a search description its site no longer has: search goes
+  // straight to the site's own address. Its feeds number items, not pages.
+  HttpDownloader::response = "<feed><link rel='search' type='application/opensearchdescription+xml' "
+      "href='https://www.gutenberg.org/catalog/osd-books.xml'/>"
+      "<link rel='previous' href='/ebooks/search.opds/?sort_order=downloads'/>"
+      "<itemsPerPage>25</itemsPerPage><startIndex>26</startIndex>"
+      "<entry><title>Elsewhere</title><link type='application/atom+xml' href='https://social.example/gutenberg'/></entry>"
+      "<entry><title>Book</title><link type='application/atom+xml' href='/ebooks/1.opds'/></entry></feed>";
+  browser.fetchFeed("https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads&start_index=26");
+  assert(browser.pageFirstItem == 25);
+  assert(browser.entryCount == 2 && browser.hasPrevPageRow && browser.entries[1].title == "Book");
+  const auto callsBeforeGutenbergSearch = HttpDownloader::urls.size();
+  browser.performSearch("jane austen");
+  assert(HttpDownloader::urls.size() == callsBeforeGutenbergSearch + 1);
+  assert(HttpDownloader::requestedUrl == "https://www.gutenberg.org/ebooks/search.opds/?query=jane%20austen");
   HttpDownloader::response = "<feed>" + book + "<link rel='search' type='application/opensearchdescription+xml' href='../search/description.xml'/></feed>";
   HttpDownloader::documents["http://opds.example/search/description.xml"] = {
     "<OpenSearchDescription><Url type='application/atom+xml' template='results?q={searchTerms}'/></OpenSearchDescription>",

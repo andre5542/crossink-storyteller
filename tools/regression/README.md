@@ -42,6 +42,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `settings-tour` | Every Settings tab and System > Device |
 | `library-empty` | Library, Sort and Menu popups |
 | `clip-hold-step` | Clipping selection with the buttons: with `Clipping Hold Moves By` set to Paragraph, holding Down jumps paragraph by paragraph, a single press moves one line, and after marking the start a hold ends on the paragraph's last word and saves |
+| `plugin-reading-progress` | A fixture plugin gets `percent` and `end_percent` when a book closes (first and last page) and when the reader sleeps on the last page |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
 | `clip-hold-line` | Clipping selection with the default step (Line): holding the front Right button moves the cursor one line at a time instead of word by word, holding Left moves back a line, and after marking the start a hold extends the selection line by line and saves |
@@ -79,6 +80,9 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German. Tagged `network`, not `gate`: a PR that adds a string fails it until the catalog is published after the merge, so CI reports it without blocking |
 | `ota-both-channels` | Check for Updates on Stable and Nightly, download and sha256 check (the firmware's OTA smoke stage) |
 | `self-test` | `Settings > System > Advanced > Self-test` with a linked Storyteller server and Wi-Fi off: it asks for Wi-Fi, then each check shows a result (Wi-Fi, SD card write and read speed, the Storyteller server, `storyteller.local` on port 8001, free memory, battery), the report saved to `/crossink-selftest.txt` has a line per check, and `Rerun` runs again without asking for Wi-Fi |
+| `https-self-test-*` | Self-test against an https sync server: a certificate the authority on the card signed (`checked`), no authority on the card (`unchecked`), another authority (`other-ca`), a certificate for another name (`wrong-name`), a file that is not a certificate (`bad-file`), nobody listening (`server-down`). Each names its own result |
+| `https-download-sync` | A whole Storyteller round over https with a checked certificate: library, book page, download, open, position sent on sleep, with memory floors |
+| `https-library-refused` | The library stays closed when the server's certificate does not match |
 | `ota-retry` | Check for Updates against a feed that cannot be reached: `Update failed` offers Retry, and Retry checks again |
 | `other-firmware` | Settings > System > Other Firmware: nothing chosen, choose a `.bin` on the card, Start copies it into the (simulated) spare slot and restarts back into CrossInk, then the screen reads Ready and a second Start copies nothing |
 | `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |

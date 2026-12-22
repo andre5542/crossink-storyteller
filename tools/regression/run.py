@@ -49,6 +49,12 @@ Header lines, before the first step:
   @timeout 300                 the whole scenario's limit in seconds (default 240)
   @storyteller <mock args>     start scripts/mock_storyteller_server.py (fixture books
                                from test/epubs) and link the reader to it
+  @tls <mode>                  with @storyteller: serve https as `localhost`, with throwaway
+                               certificates made for the run. Modes: no-file (nothing on the
+                               card), trusted (the right authority in /sync-server-ca.pem),
+                               other-ca (a different authority there), wrong-name (the right
+                               authority, a certificate for another name), bad-file (not a
+                               certificate), down (trusted, but no server is listening)
   @auto-sync <triggers>        with @storyteller: the account's automatic sync triggers
                                (1 open, 2 close, 4 wake, 8 sleep; add them up), and
                                the open test network saved as a known network
@@ -57,6 +63,9 @@ Header lines, before the first step:
   @library-grid <count>        put <count> fixture books on the card, all in recent books,
                                with the library showing them as a grid
   @reader-book <fixture.epub>  put one fixture book on the card as the only recent book
+  @plugin-events <event>...    install a fixture plugin subscribed to these firmware events
+                               and turn Plugins on; its queue is
+                               /plugins/regression-events/events.jsonl (nothing answers it)
   @settings <json object>      merge these values into the reader's settings file
   @wifi                        offer one open Wi-Fi network
   @ota-fixture                 serve GitHub-shaped release feeds for Check for Updates
@@ -304,6 +313,7 @@ class Scenario:
     storyteller: list | None = None
     wifi: bool = False
     auto_sync: int = 0
+    tls: str = ""
     ota_fixture: bool = False
     env: dict = field(default_factory=dict)
     known_issue: str = ""
@@ -312,6 +322,7 @@ class Scenario:
     reader_book: str = ""
     firmware: list = field(default_factory=list)  # (sd path, project name, version)
     sd_text: list = field(default_factory=list)  # (sd path, contents)
+    plugin_events: list = field(default_factory=list)
     settings: dict = field(default_factory=dict)
     smoke: list | None = None
     steps: list = field(default_factory=list)  # (line number, text)
@@ -333,6 +344,10 @@ def load_scenario(path: Path) -> Scenario:
             elif head == "storyteller":
                 sc.storyteller = rest.split()
                 sc.wifi = True
+            elif head == "tls":
+                if rest not in TLS_MODES:
+                    raise ValueError(f"{path.name}:{number}: unknown @tls mode {rest}")
+                sc.tls = rest
             elif head == "auto-sync":
                 sc.auto_sync = int(rest)
             elif head == "opds":
@@ -347,6 +362,8 @@ def load_scenario(path: Path) -> Scenario:
             elif head == "firmware":
                 sd_path, name, version = rest.split()
                 sc.firmware.append((sd_path, name, version))
+            elif head == "plugin-events":
+                sc.plugin_events = rest.split()
             elif head == "settings":
                 sc.settings.update(json.loads(rest))
             elif head == "wifi":
@@ -370,6 +387,8 @@ def load_scenario(path: Path) -> Scenario:
 
 # --------------------------------------------------------------------------
 # Fixtures
+
+TLS_MODES = ("no-file", "trusted", "other-ca", "wrong-name", "bad-file", "down")
 
 
 def free_port() -> int:
@@ -403,6 +422,35 @@ def start_storyteller(args: list, work: Path, out: Path):
         proc.kill()
         raise StepFailure("mock Storyteller server did not start")
     return proc, f"http://127.0.0.1:{port}"
+
+
+def make_certificates(folder: Path, name: str) -> dict:
+    """A throwaway authority, a certificate it signs for `name`, and a second,
+    unrelated authority. Made for each run, so no key is kept in the repository."""
+    folder.mkdir()
+
+    def openssl(*args: str) -> None:
+        subprocess.run(["openssl", *args], cwd=folder, check=True, capture_output=True)
+
+    for authority in ("ca", "other-ca"):
+        openssl("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "2",
+                "-subj", f"/CN=Regression {authority}", "-keyout", f"{authority}.key", "-out", f"{authority}.pem")
+    openssl("req", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-subj", f"/CN={name}",
+            "-keyout", "server.key", "-out", "server.csr")
+    (folder / "server.ext").write_text(f"subjectAltName=DNS:{name}\nbasicConstraints=CA:FALSE\n")
+    openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-days", "2",
+            "-extfile", "server.ext", "-out", "server.pem")
+    return {"ca": folder / "ca.pem", "other-ca": folder / "other-ca.pem", "cert": folder / "server.pem",
+            "key": folder / "server.key"}
+
+
+def seed_server_certificate(sd: Path, mode: str, certificates: dict) -> None:
+    """The authority the reader checks the sync server against."""
+    path = sd / "sync-server-ca.pem"
+    if mode == "bad-file":
+        path.write_text("not a certificate\n")
+    elif mode != "no-file":
+        shutil.copy2(certificates["other-ca" if mode == "other-ca" else "ca"], path)
 
 
 def seed_storyteller_account(sd: Path, base_url: str, auto_sync: int = 0) -> None:
@@ -482,6 +530,15 @@ def seed_firmware(sd: Path, entries: list) -> None:
         dest = sd / sd_path.lstrip("/")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(make_app_image(name, version))
+
+
+def seed_event_plugin(sd: Path, events: list) -> None:
+    """A plugin subscribed to `events`. Port 9 answers nothing, so events stay in its queue."""
+    plugin = sd / "plugins" / "regression-events"
+    plugin.mkdir(parents=True, exist_ok=True)
+    (plugin / "manifest.json").write_text(json.dumps({"name": "regression-events", "title": "Regression events"}))
+    (plugin / "device.json").write_text(json.dumps({"events": {
+        name: {"request": {"method": "POST", "url": "http://127.0.0.1:9/"}} for name in events}}))
 
 
 def merge_settings(sd: Path, values: dict) -> None:
@@ -694,13 +751,28 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 # reader scenarios were measured with extra spacing and justified
                 # text (word indices, page counts), so they keep that layout.
                 merge_settings(sd, READER_LAYOUT)
+            if sc.plugin_events:
+                seed_event_plugin(sd, sc.plugin_events)
+                merge_settings(sd, {"pluginsEnabled": 1})
             if sc.settings:
                 merge_settings(sd, sc.settings)
             if sc.wifi:
                 env.setdefault("CROSSPOINT_SIM_WIFI_NETWORKS", "regression-wifi:-40:open")
             if sc.storyteller is not None:
-                server, base = start_storyteller(sc.storyteller, work, out)
+                mock_args = list(sc.storyteller)
+                if sc.tls:
+                    certificates = make_certificates(work / "certificates",
+                                                     "elsewhere.test" if sc.tls == "wrong-name" else "localhost")
+                    seed_server_certificate(sd, sc.tls, certificates)
+                    mock_args += ["--tls-cert", str(certificates["cert"]), "--tls-key", str(certificates["key"])]
+                server, base = start_storyteller(mock_args, work, out)
                 helpers.append(server)
+                if sc.tls:
+                    # A certificate is issued to a name, so the reader uses one.
+                    base = base.replace("http://127.0.0.1", "https://localhost")
+                if sc.tls == "down":
+                    server.kill()
+                    server.wait()
                 seed_storyteller_account(sd, base, sc.auto_sync)
                 if sc.opds:
                     seed_opds_catalog(sd, base)

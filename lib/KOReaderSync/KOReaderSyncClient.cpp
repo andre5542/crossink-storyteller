@@ -32,6 +32,7 @@
 #include "KOReaderCredentialStore.h"
 #include "KOReaderXPath.h"
 #include "Memory.h"
+#include "ServerCertificate.h"
 #include "StorytellerSync.h"
 #include "SyncJsonAllocator.h"
 
@@ -240,7 +241,7 @@ KOReaderSyncClient::Error readProgressResponse(const std::string& url, JsonDocum
     complete = store(reinterpret_cast<const uint8_t*>(body.c_str()), body.length());
 #else
     freeink::SecureHttpClient http;
-    http.setInsecure();
+    ServerCertificate::apply(http, url);
     if (!http.begin(url)) {
       LOG_ERR("KOSync", "Bad response URL");
       return Client::NETWORK_ERROR;
@@ -394,7 +395,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::authenticate() {
   return request.finish(SERVER_ERROR);
 #else
   freeink::SecureHttpClient http;
-  http.setInsecure();
+  ServerCertificate::apply(http, url);
   if (!http.begin(url)) {
     LOG_ERR("KOSync", "Bad URL: %s", url.c_str());
     return request.finish(NETWORK_ERROR);
@@ -484,7 +485,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::createUser() {
   serializeJson(doc, body);
 
   freeink::SecureHttpClient http;
-  http.setInsecure();
+  ServerCertificate::apply(http, url);
   if (!http.begin(url)) {
     LOG_ERR("KOSync", "Bad URL: %s", url.c_str());
     return request.finish(NETWORK_ERROR);
@@ -652,7 +653,7 @@ int putJson(const std::string& url, const std::string& body, KOReaderSyncClient:
   http.end();
 #else
   freeink::SecureHttpClient http;
-  http.setInsecure();
+  ServerCertificate::apply(http, url);
   if (!http.begin(url)) {
     LOG_ERR("KOSync", "Bad URL: %s", url.c_str());
     KOReaderSyncClient::lastHttpCode = -1;

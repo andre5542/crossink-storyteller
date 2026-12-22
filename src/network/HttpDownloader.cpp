@@ -7,6 +7,7 @@
 #include <base64.h>
 #if defined(FREEINK_NET_WOLFSSL) || defined(FREEINK_NET_EXTERNAL_TLS)
 #include <SecureHttpClient.h>
+#include <ServerCertificate.h>
 #endif
 #include <FilePublication.h>
 #include <TransferWriteCheckpoint.h>
@@ -394,9 +395,10 @@ HttpDownloader::DownloadError runGetWolfSsl(const std::string& url, const std::s
     http.setReuse(retained != nullptr);
     http.setTimeout(sink.options->timeoutMs ? sink.options->timeoutMs : HTTP_TIMEOUT_MS);
     http.setReserveFullRecord(sink.options->reserveFullRecord);
-    // SecureNet does not yet expose ESP-IDF's CA bundle. This matches the
-    // existing KOSync transport; cross-origin hops omit Basic credentials.
-    http.setInsecure();
+    // SecureNet does not yet expose ESP-IDF's CA bundle, so only the sync
+    // server can be verified, with a certificate from the card. This matches
+    // the KOSync transport; cross-origin hops omit Basic credentials.
+    ServerCertificate::apply(http, currentUrl);
     if (!http.begin(currentUrl)) {
       LOG_ERR("HTTP", "wolfSSL rejected URL: %s", UrlUtils::forLog(currentUrl).c_str());
       return HttpDownloader::HTTP_ERROR;

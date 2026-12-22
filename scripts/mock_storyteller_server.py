@@ -42,7 +42,8 @@ it stays the same between runs.
 Usage:
   python3 scripts/mock_storyteller_server.py --books ./storyteller-books \
       [--port 8001] [--user reader] [--password secret] \
-      [--seed "<file stem>=<progression>=<crengine xpath>"] [--page-size N] [--virtual N] [--fail-page N]
+      [--seed "<file stem>=<progression>=<crengine xpath>"] [--page-size N] [--virtual N] [--fail-page N] \
+      [--tls-cert chain.pem --tls-key key.pem]
 """
 
 import argparse
@@ -52,6 +53,7 @@ import json
 import os
 import shutil
 import re
+import ssl
 import sys
 import threading
 import time
@@ -282,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
             with STATE_LOCK:
                 DEVICE_CODES.add(code)
                 user_code = f"MOCK-{len(USED_DEVICE_CODES) + len(DEVICE_CODES):04d}"
-            base = f"http://127.0.0.1:{ARGS.port}"
+            base = f"https://localhost:{ARGS.port}" if ARGS.tls_cert else f"http://127.0.0.1:{ARGS.port}"
             log(f"device link started, user code {user_code}")
             return self.send_json(200, {"device_code": code, "user_code": user_code,
                                         "verification_uri": base + "/device",
@@ -714,6 +716,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--books", required=True, help="folder of .epub files named 'Title - Author.epub'")
     parser.add_argument("--port", type=int, default=8001)
+    parser.add_argument("--tls-cert", default="", help="serve https with this PEM certificate chain")
+    parser.add_argument("--tls-key", default="", help="private key for --tls-cert")
     parser.add_argument("--user", default="reader")
     parser.add_argument("--password", default="secret")
     parser.add_argument("--seed", action="append", default=[],
@@ -780,7 +784,12 @@ def main():
     for book in list(BOOKS.values())[:50]:
         log(f"book {book['uuid']}  {book['title']} - {book['author']}")
     server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)
-    log(f"listening on http://127.0.0.1:{ARGS.port} (user {ARGS.user!r})")
+    if ARGS.tls_cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(ARGS.tls_cert, ARGS.tls_key)
+        # Handshake in the request's own thread, so a refused one blocks nobody.
+        server.socket = context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
+    log(f"listening on {'https' if ARGS.tls_cert else 'http'}://127.0.0.1:{ARGS.port} (user {ARGS.user!r})")
     server.serve_forever()
 
 

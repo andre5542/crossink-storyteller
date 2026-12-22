@@ -1,6 +1,6 @@
 > **This is a personal fork of [CrossInk](https://github.com/uxjulia/CrossInk)** (itself a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)) that adds [Storyteller](https://storyteller-platform.dev/docs/welcome) support. It is not affiliated with CrossInk, CrossPoint or the Storyteller project, so please don't report this fork's changes there. Everything below the line is CrossInk's own README.
 >
-> **What this fork adds** (details in [Storyteller](./docs/storyteller.md) and the [changelog](./CHANGELOG.md)):
+> **What this fork adds** (summed up in [Fork changes](./docs/fork-changes.md), with details in [Storyteller](./docs/storyteller.md) and the [changelog](./CHANGELOG.md)):
 >
 > - **Position sync with Storyteller**, shared with its phone app and read-aloud player. Link the account with a code or QR code instead of a password.
 > - **Storyteller library** under `File Transfer > Storyteller`: browse, search, open a book's page and download, 25 books a page. `Download all` keeps going in the background while you browse.

@@ -1,0 +1,49 @@
+# The whole Storyteller round over https with a checked certificate: browse,
+# sign in, a book's page with its cover, download, open, and the position sent
+# on sleep. The memory a connection takes is set above the most measured with the
+# reader's own wolfSSL (docs/simulator-device-limits.md): 21 KB open while a
+# server sends full-size records, 39 KB at the peak of a handshake.
+@tags gate https
+@storyteller --virtual 3 --covers
+@tls trusted
+@auto-sync 10
+@env CROSSPOINT_SIM_TLS_HEAP=22528
+@env CROSSPOINT_SIM_TLS_HANDSHAKE_HEAP=17408
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+key RIGHT
+key ENTER
+sleep 8
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+deep-sleep
+log Sync on sleep 15
+log \[SCREEN\] Progress synced$ 60
+log Sleeping\.\.\. 15
+log Checking the sync server's certificate against /sync-server-ca\.pem 5
+heap-min-free 35000
+heap-min-block 18000
+expect-no handshake failed
+expect-no Insufficient heap
