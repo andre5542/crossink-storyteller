@@ -10,8 +10,9 @@ and every other response header are left out, so nothing tied to a visit is
 kept.
 
 It is a short browse, not a crawl: the root feed, two of its sections, one
-next page, the search description and one search, one book entry, and the
-first bytes of one book download. Requests are spaced out, as the catalogs'
+next page, any feed named with --extra, the search description and one
+search, one book entry, and the first bytes of one book download. A refused
+or failed request is saved as it came and never retried. Requests are spaced out, as the catalogs'
 own rules for OPDS clients ask.
 
     python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ \
@@ -144,6 +145,13 @@ def is_feed(link: dict) -> bool:
     return link["type"].startswith("application/atom+xml") or link["type"].startswith("application/opds+json")
 
 
+def is_epub(link: dict) -> bool:
+    """A book download: an OPDS acquisition link, or an Atom enclosure."""
+    return link["type"] == "application/epub+zip" and (
+        link["rel"].startswith("http://opds-spec.org/acquisition") or link["rel"] == "enclosure"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("catalog", help="folder name, e.g. gutenberg")
@@ -183,7 +191,12 @@ def main() -> int:
     if nexts:
         visit("next-page", nexts[0]["href"])
 
-    search = next((l for l in feed_links if l["rel"] == "search"), None)
+    for extra in args.extra:
+        name, _, url = extra.partition("=")
+        pages.append(visit(name, url))
+
+    all_links = feed_links + [l for page in pages for l in links(page["body"], page["final_url"])]
+    search = next((l for l in all_links if l["rel"] == "search"), None)
     if search and args.search:
         template = search["href"] if "{searchTerms}" in search["href"] else None
         if template is None:
@@ -202,22 +215,19 @@ def main() -> int:
     acquisition = None
     for page in [root] + pages:
         for link in links(page["body"], page["final_url"]):
-            if acquisition is None and link["rel"].startswith("http://opds-spec.org/acquisition") and "epub" in link["type"]:
+            if acquisition is None and is_epub(link):
                 acquisition = link
-            if book_page is None and link["rel"] in ("alternate", "subsection") and "kind=acquisition" in link["type"] and re.search(r"/\d+", urllib.parse.urlparse(link["href"]).path):
+            if book_page is None and link["rel"] == "subsection" and is_feed(link) and re.search(r"/\d+", urllib.parse.urlparse(link["href"]).path):
                 book_page = link
     if acquisition is None and book_page is not None:
         entry = visit("book-entry", book_page["href"])
         acquisition = next(
-            (l for l in links(entry["body"], entry["final_url"]) if l["rel"].startswith("http://opds-spec.org/acquisition") and "epub" in l["type"]),
+            (l for l in links(entry["body"], entry["final_url"]) if is_epub(l)),
             None,
         )
     if acquisition is not None:
         visit("download-start", acquisition["href"], accept="application/epub+zip, */*", preview_only=True)
 
-    for extra in args.extra:
-        name, _, url = extra.partition("=")
-        visit(name, url)
     return 0
 
 

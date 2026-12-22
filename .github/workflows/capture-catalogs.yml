@@ -26,7 +26,8 @@ jobs:
         run: |
           set -u
           out=captures/crossink
-          python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ --search dickens --out "$out" || true
+          python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ --search dickens \
+            --extra "search-query=https://www.gutenberg.org/ebooks/search.opds/?query=dickens" --out "$out" || true
           python3 scripts/capture_opds_fixtures.py standard-ebooks https://standardebooks.org/feeds/opds --search austen \
             --extra new-releases=https://standardebooks.org/feeds/atom/new-releases --out "$out" || true
           python3 scripts/capture_opds_fixtures.py gallica https://gallica.bnf.fr/opds --search hugo --out "$out" || true
@@ -36,7 +37,7 @@ jobs:
           set -u
           out=captures/storyteller
           python3 scripts/capture_opds_fixtures.py gutenberg \
-            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --search dickens --out "$out" \
+            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --out "$out" \
             --user-agent Storyteller --accept "application/atom+xml, application/xml;q=0.9, */*;q=0.1" || true
 
       # Kept apart from the code: an orphan branch that holds only the latest
