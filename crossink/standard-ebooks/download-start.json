@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-22T09:00:16Z",
+  "user_agent": "CrossInk/2.1.0 (ESP32; https://github.com/andre5542/crossInk-storyteller)",
+  "url": "https://standardebooks.org/ebooks/j-j-connington/nemesis-at-raynham-parva/downloads/j-j-connington_nemesis-at-raynham-parva.epub?source=feed",
+  "hops": [],
+  "final_url": "https://standardebooks.org/ebooks/j-j-connington/nemesis-at-raynham-parva/downloads/j-j-connington_nemesis-at-raynham-parva.epub?source=feed",
+  "status": 200,
+  "content_type": "application/xhtml+xml; charset=utf-8",
+  "www_authenticate": null,
+  "server": "Apache",
+  "content_length": null,
+  "content_range": null,
+  "truncated": false,
+  "body_bytes": 10718
+}
