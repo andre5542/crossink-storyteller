@@ -1,0 +1,46 @@
+name: Capture catalog responses
+
+# Run by hand. Saves a short browse of each public catalog, as the X3 asks
+# for it and as the Storyteller server asks for it, so the parsers can be
+# tested against real answers (test/opds_recorded). The responses come back
+# as an artifact to read through before any of it is committed.
+on:
+  workflow_dispatch:
+  # TEMPORARY, first capture only: GitHub offers a manual start only once the
+  # workflow is on main. Removed before review.
+  push:
+    branches: [test/recorded-catalogs]
+    paths: [.github/workflows/capture-catalogs.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Capture as the X3
+        run: |
+          set -u
+          out=captures/crossink
+          python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ --search dickens --out "$out" || true
+          python3 scripts/capture_opds_fixtures.py standard-ebooks https://standardebooks.org/feeds/opds --search austen \
+            --extra new-releases=https://standardebooks.org/feeds/atom/new-releases --out "$out" || true
+          python3 scripts/capture_opds_fixtures.py gallica https://gallica.bnf.fr/opds --search hugo --out "$out" || true
+
+      - name: Capture as the Storyteller server
+        run: |
+          set -u
+          out=captures/storyteller
+          python3 scripts/capture_opds_fixtures.py gutenberg \
+            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --search dickens --out "$out" \
+            --user-agent Storyteller --accept "application/atom+xml, application/xml;q=0.9, */*;q=0.1" || true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: catalog-captures
+          path: captures/
+          retention-days: 7
