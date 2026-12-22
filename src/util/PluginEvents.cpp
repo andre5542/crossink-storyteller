@@ -581,13 +581,15 @@ void pollOnline() {
   refreshSubscriptions();
   drain(nullptr, 1);
 }
-void queueSleep(const char* book, int progress) {
+void queueSleep(const char* book, int progress, int endProgress) {
   if (!SETTINGS.pluginsEnabled) return;
   refreshSubscriptions();
   char percent[8];
+  char endPercent[8];
   snprintf(percent, sizeof(percent), "%d", progress);
-  const Var vars[] = {{"book", book}, {"percent", percent}};
-  emit(Event::SleepEnter, vars, book[0] ? 2 : 0);
+  snprintf(endPercent, sizeof(endPercent), "%d", endProgress);
+  const Var vars[] = {{"book", book}, {"percent", percent}, {"end_percent", endPercent}};
+  emit(Event::SleepEnter, vars, book[0] ? 3 : 0);
 }
 
 bool deliverSleepEvents() {

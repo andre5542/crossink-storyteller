@@ -351,6 +351,13 @@ list displays the subscribed events. Disabling Plugins stops collection and deli
 Handlers use `request` or `download` objects with `{event.*}`, `{cfg.*}`, `{meta.*}`,
 and `{token}` substitutions. Downloads use the same protected-path checks as catalog downloads.
 
+`reader.exit`, and `sleep.enter` when sleeping from a book, carry the whole-book
+progress as `{event.percent}` and `{event.end_percent}` (0-100). In EPUB books,
+`percent` is measured at the top of the visible page, so it stays below 100 on the
+last page. `end_percent` is measured at the bottom of the page, rounded down, and is
+100 only on the last page and the end-of-book screen: use it to tell that a book is
+finished. TXT and XTC count the visible page as read in both.
+
 Events are queued in each plugin's `events.jsonl` (4 KiB plus one bounded line).
 Ordinary delivery is ordered and at least once: services should deduplicate `{event.id}`.
 Failed requests retain the queue; successful delivery publishes the remaining tail

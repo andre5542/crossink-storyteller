@@ -186,7 +186,8 @@ void TxtReaderActivity::onExit() {
   if (!flushQueuedProgress()) {
     LOG_ERR("TRS", "Failed to flush debounced reader progress on exit");
   }
-  pluginEvents.exit(getCurrentBookPath(), getScreenshotInfo().progressPercent);
+  const ScreenshotInfo exitInfo = getScreenshotInfo();
+  pluginEvents.exit(getCurrentBookPath(), exitInfo.progressPercent, exitInfo.endProgressPercent);
 
   // Reset orientation back to portrait for the rest of the UI
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -1383,6 +1384,11 @@ ScreenshotInfo TxtReaderActivity::getScreenshotInfo() const {
   info.totalPages = totalPages;
   info.progressPercent = totalPages > 0 ? static_cast<int>((currentPage + 1) * 100.0f / totalPages + 0.5f) : 0;
   if (info.progressPercent > 100) info.progressPercent = 100;
+  // Rounded down, so a long text is not reported finished before its last page.
+  if (totalPages > 0) {
+    info.endProgressPercent =
+        currentPage + 1 >= totalPages ? 100 : static_cast<int>((currentPage + 1LL) * 100 / totalPages);
+  }
   return info;
 }
 

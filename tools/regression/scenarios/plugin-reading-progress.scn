@@ -1,0 +1,40 @@
+# Plugins that sync reading progress get both ends of the visible page: percent
+# (its top) and end_percent (its bottom), which is 100 only on the last page.
+# The Readeck plugin sends end_percent when a book closes and when the reader
+# sleeps. The fixture book is six pages long.
+@tags gate
+@reader-book test_mixed_images.epub
+@plugin-events reader.exit sleep.enter
+@timeout 150
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen Mixed \| Image \| Format 40
+sleep 3
+key BACK
+screen Browse Files
+sleep 1
+sd-file /plugins/regression-events/events.jsonl "e":"reader.exit".*"percent":"0","end_percent":"[1-9][0-9]?"
+key ENTER
+screen Mixed \| Image \| Format 40
+sleep 3
+key DOWN
+sleep 3
+key DOWN
+sleep 3
+key DOWN
+sleep 3
+key DOWN
+sleep 3
+key DOWN
+sleep 3
+key BACK
+screen Browse Files
+sleep 1
+sd-file /plugins/regression-events/events.jsonl "e":"reader.exit".*"percent":"[1-9][0-9]","end_percent":"100"
+key ENTER
+sleep 4
+deep-sleep
+sleep 3
+sd-file /plugins/regression-events/events.jsonl "e":"sleep.enter".*"percent":"[1-9][0-9]","end_percent":"100"
