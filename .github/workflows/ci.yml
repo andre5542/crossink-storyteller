@@ -94,6 +94,18 @@ jobs:
       #   and CrossInk 2.1.0's Bulgarian pack holds about 65.4 KB of translations,
       #   more than a 64 KB language slot takes, so it fails to install. That
       #   comes from CrossInk, not this fork.
+      # test/other_firmware also runs on the latest eenk release for the X3/X4
+      # when it can be downloaded; without it that one case is skipped.
+      - name: Fetch eenk for the Other Firmware test
+        run: |
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/x3x4-firmware.bin" \
+              https://github.com/t0mg/eenk/releases/latest/download/x3x4-firmware.bin; then
+            echo "EENK_FIRMWARE=$RUNNER_TEMP/x3x4-firmware.bin" >> "$GITHUB_ENV"
+            ls -l "$RUNNER_TEMP/x3x4-firmware.bin"
+          else
+            echo "::notice::eenk release not reachable; OtherFirmware.RealEenkImage is skipped"
+          fi
+
       - name: Run native tests
         run: >-
           ctest --test-dir build-tests --output-on-failure -j"$(nproc)"

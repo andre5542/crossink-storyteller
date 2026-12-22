@@ -15,6 +15,7 @@
 #include "components/UITheme.h"
 #include "fontIds.h"
 #include "network/OtaUpdater.h"
+#include "network/OtherFirmware.h"
 
 namespace {
 bool hasActiveWifiConnection() { return WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0); }
@@ -79,8 +80,10 @@ void OtaUpdateActivity::onWifiSelectionComplete(const bool success) {
     return;
   }
 
+  const bool otherInSpare = other_firmware::spareHoldsChoice();
   {
     RenderLock lock(*this);
+    replacesOtherFirmware = otherInSpare;
     state = WAITING_CONFIRMATION;
   }
   requestUpdate(true);
@@ -158,6 +161,13 @@ void OtaUpdateActivity::render(RenderLock&&) {
     renderer.drawText(UI_10_FONT_ID, safe.x + metrics.contentSidePadding,
                       top + height * 2 + metrics.verticalSpacing * 2,
                       (std::string(tr(STR_NEW_VERSION)) + updater.getLatestVersion()).c_str());
+    if (replacesOtherFirmware) {
+      const Rect noteArea{safe.x + metrics.contentSidePadding, 0, pageWidth - metrics.contentSidePadding * 2,
+                          pageHeight};
+      UITheme::drawCenteredWrappedText(renderer, noteArea, UI_10_FONT_ID,
+                                       top + height * 3 + metrics.verticalSpacing * 4, tr(STR_OTHER_FIRMWARE_OTA_NOTE),
+                                       3);
+    }
 
     if (mappedInput.hasTouch()) {
       const auto actions = getOtaActionLayout(renderer);

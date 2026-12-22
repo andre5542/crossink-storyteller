@@ -78,6 +78,8 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German |
 | `ota-both-channels` | Check for Updates on Stable and Nightly, download and sha256 check (the firmware's OTA smoke stage) |
 | `ota-retry` | Check for Updates against a feed that cannot be reached: `Update failed` offers Retry, and Retry checks again |
+| `other-firmware` | Settings > System > Other Firmware: nothing chosen, choose a `.bin` on the card, Start copies it into the (simulated) spare slot and restarts back into CrossInk, then the screen reads Ready and a second Start copies nothing |
+| `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |
 
 Storyteller scenarios start `scripts/mock_storyteller_server.py` on a free
 port with the EPUBs in `test/epubs` and link the reader to it.

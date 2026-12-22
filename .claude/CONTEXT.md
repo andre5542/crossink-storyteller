@@ -58,3 +58,8 @@ Refer to https://freeink.org/llms.txt for guidance.
 ## Simulator heap model
 
 - `simulator` enforces the X3/X4 heap, Wi-Fi/TLS costs and task stacks by default (`src/simulator/DeviceLimits.cpp`, wired by `scripts/simulator_device_limits.py`, which patches the `uxjulia/crossink-simulator` libdep at build time; andre5542/crosspoint-simulator is not what builds use). `CROSSPOINT_SIM_DEVICE_LIMITS=0` turns it off. A `[SIMHEAP] ... failed` line is a device-level OOM; on the 64-bit build confirm pointer-heavy cases with `pio run -e simulator-c3` (32-bit) before fixing. Docs: `docs/simulator-device-limits.md`.
+
+## Other Firmware (spare OTA slot)
+
+- `Settings > System > Other Firmware` (`docs/other-firmware.md`). The flash side is `OtherFirmwareDevice.cpp` (excluded from simulator builds, like `FirmwareFlasher.cpp`); the simulator uses `src/simulator/SimOtherFirmware.cpp`, a file on the simulated card. The real flash path is tested in `test/other_firmware` on a RAM flash; `EENK_FIRMWARE=<x3x4-firmware.bin>` adds a real eenk image.
+- `firmware_flash::prepareSpareFromSdPath` never touches otadata; only `ota_boot::switchTo` does. `safeDestination()` returns nullptr once a switch is pending (boot != running), so call nothing that needs the spare slot between selecting it and restarting.

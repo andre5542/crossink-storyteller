@@ -300,18 +300,38 @@ Result validateImageFile(const char* sdPath, size_t partitionSize) {
   return result;
 }
 
-Result flashValidatedFile(HalFile& file, const ValidatedImage& image, ProgressCb onProgress, void* ctx) {
-  const esp_partition_t* dest = safeDestination();
-  if (!dest) {
-    LOG_ERR("FLASH", "No safe inactive OTA destination");
-    return Result::NO_PARTITION;
+namespace {
+// Hash the first `size` bytes of `slot` and compare them with `sha256`. Reads
+// in CHUNK pieces through `buffer` so nothing image-sized lands in RAM.
+Result slotMatchesDigest(const esp_partition_t* slot, size_t size, const uint8_t* sha256, uint8_t* buffer) {
+  if (size > slot->size) return Result::TOO_LARGE;
+  Sha256 readback;
+  if (!readback.begin()) return Result::BAD_SHA;
+  for (size_t offset = 0; offset < size;) {
+    const size_t count = std::min(CHUNK, size - offset);
+    if (esp_partition_read(slot, offset, buffer, count) != ESP_OK) {
+      LOG_ERR("FLASH", "Flash readback failed at %u", static_cast<unsigned>(offset));
+      return Result::READ_FAIL;
+    }
+    if (!readback.add(buffer, count)) return Result::BAD_SHA;
+    offset += count;
+    if (offset % BLK == 0) delay(1);
   }
+  uint8_t digest[SHA_TRAILER];
+  if (!readback.finish(digest)) return Result::BAD_SHA;
+  return std::memcmp(digest, sha256, sizeof(digest)) == 0 ? Result::OK : Result::BAD_SHA;
+}
 
+// Write a validated image into `dest` and verify it. Switches otadata only
+// when `selectForBoot` is set; the "Other firmware" install leaves the boot
+// selection on the running CrossInk until the user starts the other firmware.
+Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_partition_t* dest,
+                          ProgressCb onProgress, void* ctx, bool selectForBoot) {
   const size_t firmwareSize = file.fileSize();
   if (image.size < MIN_FIRMWARE_SIZE || firmwareSize != image.size) return Result::BAD_SIZE;
   if (firmwareSize > dest->size) return Result::TOO_LARGE;
-  LOG_INF("FLASH", "open image size=%u dest=%s @0x%x partsize=%u", static_cast<unsigned>(firmwareSize), dest->label,
-          static_cast<unsigned>(dest->address), static_cast<unsigned>(dest->size));
+  LOG_INF("FLASH", "open image size=%u dest=%s @0x%x partsize=%u select=%d", static_cast<unsigned>(firmwareSize),
+          dest->label, static_cast<unsigned>(dest->address), static_cast<unsigned>(dest->size), selectForBoot ? 1 : 0);
   if (!file.seek(0)) {
     LOG_ERR("FLASH", "seek before flash failed");
     return Result::READ_FAIL;
@@ -356,28 +376,26 @@ Result flashValidatedFile(HalFile& file, const ValidatedImage& image, ProgressCb
   }
   // Verify what persisted, not the source buffer that was handed to write().
   // Keep the running image selected until the entire inactive image matches.
-  Sha256 readback;
-  if (!readback.begin()) return Result::BAD_SHA;
-  for (size_t offset = 0; offset < firmwareSize;) {
-    const size_t count = std::min(CHUNK, firmwareSize - offset);
-    if (esp_partition_read(dest, offset, buffer.get(), count) != ESP_OK) {
-      LOG_ERR("FLASH", "Flash readback failed at %u", static_cast<unsigned>(offset));
-      return Result::READ_FAIL;
-    }
-    if (!readback.add(buffer.get(), count)) return Result::BAD_SHA;
-    offset += count;
-    if (offset % BLK == 0) delay(1);
-  }
-  uint8_t digest[SHA_TRAILER];
-  if (!readback.finish(digest) || std::memcmp(digest, image.sha256, sizeof(digest)) != 0) {
+  const Result readback = slotMatchesDigest(dest, firmwareSize, image.sha256, buffer.get());
+  if (readback != Result::OK) {
     LOG_ERR("FLASH", "Flash readback did not match the validated image; boot selection unchanged");
-    return Result::BAD_SHA;
+    return readback;
   }
-  if (!ota_boot::switchTo(dest)) {
+  if (selectForBoot && !ota_boot::switchTo(dest)) {
     LOG_ERR("FLASH", "otadata switch failed");
     return Result::OTADATA_FAIL;
   }
   return Result::OK;
+}
+}  // namespace
+
+Result flashValidatedFile(HalFile& file, const ValidatedImage& image, ProgressCb onProgress, void* ctx) {
+  const esp_partition_t* dest = safeDestination();
+  if (!dest) {
+    LOG_ERR("FLASH", "No safe inactive OTA destination");
+    return Result::NO_PARTITION;
+  }
+  return writeValidatedFile(file, image, dest, onProgress, ctx, true);
 }
 
 Result flashFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx) {
@@ -404,6 +422,51 @@ Result flashFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx) {
   }
   const Result result = flashValidatedFile(file, image, onProgress, ctx);
   file.close();
+  return result;
+}
+
+const esp_partition_t* spareSlot() { return safeDestination(); }
+
+Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed) {
+  if (flashed) *flashed = false;
+  const esp_partition_t* dest = safeDestination();
+  if (!dest) {
+    LOG_ERR("FLASH", "No safe spare OTA slot");
+    return Result::NO_PARTITION;
+  }
+
+  HalFile file;
+  if (!Storage.openFileForRead("FLASH", sdPath, file) || !file) {
+    LOG_ERR("FLASH", "open failed: %s", sdPath);
+    return Result::OPEN_FAIL;
+  }
+  ValidatedImage image;
+  Result result = validateOpenImageFile(file, dest->size, image);
+  if (result != Result::OK) {
+    LOG_ERR("FLASH", "spare image validation failed: %s", resultName(result));
+    file.close();
+    return result;
+  }
+
+  // An OTA update writes CrossInk into this slot, so the copy there may be
+  // gone. Compare the whole slot prefix with the validated file first: an
+  // unchanged slot costs one flash read and no erase cycles.
+  auto buffer = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[CHUNK]);
+  if (!buffer) {
+    file.close();
+    return Result::OOM;
+  }
+  if (slotMatchesDigest(dest, image.size, image.sha256, buffer.get()) == Result::OK) {
+    LOG_INF("FLASH", "spare slot %s already holds %s", dest->label, sdPath);
+    file.close();
+    if (onProgress) onProgress(image.size, image.size, ctx);
+    return Result::OK;
+  }
+  buffer.reset();
+
+  result = writeValidatedFile(file, image, dest, onProgress, ctx, false);
+  file.close();
+  if (result == Result::OK && flashed) *flashed = true;
   return result;
 }
 

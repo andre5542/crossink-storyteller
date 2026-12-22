@@ -1,0 +1,58 @@
+# Settings > System > Other Firmware: nothing chosen yet, choose a .bin on the
+# card, start it (copied into the spare slot, boot record switched, restart:
+# the simulator comes back to CrossInk), then the screen says it is ready and a
+# second start copies nothing.
+@tags gate
+@firmware /eenk-demo.bin eenk v0.4.0-demo
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen Other Firmware.*Run another firmware 20
+shot empty
+key LEFT
+screen Select Firmware File.*eenk-demo 20
+shot picker
+key ENTER
+screen Start eenk v0.4.0-demo\?.*Cancel.*Start 20
+shot confirm
+key DOWN
+key ENTER
+log \[SIM\] copied /eenk-demo.bin into the spare slot 30
+log \[SIM\] next start would run eenk v0.4.0-demo 30
+screen Starting eenk v0.4.0-demo 20
+# The simulator restarts like the device; with no other firmware to run it
+# comes back to CrossInk, where the copy in the spare slot reads as ready.
+screen Browse Files.*Settings 30
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen Other Firmware.*eenk v0.4.0-demo.*Ready to start.*Start.*Choose 20
+shot ready
+key ENTER
+screen Start eenk v0.4.0-demo\?.*Cancel.*Start 20
+key DOWN
+key ENTER
+log \[SIM\] spare slot already holds /eenk-demo.bin 30
+screen Starting eenk v0.4.0-demo 20
+screen Browse Files.*Settings 30
+heap-min-free 60000

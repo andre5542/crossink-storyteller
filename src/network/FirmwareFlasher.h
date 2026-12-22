@@ -1,5 +1,7 @@
 #pragma once
 
+#include <esp_partition.h>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -76,6 +78,17 @@ Result validateOpenImageFile(HalFile& file, size_t partitionSize, ValidatedImage
 // Flash a file that validateOpenImageFile() has just accepted. This function
 // never reopens `file`; the caller must keep it open until this returns.
 Result flashValidatedFile(HalFile& file, const ValidatedImage& image, ProgressCb onProgress, void* ctx);
+
+// The OTA app slot that is not running, if the layout is the safe two-slot one
+// this module writes to; nullptr otherwise. This is the slot an OTA update
+// overwrites, and the one "Other firmware" installs into.
+const esp_partition_t* spareSlot();
+
+// Make the spare slot hold exactly the image at `sdPath`, without changing
+// which slot boots. Validates the file, then compares it with the slot and
+// writes only when they differ. `flashed` (optional) reports whether a write
+// happened. Never touches otadata.
+Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed);
 
 const char* resultName(Result r);
 

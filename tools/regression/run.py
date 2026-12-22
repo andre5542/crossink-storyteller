@@ -309,6 +309,8 @@ class Scenario:
     opds: bool = False
     library_grid: int = 0
     reader_book: str = ""
+    firmware: list = field(default_factory=list)  # (sd path, project name, version)
+    sd_text: list = field(default_factory=list)  # (sd path, contents)
     settings: dict = field(default_factory=dict)
     smoke: list | None = None
     steps: list = field(default_factory=list)  # (line number, text)
@@ -338,6 +340,12 @@ def load_scenario(path: Path) -> Scenario:
                 sc.library_grid = int(rest)
             elif head == "reader-book":
                 sc.reader_book = rest
+            elif head == "sd-text":
+                sd_path, _, text = rest.partition(" ")
+                sc.sd_text.append((sd_path, text))
+            elif head == "firmware":
+                sd_path, name, version = rest.split()
+                sc.firmware.append((sd_path, name, version))
             elif head == "settings":
                 sc.settings.update(json.loads(rest))
             elif head == "wifi":
@@ -440,6 +448,39 @@ def seed_reader_book(sd: Path, fixture: str) -> None:
     (state / "recent.json").write_text(json.dumps({"books": [
         {"path": f"/Books/{fixture}", "title": title, "author": "Fixture Author", "coverBmpPath": "",
          "coverState": 0}]}))
+
+
+def make_app_image(name: str, version: str, payload: int = 0x30001) -> bytes:
+    """A valid ESP32-C3 app image (header, one segment opening with an
+    esp_app_desc_t, XOR checksum, SHA-256 trailer) for the Other Firmware
+    screen. Mirrors test/other_firmware/OtherFirmwareTest.cpp."""
+    import hashlib
+    import struct
+
+    img = bytearray(32 + payload)
+    img[0], img[1], img[12], img[23] = 0xE9, 1, 5, 1
+    struct.pack_into("<I", img, 28, payload)
+    for i in range(32, len(img)):
+        img[i] = (i * 7 + 11) & 0xFF
+    desc = 32
+    struct.pack_into("<I", img, desc, 0xABCD5432)
+    img[desc + 0x10:desc + 0x30] = version.encode()[:31].ljust(32, b"\0")
+    img[desc + 0x30:desc + 0x50] = name.encode()[:31].ljust(32, b"\0")
+    img[desc + 0x90:desc + 0xB0] = hashlib.sha256((name + version).encode()).digest()
+    checksum = 0xEF
+    for b in img[32:]:
+        checksum ^= b
+    img.extend(b"\0" * ((len(img) + 16) // 16 * 16 - len(img)))
+    img[-1] = checksum
+    img.extend(hashlib.sha256(img).digest())
+    return bytes(img)
+
+
+def seed_firmware(sd: Path, entries: list) -> None:
+    for sd_path, name, version in entries:
+        dest = sd / sd_path.lstrip("/")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(make_app_image(name, version))
 
 
 def merge_settings(sd: Path, values: dict) -> None:
@@ -631,6 +672,12 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
         try:
             if sc.library_grid:
                 seed_library_grid(sd, sc.library_grid)
+            if sc.firmware:
+                seed_firmware(sd, sc.firmware)
+            for sd_path, text in sc.sd_text:
+                dest = sd / sd_path.lstrip("/")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text)
             if sc.reader_book:
                 seed_reader_book(sd, sc.reader_book)
                 # CrossInk 2.1.0 defaults to the book's own paragraph layout. The

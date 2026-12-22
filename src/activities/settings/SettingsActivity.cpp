@@ -40,6 +40,7 @@
 #include "KeyboardLayoutsActivity.h"
 #include "MappedInputManager.h"
 #include "OpdsServerListActivity.h"
+#include "OtherFirmwareActivity.h"
 #include "QuickActions.h"
 #include "QuickActionsActivity.h"
 #include "ReleaseNotesActivity.h"
@@ -1779,6 +1780,15 @@ void SettingsActivity::toggleCurrentSetting() {
       case SettingAction::SdFirmwareUpdate:
         startActivityForResult(std::make_unique<SdFirmwareUpdateActivity>(renderer, mappedInput), resultHandler);
         break;
+      case SettingAction::OtherFirmware: {
+        auto activity = makeUniqueNoThrow<OtherFirmwareActivity>(renderer, mappedInput);
+        if (!activity) {
+          LOG_ERR("SET", "Failed to allocate Other Firmware");
+          break;
+        }
+        startActivityForResult(std::move(activity), resultHandler);
+        break;
+      }
       case SettingAction::DownloadFonts:
         silentRestartToManageFonts();
         break;
