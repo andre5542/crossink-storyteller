@@ -112,7 +112,7 @@ def case(args, workdir, variant, expect_tag, expect_absent, expect_states, expec
         problems.append(f"'{expect_tag}' never came up")
     shim_lines = [l.strip() for l in log.splitlines() if "CXSHIM" in l]
     for tag in expect_absent:
-        if tag not in log:
+        if not tag or tag not in log:
             continue
         before = log[:log.index(tag)]
         if variant == "nobutton" and "R+" in before.split("CXSHIM")[-1].splitlines()[0]:
@@ -133,7 +133,8 @@ def case(args, workdir, variant, expect_tag, expect_absent, expect_states, expec
         print("   ", line.strip())
     for p in problems:
         print("    !!", p)
-    if problems and args.verbose:
+    if (problems or not args.other_tag) and args.verbose:
+        # A real firmware prints nothing we look for: show what it did.
         print(log[-6000:])
     return not problems
 
