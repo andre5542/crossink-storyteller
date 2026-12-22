@@ -53,6 +53,7 @@
 #include "storyteller/OpdsCoverCache.h"
 #include "storyteller/OpdsDownloadQueue.h"
 #include "util/BookCacheUtils.h"
+#include "util/GutenbergCatalog.h"
 #include "util/OpdsDownloadFolder.h"
 #include "util/OpdsFeedError.h"
 #include "util/StringUtils.h"
@@ -1154,7 +1155,9 @@ void OpdsBookBrowserActivity::fetchFeed(const std::string& path) {
   const std::string& feedBase = finalFeedUrl.empty() ? url : finalFeedUrl;
   searchBaseUrl = feedBase;
   searchDescriptionUrl.clear();
-  if (searchTemplate.empty() && !parser->getSearchDescriptionUrl().empty()) {
+  if (searchTemplate.empty() && parser->getSearchDescriptionUrl() == GutenbergCatalog::DEAD_SEARCH_DESCRIPTION) {
+    searchTemplate = GutenbergCatalog::SEARCH_TEMPLATE;
+  } else if (searchTemplate.empty() && !parser->getSearchDescriptionUrl().empty()) {
     const auto descriptionUrl = UrlUtils::resolveReference(searchBaseUrl, parser->getSearchDescriptionUrl());
     HttpRedirectPolicy::Url feedOrigin, descriptionOrigin;
     // Linked discovery cannot downgrade an HTTPS catalog. Credentials remain
@@ -1187,6 +1190,7 @@ void OpdsBookBrowserActivity::fetchFeed(const std::string& path) {
     prevUrl = withSkipMark(UrlUtils::resolveReference(feedBase, prevUrl), lastPart);
   }
   if (parser->full()) nextUrl = withSkipMark(url, skip + entryCount);
+  entryCount = GutenbergCatalog::dropOtherSites(entries.get(), entryCount, feedBase);
   for (size_t i = 0; i < entryCount; ++i) {
     if (entries[i].type == OpdsEntryType::NAVIGATION) replaceFolderEmoji(entries[i].title);
   }
@@ -1220,6 +1224,10 @@ void OpdsBookBrowserActivity::fetchFeed(const std::string& path) {
   if ((skip == 0 || storytellerParts) && serverPages && perPage > 0) {
     serverPageSize = static_cast<size_t>(perPage);
     serverPage = pageNumberIn(url);
+    // Gutenberg numbers items instead of pages (start_index=26) and its feed
+    // says which one the page starts with.
+    const int32_t start = parser->getStartIndex();
+    if (serverPage == 1 && start > perPage) serverPage = (start - 1) / perPage + 1;
     fullPageItems = std::min(serverPageSize, rows);
     pageFirstItem = static_cast<size_t>(serverPage - 1) * serverPageSize + skip;
   }

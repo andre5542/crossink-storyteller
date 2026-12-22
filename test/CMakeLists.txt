@@ -131,6 +131,7 @@ add_subdirectory(fs_helpers)
 add_subdirectory(persistable_store_atomic)
 add_subdirectory(book_reading_stats_atomic)
 add_subdirectory(opds_parser)
+add_subdirectory(opds_recorded)
 
 add_subdirectory(indic_text)
 add_subdirectory(ot_shaper)

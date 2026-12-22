@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-22T08:58:58Z",
+  "user_agent": "CrossInk/2.1.0 (ESP32; https://github.com/andre5542/crossInk-storyteller)",
+  "url": "https://www.gutenberg.org/catalog/osd-books.xml",
+  "hops": [],
+  "final_url": "https://www.gutenberg.org/catalog/osd-books.xml",
+  "status": 404,
+  "content_type": "text/html",
+  "www_authenticate": null,
+  "server": "Apache",
+  "content_length": "6598",
+  "content_range": null,
+  "truncated": false,
+  "body_bytes": 6598
+}
