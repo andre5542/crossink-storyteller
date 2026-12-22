@@ -572,9 +572,8 @@ void OtherFirmwareActivity::renderDetail(const int top) {
 
   renderer.drawCenteredText(UI_12_FONT_ID, y, nameOf(selectedIndex), true, EpdFontFamily::BOLD);
   y += renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing;
-  if (entry) paragraph(I18N.get(entry->summary), 2);
-
   if (entry) {
+    paragraph(I18N.get(entry->summary), 2);
     char line[160];
     char size[16];
     StringUtils::formatByteSize(status.bytes, size, sizeof(size));
