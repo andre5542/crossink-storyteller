@@ -29,6 +29,7 @@
 #include "FilenameFontSystem.h"
 #include "FontSelectionActivity.h"
 #include "HyphenationManagerActivity.h"
+#include "SelfTestActivity.h"
 #include "activities/home/FileBrowserActivity.h"
 #include "util/PluginEvents.h"
 #if CROSSINK_SCALABLE_FONTS
@@ -1664,6 +1665,15 @@ void SettingsActivity::toggleCurrentSetting() {
           return;
         }
         startActivityForResult(std::move(battery), [this](const ActivityResult&) { requestUpdate(); });
+        break;
+      }
+      case SettingAction::SelfTest: {
+        auto selfTest = makeUniqueNoThrow<SelfTestActivity>(renderer, mappedInput);
+        if (!selfTest) {
+          LOG_ERR("SET", "OOM: Self-test activity");
+          return;
+        }
+        startActivityForResult(std::move(selfTest), [this](const ActivityResult&) { requestUpdate(); });
         break;
       }
       case SettingAction::RemapFrontButtons:

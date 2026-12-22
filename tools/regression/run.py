@@ -39,6 +39,7 @@ Simulator-only steps (the rig skips them):
   log <regex> [s]        like wait, but a line logged at any time since boot counts
   screen <regex> [s]     wait until the text on screen matches (default 30 s)
   screen-not <regex>     the text on screen now must not match
+  sd-file <path> <regex> the file at <path> on the simulated SD card exists and a line matches
   deep-sleep             put the reader to sleep (wake it with `key`)
   quit                   end the run (also done after the last step)
 
@@ -630,6 +631,15 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
                 hits = [h for h in sim.lines if re.search(arg, h)]
                 if hits:
                     raise StepFailure(f"log has {hits[0].strip()[:200]!r}")
+            elif cmd == "sd-file":
+                path, _, pattern = arg.partition(" ")
+                pattern = pattern.strip()
+                target = sim.ctl.parent / "sd" / path.lstrip("/")
+                if not target.is_file():
+                    raise StepFailure(f"no file {path} on the SD card")
+                text = target.read_text(encoding="utf-8", errors="replace")
+                if not re.search(pattern, text, re.MULTILINE):
+                    raise StepFailure(f"{path} does not match /{pattern}/: {text[:300]!r}")
             elif cmd == "deep-sleep":
                 mark = len(sim.lines)
                 sim.send("SLEEP")

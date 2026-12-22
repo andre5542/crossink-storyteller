@@ -8,7 +8,8 @@ It covers the parts of the Storyteller API that CrossInk uses:
   GET  /api/v2/books/<uuid>                  one book's whole record (status, series, collections,
                                               sizes and a ~40 KB ebook manifest; bearer token only, like the real API)
   GET  /api/v2/books/<uuid>/files?format=    book download, Range/If-Range aware (--slow-download S spreads it over S seconds,
-                                              --download-status N refuses it, for titles with --download-status-match)
+                                              --download-status N refuses it, for titles with --download-status-match,
+                                              --stall-download S hangs halfway)
   GET  /api/v3/books/<uuid>/progress?format= reading position (404 when none)
   POST /api/v3/books/<uuid>/progress?format= save a reading position
   GET  /opds/v1, /opds/v1/books              OPDS 1.2 Atom feeds (Basic or bearer)
@@ -478,6 +479,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Range", f"bytes {start}-{total - 1}/{total}")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
+            if ARGS.stall_download:
+                # Half of what was asked for, then silence with the line left open,
+                # as a server that hangs mid-transfer.
+                self.wfile.write(data[:len(data) // 2])
+                self.wfile.flush()
+                time.sleep(ARGS.stall_download)
+                return
             if ARGS.slow_download > 0:
                 # Spread the file over --slow-download seconds so per-book progress can be watched.
                 steps = 20
@@ -725,6 +733,8 @@ def main():
                         help="only books whose title contains this get --download-status")
     parser.add_argument("--big-book", type=float, default=0,
                         help="add 'Big Book - Fixture Author', a valid EPUB padded to this many MB")
+    parser.add_argument("--stall-download", type=float, default=0,
+                        help="send half of each book download, then go quiet for this many seconds")
     parser.add_argument("--virtual", type=int, default=0,
                         help="extra books 'Virtual NNNNN - Mock' that all serve the first file")
     parser.add_argument("--html-summaries", action="store_true",

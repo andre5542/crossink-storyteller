@@ -74,9 +74,11 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-failed-rows` | One book refused during a slow Download all: its row shows `Failed` mid-run and after the run (not `Queued`), and Resume retries it |
 | `storyteller-failed-download-all-cursor` | A Download all where every book fails, then Back: the Storyteller menu gains `Resume downloads` and the cursor stays on All books |
 | `storyteller-sleep-sync` | Sync on Sleep in a downloaded Storyteller book: the position is sent, `Progress synced` shows, then `Sleeping...` replaces it, then the sleep screen |
+| `storyteller-download-stall` | A server that sends half a book and goes quiet: the download stops after three silent tries (about 3 minutes) with `The connection dropped partway through` |
 | `storyteller-700-paging` (slow) | Every page of a 706-book list forward and back over a server-page boundary, memory stays flat |
-| `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German |
+| `language-download` | Download Languages > Deutsch from the live GitHub catalog; the reader restarts in German. Tagged `network`, not `gate`: a PR that adds a string fails it until the catalog is published after the merge, so CI reports it without blocking |
 | `ota-both-channels` | Check for Updates on Stable and Nightly, download and sha256 check (the firmware's OTA smoke stage) |
+| `self-test` | `Settings > System > Advanced > Self-test` with a linked Storyteller server and Wi-Fi off: it asks for Wi-Fi, then each check shows a result (Wi-Fi, SD card write and read speed, the Storyteller server, `storyteller.local` on port 8001, free memory, battery), the report saved to `/crossink-selftest.txt` has a line per check, and `Rerun` runs again without asking for Wi-Fi |
 | `ota-retry` | Check for Updates against a feed that cannot be reached: `Update failed` offers Retry, and Retry checks again |
 | `other-firmware` | Settings > System > Other Firmware: nothing chosen, choose a `.bin` on the card, Start copies it into the (simulated) spare slot and restarts back into CrossInk, then the screen reads Ready and a second Start copies nothing |
 | `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |
