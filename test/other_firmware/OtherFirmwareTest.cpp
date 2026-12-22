@@ -6,6 +6,8 @@
 #include <HalStorage.h>
 #include <OtaBootSwitch.h>
 #include <OtherFirmware.h>
+#include <OtherFirmwareShim.h>
+#include <ReturnShimBlob.h>
 #include <esp_ota_ops.h>
 #include <gtest/gtest.h>
 #include <openssl/sha.h>
@@ -17,6 +19,8 @@
 #include <iterator>
 #include <string>
 #include <vector>
+
+#include "../../tools/return-shim/return_policy.h"
 
 namespace {
 constexpr uint32_t kSlotSize = 0x640000;
@@ -113,6 +117,133 @@ std::vector<uint8_t> makeImage(const char* name, const char* version, uint8_t se
   return img;
 }
 
+// An image laid out like a real build: a DRAM segment starting with the app
+// descriptor, then an IRAM code segment holding the entry point. The return
+// shim needs a RAM segment to find free IRAM after.
+std::vector<uint8_t> makeRamImage(const char* name, const char* version, uint8_t seed) {
+  struct Seg {
+    uint32_t addr;
+    size_t len;
+  };
+  const Seg segs[] = {{0x3FC90000u, 0x1001}, {0x40380000u, 0x30000}};
+  std::vector<uint8_t> img(24, 0);
+  img[0] = 0xE9;
+  img[1] = 2;
+  const uint32_t entry = 0x40380010u;
+  std::memcpy(&img[4], &entry, 4);
+  img[12] = 5;
+  img[23] = 1;
+  uint8_t checksum = 0xEF;
+  for (const Seg& seg : segs) {
+    const size_t len = (seg.len + 3) & ~size_t(3);
+    uint8_t h[8];
+    std::memcpy(h, &seg.addr, 4);
+    const uint32_t len32 = static_cast<uint32_t>(len);
+    std::memcpy(h + 4, &len32, 4);
+    img.insert(img.end(), h, h + 8);
+    const size_t at = img.size();
+    img.resize(at + len);
+    for (size_t i = 0; i < len; ++i) img[at + i] = static_cast<uint8_t>(i * 13 + seed + seg.addr);
+    if (seg.addr == 0x3FC90000u) {
+      uint8_t* desc = img.data() + at;
+      const uint32_t magic = 0xABCD5432u;
+      std::memcpy(desc, &magic, 4);
+      std::memset(desc + 0x10, 0, 64);
+      std::strncpy(reinterpret_cast<char*>(desc + 0x10), version, 31);
+      std::strncpy(reinterpret_cast<char*>(desc + 0x30), name, 31);
+      for (int i = 0; i < 32; ++i) desc[0x90 + i] = static_cast<uint8_t>(seed + i + 1);
+    }
+    for (size_t i = 0; i < len; ++i) checksum ^= img[at + i];
+  }
+  img.resize((img.size() + 16) & ~size_t(15), 0);
+  img.back() = checksum;
+  uint8_t digest[32];
+  SHA256(img.data(), img.size(), digest);
+  img.insert(img.end(), digest, digest + 32);
+  return img;
+}
+
+struct ParsedImage {
+  bool ok = false;
+  std::string why;
+  uint32_t entry = 0;
+  std::vector<std::pair<uint32_t, std::vector<uint8_t>>> segments;
+  size_t size = 0;  // with the SHA trailer
+};
+
+// What the bootloader checks: segment list, XOR checksum, SHA-256 trailer.
+ParsedImage parseImage(const std::vector<uint8_t>& img) {
+  ParsedImage out;
+  if (img.size() < 24 || img[0] != 0xE9) return out.why = "header", out;
+  std::memcpy(&out.entry, &img[4], 4);
+  size_t pos = 24;
+  uint8_t checksum = 0xEF;
+  for (int i = 0; i < img[1]; ++i) {
+    if (pos + 8 > img.size()) return out.why = "segment header", out;
+    uint32_t addr, len;
+    std::memcpy(&addr, &img[pos], 4);
+    std::memcpy(&len, &img[pos + 4], 4);
+    pos += 8;
+    if (pos + len > img.size()) return out.why = "segment data", out;
+    out.segments.emplace_back(addr, std::vector<uint8_t>(img.begin() + pos, img.begin() + pos + len));
+    for (size_t j = 0; j < len; ++j) checksum ^= img[pos + j];
+    pos += len;
+  }
+  pos = (pos + 16) & ~size_t(15);
+  if (pos > img.size() || img[pos - 1] != checksum) return out.why = "checksum", out;
+  if (img[23] == 1) {
+    if (pos + 32 > img.size()) return out.why = "sha missing", out;
+    uint8_t digest[32];
+    SHA256(img.data(), pos, digest);
+    if (std::memcmp(digest, &img[pos], 32) != 0) return out.why = "sha", out;
+    pos += 32;
+  }
+  out.size = pos;
+  out.ok = true;
+  return out;
+}
+
+// The value a lui/addi pair at `offset` loads.
+uint32_t luiAddiValue(const std::vector<uint8_t>& code, size_t offset) {
+  uint32_t lui, addi;
+  std::memcpy(&lui, &code[offset], 4);
+  std::memcpy(&addi, &code[offset + 4], 4);
+  const int32_t lo = static_cast<int32_t>(addi) >> 20;
+  return (lui & 0xFFFFF000u) + static_cast<uint32_t>(lo);
+}
+
+uint32_t newestEntryState() {
+  uint32_t best = 0, state = 0;
+  for (int i = 0; i < 2; ++i) {
+    ota_boot::SelectEntry e;
+    std::memcpy(&e, flashOta.data() + i * kSector, sizeof(e));
+    if (e.ota_seq != 0xFFFFFFFFu && e.ota_seq > best) {
+      best = e.ota_seq;
+      state = e.ota_state;
+    }
+  }
+  return state;
+}
+
+// What the shim does to hand back to CrossInk: clear bits of the active entry's
+// state, UNDEFINED -> ABORTED, with no erase.
+void shimAbortsActiveEntry() {
+  uint32_t best = 0;
+  int at = -1;
+  for (int i = 0; i < 2; ++i) {
+    ota_boot::SelectEntry e;
+    std::memcpy(&e, flashOta.data() + i * kSector, sizeof(e));
+    if (e.ota_seq != 0xFFFFFFFFu && e.ota_seq > best) best = e.ota_seq, at = i;
+  }
+  ASSERT_GE(at, 0);
+  uint8_t* state = flashOta.data() + at * kSector + 24;
+  const uint32_t aborted = ota_boot::kOtaImgAborted;
+  uint32_t now;
+  std::memcpy(&now, state, 4);
+  ASSERT_EQ(now & aborted, aborted) << "NOR flash can only clear bits";
+  std::memcpy(state, &aborted, 4);
+}
+
 bool slotStartsWith(const std::vector<uint8_t>& slot, const std::vector<uint8_t>& image) {
   return std::equal(image.begin(), image.end(), slot.begin());
 }
@@ -141,7 +272,7 @@ class OtherFirmware : public testing::Test {
 TEST_F(OtherFirmware, CopiesIntoSpareWithoutChangingBoot) {
   ASSERT_TRUE(other_firmware::spareSlotAvailable());
   bool flashed = false;
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed), firmware_flash::Result::OK);
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, nullptr), firmware_flash::Result::OK);
   EXPECT_TRUE(flashed);
   EXPECT_TRUE(slotStartsWith(flash1, other));
   EXPECT_TRUE(slotStartsWith(flash0, crossink));
@@ -158,17 +289,17 @@ TEST_F(OtherFirmware, CopiesIntoSpareWithoutChangingBoot) {
 
 TEST_F(OtherFirmware, SecondPrepareWritesNothing) {
   bool flashed = false;
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed), firmware_flash::Result::OK);
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, nullptr), firmware_flash::Result::OK);
   erases = writes = 0;
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed), firmware_flash::Result::OK);
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, nullptr), firmware_flash::Result::OK);
   EXPECT_FALSE(flashed);
   EXPECT_EQ(erases, 0u);
   EXPECT_EQ(writes, 0u);
 }
 
 TEST_F(OtherFirmware, SelectBootsSpareOnceStateNew) {
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr), firmware_flash::Result::OK);
-  ASSERT_TRUE(other_firmware::selectSpareForNextBoot());
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr, nullptr), firmware_flash::Result::OK);
+  ASSERT_TRUE(other_firmware::selectSpareForNextBoot(false));
   EXPECT_EQ(bootSelection(), &app1);
   // The newest entry is NEW, so a bootloader with rollback would fall back to
   // CrossInk unless the other firmware confirms itself.
@@ -192,7 +323,7 @@ TEST_F(OtherFirmware, SelectBootsSpareOnceStateNew) {
 }
 
 TEST_F(OtherFirmware, OtaOverwritesSpareThenStartCopiesBack) {
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr), firmware_flash::Result::OK);
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr, nullptr), firmware_flash::Result::OK);
   // CrossInk OTA: the new CrossInk goes into the spare slot and is selected.
   Storage.files["/update.bin"] = makeImage("arduino-lib-builder", "2.1.1", 5);
   ASSERT_EQ(firmware_flash::flashFromSdPath("/update.bin", nullptr, nullptr), firmware_flash::Result::OK);
@@ -208,11 +339,11 @@ TEST_F(OtherFirmware, OtaOverwritesSpareThenStartCopiesBack) {
   EXPECT_FALSE(spare.sameBuild(chosen));
 
   bool flashed = false;
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed), firmware_flash::Result::OK);
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, nullptr), firmware_flash::Result::OK);
   EXPECT_TRUE(flashed);
   EXPECT_TRUE(slotStartsWith(flash0, other));
   EXPECT_EQ(bootSelection(), &app1) << "copying back must not select it";
-  ASSERT_TRUE(other_firmware::selectSpareForNextBoot());
+  ASSERT_TRUE(other_firmware::selectSpareForNextBoot(false));
   EXPECT_EQ(bootSelection(), &app0);
 }
 
@@ -224,9 +355,12 @@ TEST_F(OtherFirmware, RejectsBadImagesAndLeavesSlotAlone) {
   s3[12] = 9;  // ESP32-S3 image on a C3
   Storage.files["/s3.bin"] = s3;
   const auto before = flash1;
-  EXPECT_NE(other_firmware::prepareSpare("/broken.bin", nullptr, nullptr, nullptr), firmware_flash::Result::OK);
-  EXPECT_EQ(other_firmware::prepareSpare("/s3.bin", nullptr, nullptr, nullptr), firmware_flash::Result::BAD_CHIP);
-  EXPECT_EQ(other_firmware::prepareSpare("/missing.bin", nullptr, nullptr, nullptr), firmware_flash::Result::OPEN_FAIL);
+  EXPECT_NE(other_firmware::prepareSpare("/broken.bin", nullptr, nullptr, nullptr, nullptr),
+            firmware_flash::Result::OK);
+  EXPECT_EQ(other_firmware::prepareSpare("/s3.bin", nullptr, nullptr, nullptr, nullptr),
+            firmware_flash::Result::BAD_CHIP);
+  EXPECT_EQ(other_firmware::prepareSpare("/missing.bin", nullptr, nullptr, nullptr, nullptr),
+            firmware_flash::Result::OPEN_FAIL);
   EXPECT_EQ(flash1, before);
   EXPECT_EQ(bootSelection(), &app0);
 }
@@ -234,7 +368,103 @@ TEST_F(OtherFirmware, RejectsBadImagesAndLeavesSlotAlone) {
 TEST_F(OtherFirmware, RefusesWhenBootRecordIsNotOnRunningSlot) {
   ASSERT_TRUE(ota_boot::switchTo(&app1));  // a switch already pending
   EXPECT_FALSE(other_firmware::spareSlotAvailable());
-  EXPECT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr), firmware_flash::Result::NO_PARTITION);
+  EXPECT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr, nullptr),
+            firmware_flash::Result::NO_PARTITION);
+}
+
+// The copy installed with the return shim: every original segment kept byte for
+// byte, one IRAM segment added after the RAM the image uses, entry moved to it,
+// checksum and SHA-256 valid, descriptor still first. The SD file is unchanged.
+TEST_F(OtherFirmware, InstallsShimmedCopy) {
+  const auto original = makeRamImage("eenk", "v0.5.0", 21);
+  Storage.files["/eenk.bin"] = original;
+  bool flashed = false, withShim = false;
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, &withShim),
+            firmware_flash::Result::OK);
+  EXPECT_TRUE(flashed);
+  ASSERT_TRUE(withShim);
+  EXPECT_EQ(Storage.files["/eenk.bin"], original);
+
+  const ParsedImage before = parseImage(original);
+  const ParsedImage after = parseImage(flash1);
+  ASSERT_TRUE(before.ok) << before.why;
+  ASSERT_TRUE(after.ok) << after.why;
+  ASSERT_EQ(after.segments.size(), before.segments.size() + 1);
+  for (size_t i = 0; i < before.segments.size(); ++i) EXPECT_EQ(after.segments[i], before.segments[i]) << i;
+  const auto& shim = after.segments.back();
+  EXPECT_EQ(after.entry, shim.first);
+  // Past the code segment (0x40380000 + 0x30000) and the DRAM segment's
+  // IRAM alias, 16-byte aligned, below the bootloader's area.
+  EXPECT_EQ(shim.first, 0x403B0000u);
+  EXPECT_LT(shim.first + shim.second.size(), other_firmware_shim::kShimLimit);
+  ASSERT_EQ(shim.second.size(), return_shim::kSize);
+  EXPECT_EQ(luiAddiValue(shim.second, return_shim::kEntryPatchOffset), before.entry);
+  EXPECT_EQ(luiAddiValue(shim.second, return_shim::kOtadataPatchOffset), otadata.address);
+
+  other_firmware::AppInfo info;
+  ASSERT_TRUE(other_firmware::readSpareInfo(info));
+  EXPECT_STREQ(info.name, "eenk");
+  EXPECT_EQ(bootSelection(), &app0);
+
+  erases = writes = 0;
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, &withShim),
+            firmware_flash::Result::OK);
+  EXPECT_FALSE(flashed) << "the same copy must not be written twice";
+  EXPECT_TRUE(withShim);
+  EXPECT_EQ(writes, 0u);
+}
+
+// Launch with the shim: the entry is UNDEFINED so the shim can mark it ABORTED
+// without an erase, and the bootloader then falls back to CrossInk.
+TEST_F(OtherFirmware, ShimHandsBackThroughAbortedEntry) {
+  Storage.files["/eenk.bin"] = makeRamImage("eenk", "v0.5.0", 21);
+  bool withShim = false;
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr, &withShim),
+            firmware_flash::Result::OK);
+  ASSERT_TRUE(withShim);
+  ASSERT_TRUE(other_firmware::selectSpareForNextBoot(true));
+  EXPECT_EQ(bootSelection(), &app1);
+  EXPECT_EQ(newestEntryState(), ota_boot::kOtaImgUndefined);
+
+  shimAbortsActiveEntry();
+  EXPECT_EQ(bootSelection(), &app0);
+
+  // Back in CrossInk, starting the other firmware again still works.
+  ASSERT_TRUE(other_firmware::selectSpareForNextBoot(true));
+  EXPECT_EQ(bootSelection(), &app1);
+}
+
+// Images the shim cannot take (no RAM segment) install unchanged, as before.
+TEST_F(OtherFirmware, InstallsPlainCopyWhenShimDoesNotFit) {
+  bool withShim = true;
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, nullptr, &withShim),
+            firmware_flash::Result::OK);
+  EXPECT_FALSE(withShim);
+  EXPECT_TRUE(slotStartsWith(flash1, other));
+}
+
+TEST(ReturnPolicy, StaysOnNormalStartsAndReturnsOnButtonOrCrash) {
+  const uint32_t none = 0;
+  auto hint = [](uint32_t h) { return h | h << 16 | 0x80000000u; };
+  EXPECT_EQ(return_policy_decide(RS_CHIP_POWER_ON, none, 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_CORE_DEEP_SLEEP, none, 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, hint(HINT_SW), 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_CPU0_SW, hint(HINT_SW), 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, none, 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_SYS_BROWN_OUT, none, 0), STAY_IN_OTHER);
+
+  EXPECT_EQ(return_policy_decide(RS_CHIP_POWER_ON, none, 1), RETURN_TO_CROSSINK);
+  EXPECT_EQ(return_policy_decide(RS_CORE_DEEP_SLEEP, none, 1), RETURN_TO_CROSSINK);
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, hint(HINT_PANIC), 0), RETURN_TO_CROSSINK);
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, hint(HINT_TASK_WDT), 0), RETURN_TO_CROSSINK);
+  EXPECT_EQ(return_policy_decide(RS_CPU0_SW, hint(HINT_INT_WDT), 0), RETURN_TO_CROSSINK);
+  for (uint32_t r : {RS_CORE_MWDT0, RS_CORE_MWDT1, RS_CORE_RTC_WDT, RS_CPU0_MWDT0, RS_CPU0_RTC_WDT, RS_SYS_RTC_WDT,
+                     RS_CPU0_MWDT1, RS_SYS_SUPER_WDT, RS_SYS_CLK_GLITCH}) {
+    EXPECT_EQ(return_policy_decide(r, none, 0), RETURN_TO_CROSSINK) << r;
+  }
+  // A hint is only trusted when both halves and the flag agree.
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, HINT_PANIC, 0), STAY_IN_OTHER);
+  EXPECT_EQ(return_policy_decide(RS_CORE_SW, HINT_PANIC | HINT_SW << 16 | 0x80000000u, 0), STAY_IN_OTHER);
 }
 
 TEST(OtherFirmwareInfo, ParsesAndLabels) {
@@ -267,12 +497,24 @@ TEST_F(OtherFirmware, RealEenkImage) {
   std::printf("eenk image: %zu bytes, name=%s version=%s\n", eenk.size(), info.name, info.version);
   EXPECT_STREQ(info.name, "eenk");
 
-  bool flashed = false;
-  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed), firmware_flash::Result::OK);
+  bool flashed = false, withShim = false;
+  ASSERT_EQ(other_firmware::prepareSpare("/eenk.bin", nullptr, nullptr, &flashed, &withShim),
+            firmware_flash::Result::OK);
   EXPECT_TRUE(flashed);
-  EXPECT_TRUE(slotStartsWith(flash1, eenk));
+  ASSERT_TRUE(withShim) << "eenk should take the return shim";
+  const ParsedImage before = parseImage(eenk);
+  const ParsedImage after = parseImage(flash1);
+  ASSERT_TRUE(before.ok) << before.why;
+  ASSERT_TRUE(after.ok) << after.why;
+  ASSERT_EQ(after.segments.size(), before.segments.size() + 1);
+  for (size_t i = 0; i < before.segments.size(); ++i) EXPECT_EQ(after.segments[i], before.segments[i]) << i;
+  EXPECT_EQ(after.entry, after.segments.back().first);
+  EXPECT_EQ(luiAddiValue(after.segments.back().second, return_shim::kEntryPatchOffset), before.entry);
+  std::printf("eenk: %zu segments, entry 0x%08x, shim at 0x%08x, copy %zu bytes\n", before.segments.size(),
+              before.entry, after.entry, after.size);
+  EXPECT_EQ(Storage.files["/eenk.bin"], eenk);
   EXPECT_EQ(bootSelection(), &app0);
-  ASSERT_TRUE(other_firmware::selectSpareForNextBoot());
+  ASSERT_TRUE(other_firmware::selectSpareForNextBoot(true));
   EXPECT_EQ(bootSelection(), &app1);
 }
 }  // namespace

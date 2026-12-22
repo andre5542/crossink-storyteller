@@ -27,31 +27,64 @@ in `src/network/FirmwareFlasher.cpp`, and
 
 ## Coming back to CrossInk
 
-CrossInk is not running while the other firmware is, so the way back belongs
-to the other firmware:
+CrossInk is not running while the other firmware is, so on the ESP32-C3
+(X3/X4) the copy it installs carries a small boot shim that decides, on every
+start of the other firmware, whether to hand the reader back:
 
-- **eenk**: `Options > Switch Firmware`, or the story menu. It switches to the
-  other slot in about a second.
-- **A firmware you write**: point the boot record back at CrossInk's slot as
-  the first thing it does after starting. Then any restart, crash or power-off
-  lands in CrossInk. CrossInk's own `src/network/OtaBootSwitch.cpp` does this in
-  about 80 lines (MIT); copy it and call
-  `ota_boot::switchTo(esp_ota_get_next_update_partition(nullptr))` early in
-  `setup()`.
+| Start | Stays in the other firmware | Back to CrossInk |
+| --- | --- | --- |
+| Power on, wake from deep sleep | yes | |
+| The other firmware restarting itself (eenk does this to open a story) | yes | |
+| Front **Right** button held while the reader starts | | yes |
+| Crash or watchdog reset in the other firmware | | yes |
 
-CrossInk writes the boot record entry for the other firmware with state `NEW`.
-A bootloader with app rollback turned on would boot it once and fall back to
-CrossInk unless the firmware confirms itself. Whether the X3/X4 factory
-bootloader does this is not known yet, and Arduino-ESP32 firmwares (eenk
-included) confirm themselves at startup anyway, so do not count on it.
+So from eenk's power-off sleep: hold **Right**, then press the power button.
+A firmware that crashes at start cannot keep the reader either. The other
+firmware's own switch still works (eenk: `Options > Switch Firmware`).
+
+How the shim works (`tools/return-shim`, `src/network/OtherFirmwareShim.cpp`):
+
+- **The SD file is never changed.** The copy in the spare slot is that file with
+  one extra RAM segment (about 800 bytes of code), the header's entry point moved
+  to it, and the checksum and SHA-256 recomputed. Every original segment keeps
+  its bytes and address, so the app descriptor, flash-mapped code and version
+  shown in the menu are the original's. After its decision the shim jumps to the
+  original entry point.
+- **Going back** clears bits of the other firmware's boot record entry (state
+  `UNDEFINED` to `ABORTED`), with no erase, reads it back, and restarts. Every
+  ESP-IDF bootloader since rollback support skips an `ABORTED` entry and boots
+  the other valid one, which is CrossInk's. CrossInk writes the entry with state
+  `UNDEFINED` when the copy has the shim, and `NEW` when it does not.
+- **What it reads**: the chip's reset reason, ESP-IDF's reset hint in
+  `RTC_CNTL_STORE6` (panic and task/interrupt watchdogs show there as a software
+  reset), and `GPIO1`, which the Right button pulls to ground on the X3/X4
+  button ladder. Decision code: `tools/return-shim/return_policy.h`.
+- **When it is left out**: a non-C3 image, or one with no RAM segment or no room
+  for one more segment. The copy is then installed unchanged, as before, and the
+  way back is the other firmware's own switch.
+- `tools/return-shim/build.py` compiles `shim.c` into
+  `src/network/ReturnShimBlob.h` (RISC-V GCC, no data sections, two
+  placeholders for the original entry point and the otadata address, filled at
+  install). CI checks the header still matches the source.
+
+**A firmware you write** can also switch back itself: point the boot record
+back at CrossInk's slot as the first thing it does after starting
+(`src/network/OtaBootSwitch.cpp`, about 80 lines, MIT:
+`ota_boot::switchTo(esp_ota_get_next_update_partition(nullptr))` early in
+`setup()`).
 
 ## Risks
 
 - **The previous CrossInk is gone.** The spare slot normally keeps the last
   CrossInk version. Installing another firmware replaces it.
-- **A firmware that never switches back** keeps the reader in it until you
-  reflash CrossInk: over USB (unlocked readers), or from that firmware's own
-  SD updater if it has one (eenk does).
+- **Without the shim** (non-C3 boards, unusual images), a firmware that never
+  switches back keeps the reader in it until you reflash CrossInk: over USB
+  (unlocked readers), or from that firmware's own SD updater if it has one
+  (eenk does).
+- **The shim is tested in an emulator, not yet on a reader.** What only a real
+  X3 can confirm: that its factory bootloader skips the `ABORTED` entry like
+  the ESP-IDF 4.4 and 5.x bootloaders tested, that `GPIO1` reads low with Right
+  held at power-on, and that a wake from eenk's deep sleep stays in eenk.
 - **Its own updater writes CrossInk's slot.** eenk's `Firmware Update` flashes
   into the other slot, which is CrossInk's while eenk runs. Flashing the wrong
   file there removes CrossInk until reflashed.
@@ -67,7 +100,19 @@ included) confirm themselves at startup anyway, so do not count on it.
   switching, no write when the slot matches, start selects the spare slot,
   an OTA update replaces it and the next start copies it back, bad images leave
   the slot alone. With `EENK_FIRMWARE=/path/to/x3x4-firmware.bin` it also runs
-  on a real eenk release; CI downloads the latest one.
+  on a real eenk release; CI downloads the latest one. It also checks the
+  shimmed copy (original segments unchanged, entry moved, checksum and SHA
+  valid, no rewrite when it already matches), the `UNDEFINED` to `ABORTED`
+  hand-back, and the return decision for every reset reason.
+- `test/other_firmware/emulator`: Espressif's ESP32-C3 QEMU booting a 16 MB
+  flash with a real ESP-IDF bootloader, CrossInk's partition table and otadata
+  as CrossInk writes it. A stand-in "CrossInk" in `app0`, the shimmed copy in
+  `app1`. QEMU reads every GPIO as low, so the production shim sees Right held
+  and must go back to CrossInk (otadata entry becomes `ABORTED`); a build of the
+  shim with no button must stay, including across the other firmware's own
+  restarts. CI runs it on stand-ins and on the real eenk release.
+  Locally: `test/other_firmware/emulator/build.sh /tmp/emu`, then
+  `run_emulator_test.py --help`.
 - `tools/regression/scenarios/other-firmware.scn` and
   `other-firmware-ota-note.scn`: the screen in the simulator, where the spare
   slot is a file on the simulated SD card (`src/simulator/SimOtherFirmware.cpp`).

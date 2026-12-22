@@ -64,9 +64,13 @@ bool spareHoldsChoice();
 bool spareSlotAvailable();
 bool readSpareInfo(AppInfo& out);
 // Make the spare slot hold the image at `path` (copying only if it differs).
-// Never changes which slot boots.
-firmware_flash::Result prepareSpare(const char* path, firmware_flash::ProgressCb onProgress, void* ctx, bool* flashed);
-// Point the boot record at the spare slot. The caller restarts.
-bool selectSpareForNextBoot();
+// On ESP32-C3 the copy gets the return shim (OtherFirmwareShim.h); `withShim`
+// says whether it did. Never changes which slot boots.
+firmware_flash::Result prepareSpare(const char* path, firmware_flash::ProgressCb onProgress, void* ctx, bool* flashed,
+                                    bool* withShim);
+// Point the boot record at the spare slot. The caller restarts. `withShim`
+// must be what prepareSpare reported: the shim needs the entry written as
+// UNDEFINED so it can mark it ABORTED later.
+bool selectSpareForNextBoot(bool withShim);
 
 }  // namespace other_firmware

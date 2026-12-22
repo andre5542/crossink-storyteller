@@ -84,11 +84,23 @@ Result flashValidatedFile(HalFile& file, const ValidatedImage& image, ProgressCb
 // overwrites, and the one "Other firmware" installs into.
 const esp_partition_t* spareSlot();
 
-// Make the spare slot hold exactly the image at `sdPath`, without changing
-// which slot boots. Validates the file, then compares it with the slot and
-// writes only when they differ. `flashed` (optional) reports whether a write
-// happened. Never touches otadata.
-Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed);
+// Optional rewrite of a validated image before it goes into the spare slot
+// (used for the "Other firmware" return shim). begin() is called with the
+// validated, open file and must rewind its stream; it returns the rewritten
+// size, or 0 to install the file unchanged. read() then yields that many bytes.
+struct ImageTransform {
+  size_t (*begin)(void* ctx, HalFile& file, size_t slotSize);
+  int (*read)(void* ctx, uint8_t* dst, size_t len);
+  void* ctx;
+};
+
+// Make the spare slot hold exactly the image at `sdPath` (or its transformed
+// version), without changing which slot boots. Validates the file, then
+// compares what would be written with the slot and writes only when they
+// differ. `flashed` reports whether a write happened, `transformed` whether
+// the transform was applied. Never touches otadata.
+Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed,
+                              const ImageTransform* transform = nullptr, bool* transformed = nullptr);
 
 const char* resultName(Result r);
 

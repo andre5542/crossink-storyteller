@@ -140,15 +140,16 @@ void OtherFirmwareActivity::startChosen() {
   };
 
   bool flashed = false;
+  bool withShim = false;
   LOG_INF("OTHERFW", "Preparing %s", choicePath.c_str());
-  const auto prepared = other_firmware::prepareSpare(choicePath.c_str(), progressCb, this, &flashed);
+  const auto prepared = other_firmware::prepareSpare(choicePath.c_str(), progressCb, this, &flashed, &withShim);
   if (prepared != firmware_flash::Result::OK) {
     LOG_ERR("OTHERFW", "prepare failed: %s", firmware_flash::resultName(prepared));
     fail(prepared);
     return;
   }
   LOG_INF("OTHERFW", "Spare slot ready (%s)", flashed ? "copied" : "already there");
-  if (!other_firmware::selectSpareForNextBoot()) {
+  if (!other_firmware::selectSpareForNextBoot(withShim)) {
     fail(firmware_flash::Result::OTADATA_FAIL);
     return;
   }

@@ -111,6 +111,80 @@ jobs:
           ctest --test-dir build-tests --output-on-failure -j"$(nproc)"
           -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$'
 
+  return-shim:
+    # The "Other Firmware" return shim (tools/return-shim): the generated blobs
+    # must match shim.c, and the shim must boot in Espressif's ESP32-C3 QEMU,
+    # behind a real ESP-IDF bootloader, both on stand-in apps and on eenk.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-unknown-elf libssl-dev libsdl2-2.0-0 libslirp0 libgcrypt20
+          pip install esptool==5.7.0
+
+      - name: Generated shim headers match tools/return-shim/shim.c
+        run: python3 tools/return-shim/build.py --check
+
+      - name: Fetch Espressif QEMU and eenk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=$(gh api repos/espressif/qemu/releases/latest \
+            --jq '.assets[] | select(.name | test("^qemu-riscv32-softmmu-.*x86_64-linux-gnu\\.tar\\.xz$")) | .browser_download_url')
+          echo "QEMU: $url"
+          curl -fsSL --retry 3 "$url" | tar -xJ -C "$RUNNER_TEMP"
+          echo "QEMU=$(find "$RUNNER_TEMP/qemu" -name qemu-system-riscv32 -type f | head -1)" >> "$GITHUB_ENV"
+          for f in x3x4-firmware.bin x3x4-firmware-factory.bin; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/t0mg/eenk/releases/latest/download/$f"
+          done
+          ls -l "$RUNNER_TEMP"/*.bin
+
+      - name: Build stand-in apps and the install tool
+        run: |
+          set -euo pipefail
+          cd test/other_firmware/emulator
+          ./build.sh "$RUNNER_TEMP/emu"
+
+      - name: Shim in QEMU, stand-in apps
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/emu/standin_B.bin"
+          --patch-tool "$RUNNER_TEMP/emu/patch_image" --verbose
+
+      - name: Shim in QEMU, real eenk
+        run: >-
+          python3 test/other_firmware/emulator/run_emulator_test.py --qemu "$QEMU"
+          --factory "$RUNNER_TEMP/x3x4-firmware-factory.bin"
+          --crossink "$RUNNER_TEMP/emu/standin_A.bin" --other "$RUNNER_TEMP/x3x4-firmware.bin"
+          --other-tag "" --patch-tool "$RUNNER_TEMP/emu/patch_image" --seconds 20 --verbose
+
+      # Report only: what the latest releases of other X3 firmwares weigh and
+      # whether the shim fits them (docs/other-firmware.md, candidates).
+      - name: Other firmware candidates (report only)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          for repo in trilwu/crosspet smalltomatowater-boop/crosspoint-reader-x3; do
+            echo "== $repo"
+            gh api "repos/$repo/releases/latest" --jq '.tag_name, (.assets[] | "\(.size)\t\(.name)")' || continue
+            for name in $(gh api "repos/$repo/releases/latest" --jq '.assets[].name' | grep -E '^firmware.*\.bin$|x3.*\.bin$'); do
+              curl -fsSL --retry 3 -o "$RUNNER_TEMP/cand.bin" \
+                "https://github.com/$repo/releases/latest/download/$name" || continue
+              echo "-- $name: $(stat -c %s "$RUNNER_TEMP/cand.bin") bytes (CrossInk slot: 6553600)"
+              python3 -m esptool --chip esp32c3 image-info "$RUNNER_TEMP/cand.bin" | grep -E 'Chip ID|Segments:|Project name|App version' || true
+              "$RUNNER_TEMP/emu/patch_image" "$RUNNER_TEMP/cand.bin" "$RUNNER_TEMP/cand-shim.bin" 0xe000 prod || true
+            done
+          done
+
   build:
     # Firmware artifacts are validated on pull requests; release builds stay
     # in the dedicated release workflow.

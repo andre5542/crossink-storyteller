@@ -42,9 +42,12 @@ bool spareSlotAvailable() { return true; }
 
 bool readSpareInfo(AppInfo& out) { return readFileInfo(kSpareFile, out); }
 
-firmware_flash::Result prepareSpare(const char* path, firmware_flash::ProgressCb onProgress, void* ctx, bool* flashed) {
+// The simulator copies the file as is: the return shim is for the ESP32-C3.
+firmware_flash::Result prepareSpare(const char* path, firmware_flash::ProgressCb onProgress, void* ctx, bool* flashed,
+                                    bool* withShim) {
   using firmware_flash::Result;
   if (flashed) *flashed = false;
+  if (withShim) *withShim = false;
   HalFile src;
   if (!Storage.openFileForRead("OTHERFW", path, src) || !src) return Result::OPEN_FAIL;
   const size_t size = src.fileSize();
@@ -100,7 +103,7 @@ firmware_flash::Result prepareSpare(const char* path, firmware_flash::ProgressCb
   return Result::OK;
 }
 
-bool selectSpareForNextBoot() {
+bool selectSpareForNextBoot(bool /*withShim*/) {
   AppInfo info;
   readSpareInfo(info);
   char label[80];

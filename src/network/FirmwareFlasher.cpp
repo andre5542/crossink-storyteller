@@ -322,20 +322,18 @@ Result slotMatchesDigest(const esp_partition_t* slot, size_t size, const uint8_t
   return std::memcmp(digest, sha256, sizeof(digest)) == 0 ? Result::OK : Result::BAD_SHA;
 }
 
-// Write a validated image into `dest` and verify it. Switches otadata only
-// when `selectForBoot` is set; the "Other firmware" install leaves the boot
-// selection on the running CrossInk until the user starts the other firmware.
-Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_partition_t* dest,
-                          ProgressCb onProgress, void* ctx, bool selectForBoot) {
-  const size_t firmwareSize = file.fileSize();
-  if (image.size < MIN_FIRMWARE_SIZE || firmwareSize != image.size) return Result::BAD_SIZE;
+using SourceRead = int (*)(void* ctx, uint8_t* dst, size_t len);
+
+int readHalFile(void* file, uint8_t* dst, size_t len) { return static_cast<HalFile*>(file)->read(dst, len); }
+
+// Write `firmwareSize` bytes from `source` into `dest`, then check the slot
+// against `sha256`. Switches otadata only when `selectForBoot` is set.
+Result writeFromSource(SourceRead source, void* sourceCtx, size_t firmwareSize, const uint8_t* sha256,
+                       const esp_partition_t* dest, ProgressCb onProgress, void* ctx, bool selectForBoot) {
+  if (firmwareSize < MIN_FIRMWARE_SIZE) return Result::BAD_SIZE;
   if (firmwareSize > dest->size) return Result::TOO_LARGE;
-  LOG_INF("FLASH", "open image size=%u dest=%s @0x%x partsize=%u select=%d", static_cast<unsigned>(firmwareSize),
+  LOG_INF("FLASH", "image size=%u dest=%s @0x%x partsize=%u select=%d", static_cast<unsigned>(firmwareSize),
           dest->label, static_cast<unsigned>(dest->address), static_cast<unsigned>(dest->size), selectForBoot ? 1 : 0);
-  if (!file.seek(0)) {
-    LOG_ERR("FLASH", "seek before flash failed");
-    return Result::READ_FAIL;
-  }
 
   auto buffer = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[CHUNK]);
   if (!buffer) {
@@ -361,7 +359,7 @@ Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_
     }
 
     const size_t want = std::min<size_t>(CHUNK, firmwareSize - streamPos);
-    const int read = file.read(buffer.get(), want);
+    const int read = source(sourceCtx, buffer.get(), want);
     if (read <= 0 || static_cast<size_t>(read) != want) {
       LOG_ERR("FLASH", "read @%u: got=%d want=%u", static_cast<unsigned>(streamPos), read, static_cast<unsigned>(want));
       return Result::READ_FAIL;
@@ -376,7 +374,7 @@ Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_
   }
   // Verify what persisted, not the source buffer that was handed to write().
   // Keep the running image selected until the entire inactive image matches.
-  const Result readback = slotMatchesDigest(dest, firmwareSize, image.sha256, buffer.get());
+  const Result readback = slotMatchesDigest(dest, firmwareSize, sha256, buffer.get());
   if (readback != Result::OK) {
     LOG_ERR("FLASH", "Flash readback did not match the validated image; boot selection unchanged");
     return readback;
@@ -386,6 +384,18 @@ Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_
     return Result::OTADATA_FAIL;
   }
   return Result::OK;
+}
+// Write a validated image into `dest` and verify it. Switches otadata only
+// when `selectForBoot` is set; the "Other firmware" install leaves the boot
+// selection on the running CrossInk until the user starts the other firmware.
+Result writeValidatedFile(HalFile& file, const ValidatedImage& image, const esp_partition_t* dest,
+                          ProgressCb onProgress, void* ctx, bool selectForBoot) {
+  if (image.size < MIN_FIRMWARE_SIZE || file.fileSize() != image.size) return Result::BAD_SIZE;
+  if (!file.seek(0)) {
+    LOG_ERR("FLASH", "seek before flash failed");
+    return Result::READ_FAIL;
+  }
+  return writeFromSource(readHalFile, &file, image.size, image.sha256, dest, onProgress, ctx, selectForBoot);
 }
 }  // namespace
 
@@ -427,8 +437,10 @@ Result flashFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx) {
 
 const esp_partition_t* spareSlot() { return safeDestination(); }
 
-Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed) {
+Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* ctx, bool* flashed,
+                              const ImageTransform* transform, bool* transformed) {
   if (flashed) *flashed = false;
+  if (transformed) *transformed = false;
   const esp_partition_t* dest = safeDestination();
   if (!dest) {
     LOG_ERR("FLASH", "No safe spare OTA slot");
@@ -448,23 +460,64 @@ Result prepareSpareFromSdPath(const char* sdPath, ProgressCb onProgress, void* c
     return result;
   }
 
-  // An OTA update writes CrossInk into this slot, so the copy there may be
-  // gone. Compare the whole slot prefix with the validated file first: an
-  // unchanged slot costs one flash read and no erase cycles.
   auto buffer = std::unique_ptr<uint8_t[]>(new (std::nothrow) uint8_t[CHUNK]);
   if (!buffer) {
     file.close();
     return Result::OOM;
   }
-  if (slotMatchesDigest(dest, image.size, image.sha256, buffer.get()) == Result::OK) {
+
+  // What goes into the slot: the validated file, or the transform's version of
+  // it (the file plus the return shim). The transform runs twice, once to hash
+  // and once to write, so nothing image-sized is held in RAM.
+  size_t installSize = image.size;
+  uint8_t installSha[SHA_TRAILER];
+  std::memcpy(installSha, image.sha256, sizeof(installSha));
+  const size_t transformSize = transform ? transform->begin(transform->ctx, file, dest->size) : 0;
+  if (transformSize > 0) {
+    Sha256 sha;
+    if (!sha.begin()) {
+      file.close();
+      return Result::BAD_SHA;
+    }
+    size_t done = 0;
+    while (done < transformSize) {
+      const int got = transform->read(transform->ctx, buffer.get(), std::min(CHUNK, transformSize - done));
+      if (got <= 0 || !sha.add(buffer.get(), static_cast<size_t>(got))) {
+        LOG_ERR("FLASH", "transform read failed at %u", static_cast<unsigned>(done));
+        file.close();
+        return Result::READ_FAIL;
+      }
+      done += static_cast<size_t>(got);
+      if (done % BLK == 0) delay(1);
+    }
+    if (!sha.finish(installSha)) {
+      file.close();
+      return Result::BAD_SHA;
+    }
+    installSize = transformSize;
+    if (transformed) *transformed = true;
+  }
+
+  // An OTA update writes CrossInk into this slot, so the copy there may be
+  // gone. Compare the slot with what would be written first: an unchanged slot
+  // costs one flash read and no erase cycles.
+  if (slotMatchesDigest(dest, installSize, installSha, buffer.get()) == Result::OK) {
     LOG_INF("FLASH", "spare slot %s already holds %s", dest->label, sdPath);
     file.close();
-    if (onProgress) onProgress(image.size, image.size, ctx);
+    if (onProgress) onProgress(installSize, installSize, ctx);
     return Result::OK;
   }
   buffer.reset();
 
-  result = writeValidatedFile(file, image, dest, onProgress, ctx, false);
+  if (transformSize > 0) {
+    if (transform->begin(transform->ctx, file, dest->size) != transformSize) {
+      file.close();
+      return Result::READ_FAIL;
+    }
+    result = writeFromSource(transform->read, transform->ctx, transformSize, installSha, dest, onProgress, ctx, false);
+  } else {
+    result = writeValidatedFile(file, image, dest, onProgress, ctx, false);
+  }
   file.close();
   if (result == Result::OK && flashed) *flashed = true;
   return result;
