@@ -83,7 +83,7 @@ back at CrossInk's slot as the first thing it does after starting
   (eenk does).
 - **The shim is tested in an emulator, not yet on a reader.** What only a real
   X3 can confirm: that its factory bootloader skips the `ABORTED` entry like
-  the ESP-IDF 4.4 and 5.x bootloaders tested, that `GPIO1` reads low with Right
+  the ESP-IDF 4.4 bootloader tested (ESP-IDF's code has done so since 4.x), that `GPIO1` reads low with Right
   held at power-on, and that a wake from eenk's deep sleep stays in eenk.
 - **Its own updater writes CrossInk's slot.** eenk's `Firmware Update` flashes
   into the other slot, which is CrossInk's while eenk runs. Flashing the wrong
@@ -110,7 +110,12 @@ back at CrossInk's slot as the first thing it does after starting
   `app1`. QEMU reads every GPIO as low, so the production shim sees Right held
   and must go back to CrossInk (otadata entry becomes `ABORTED`); a build of the
   shim with no button must stay, including across the other firmware's own
-  restarts. CI runs it on stand-ins and on the real eenk release.
+  restarts. CI runs it behind an ESP-IDF 4.4 bootloader on stand-ins and on
+  the real eenk release: with Right "held" eenk hands straight back; without,
+  eenk starts, crashes on the missing display hardware (interrupt watchdog)
+  and the shim hands back on the next reset. eenk's own ESP-IDF 5.x
+  bootloader stops in QEMU before loading any app, shim or not, so that run
+  is report only.
   Locally: `test/other_firmware/emulator/build.sh /tmp/emu`, then
   `run_emulator_test.py --help`.
 - `tools/regression/scenarios/other-firmware.scn` and
