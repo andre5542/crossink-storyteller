@@ -4,6 +4,7 @@
 find_package(OpenSSL REQUIRED)
 find_package(ZLIB REQUIRED)
 add_executable(OtherFirmwareTest OtherFirmwareTest.cpp
+  ${REPO_ROOT}/src/network/OtherFirmware.cpp
   ${REPO_ROOT}/src/network/OtherFirmwareInfo.cpp
   ${REPO_ROOT}/src/network/OtherFirmwareDevice.cpp
   ${REPO_ROOT}/src/network/OtherFirmwareShim.cpp

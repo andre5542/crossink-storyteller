@@ -69,6 +69,14 @@ Header lines, before the first step:
   @settings <json object>      merge these values into the reader's settings file
   @wifi                        offer one open Wi-Fi network
   @ota-fixture                 serve GitHub-shaped release feeds for Check for Updates
+  @sd-text /path <text>         put a text file on the card (\\n is a line break)
+  @firmware /path name version  put a small valid app image on the card
+  @firmware-releases [name=mode]...
+                               serve the projects behind Other Firmware (eenk, crosspet,
+                               typewriter) as GitHub does, with made-up images of the real
+                               sizes. Modes: ok, wrong-sum (the checksum is another file's),
+                               no-sum (none given), too-large, cut-N (the first N transfers
+                               stop partway), dead (no transfer ever sends a byte)
   @env KEY=VALUE               extra simulator environment
   @known-issue <text>          a failure is reported as XFAIL and does not fail the gate
   @smoke <args>                instead of steps: run scripts/run_simulator_smoke_test.py
@@ -85,6 +93,7 @@ import re
 import shutil
 import signal
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -321,6 +330,7 @@ class Scenario:
     library_grid: int = 0
     reader_book: str = ""
     firmware: list = field(default_factory=list)  # (sd path, project name, version)
+    firmware_releases: dict | None = None  # name -> mode
     sd_text: list = field(default_factory=list)  # (sd path, contents)
     plugin_events: list = field(default_factory=list)
     settings: dict = field(default_factory=dict)
@@ -359,6 +369,8 @@ def load_scenario(path: Path) -> Scenario:
             elif head == "sd-text":
                 sd_path, _, text = rest.partition(" ")
                 sc.sd_text.append((sd_path, text))
+            elif head == "firmware-releases":
+                sc.firmware_releases = dict(part.split("=") for part in rest.split())
             elif head == "firmware":
                 sd_path, name, version = rest.split()
                 sc.firmware.append((sd_path, name, version))
@@ -509,20 +521,109 @@ def make_app_image(name: str, version: str, payload: int = 0x30001) -> bytes:
     img = bytearray(32 + payload)
     img[0], img[1], img[12], img[23] = 0xE9, 1, 5, 1
     struct.pack_into("<I", img, 28, payload)
-    for i in range(32, len(img)):
-        img[i] = (i * 7 + 11) & 0xFF
+    pattern = bytes((i * 7 + 11) & 0xFF for i in range(32, 32 + 256))
+    img[32:] = (pattern * (payload // 256 + 1))[:payload]
     desc = 32
     struct.pack_into("<I", img, desc, 0xABCD5432)
     img[desc + 0x10:desc + 0x30] = version.encode()[:31].ljust(32, b"\0")
     img[desc + 0x30:desc + 0x50] = name.encode()[:31].ljust(32, b"\0")
     img[desc + 0x90:desc + 0xB0] = hashlib.sha256((name + version).encode()).digest()
     checksum = 0xEF
-    for b in img[32:]:
-        checksum ^= b
+    for value in range(256):
+        if img.count(value, 32) & 1:
+            checksum ^= value
     img.extend(b"\0" * ((len(img) + 16) // 16 * 16 - len(img)))
     img[-1] = checksum
     img.extend(hashlib.sha256(img).digest())
     return bytes(img)
+
+
+# Other Firmware's projects: owner/name, release tag, file name, its real size on 2026-12-22.
+FIRMWARE_PROJECTS = {
+    "eenk": ("t0mg/eenk", "v0.2.3", "x3x4-firmware.bin", 3471584),
+    "crosspet": ("trilwu/crosspet", "v1.8.4", "firmware.bin", 5292128),
+    "typewriter": ("smalltomatowater-boop/crosspoint-reader-x3", "v1.4.10", "firmware.bin", 5891904),
+}
+
+
+def start_firmware_releases(modes: dict, certificates: dict):
+    """GitHub's release API and downloads for FIRMWARE_PROJECTS: the answer lists
+    several files, and a download redirects to an object store that takes Range.
+    Served over https, so the simulator charges the memory a real connection takes."""
+    import hashlib
+    import http.server
+
+    served = {}
+    for name, (repo, tag, asset, size) in FIRMWARE_PROJECTS.items():
+        mode = modes.get(name, "ok")
+        # Header, checksum padding and SHA-256 take 80 bytes of the file.
+        image = make_app_image("arduino-lib-builder" if name != "eenk" else name, tag, size - 80)
+        served[name] = {"repo": repo, "tag": tag, "asset": asset, "image": image, "mode": mode,
+                        "cuts": int(mode[4:]) if mode.startswith("cut-") else 0}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def reply(self, code: int, body: bytes, headers: dict) -> None:
+            self.send_response(code)
+            for key, value in {"Content-Length": str(len(body)), "Connection": "close", **headers}.items():
+                self.send_header(key, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            base = f"https://localhost:{self.server.server_address[1]}"
+            path = self.path.split("?")[0]
+            for name, item in served.items():
+                image, mode = item["image"], item["mode"]
+                if path == f"/repos/{item['repo']}/releases/latest":
+                    asset = {"name": item["asset"], "size": len(image) + (2 << 20 if mode == "too-large" else 0),
+                             "digest": "sha256:" + hashlib.sha256(b"other" if mode == "wrong-sum" else image).hexdigest(),
+                             "browser_download_url": f"{base}/{item['repo']}/releases/download/{item['tag']}/{item['asset']}"}
+                    if mode == "no-sum":
+                        asset["digest"] = None
+                    decoy = {"name": "bootloader.bin", "size": 18672, "digest": "sha256:" + "0" * 64,
+                             "browser_download_url": f"{base}/missing.bin"}
+                    body = {"tag_name": item["tag"], "name": item["tag"], "draft": False, "prerelease": False,
+                            "author": {"login": "someone", "id": 1}, "assets": [decoy, asset], "body": "Notes. " * 300}
+                    return self.reply(200, json.dumps(body).encode(), {"Content-Type": "application/json"})
+                if path == f"/{item['repo']}/releases/download/{item['tag']}/{item['asset']}":
+                    return self.reply(302, b"", {"Location": f"{base}/objects/{name}?sig=" + "a" * 900})
+                if path == f"/objects/{name}":
+                    start = int(re.match(r"bytes=(\d+)-", self.headers.get("Range", "bytes=0-"))[1])
+                    self.send_response(206 if start else 200)
+                    self.send_header("Content-Length", str(len(image) - start))
+                    self.send_header("ETag", f'"{name}"')
+                    self.send_header("Connection", "close")
+                    if start:
+                        self.send_header("Content-Range", f"bytes {start}-{len(image) - 1}/{len(image)}")
+                    self.end_headers()
+                    end = len(image)
+                    if mode == "dead":
+                        end = start
+                    elif item["cuts"] > 0:
+                        item["cuts"] -= 1
+                        end = min(end, start + len(image) // 4)
+                    self.wfile.write(image[start:end])
+                    self.close_connection = True
+                    return None
+            return self.reply(404, b"", {})
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+        def handle_error(self, request, client_address):  # a cut or cancelled transfer
+            pass
+
+    server = Server(("127.0.0.1", 0), Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(certificates["cert"], certificates["key"])
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"https://localhost:{server.server_address[1]}"
 
 
 def seed_firmware(sd: Path, entries: list) -> None:
@@ -744,7 +845,7 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
             for sd_path, text in sc.sd_text:
                 dest = sd / sd_path.lstrip("/")
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_text(text)
+                dest.write_text(text.replace("\\n", "\n"))
             if sc.reader_book:
                 seed_reader_book(sd, sc.reader_book)
                 # CrossInk 2.1.0 defaults to the book's own paragraph layout. The
@@ -785,6 +886,13 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 helpers.append(ota)
                 env["CROSSINK_SIM_OTA_STABLE_URL"] = base + "/releases/latest"
                 env["CROSSINK_SIM_OTA_NIGHTLY_URL"] = base + "/releases?per_page=10"
+            if sc.firmware_releases is not None:
+                certificates = make_certificates(work / "github-certificates", "localhost")
+                releases, base = start_firmware_releases(sc.firmware_releases, certificates)
+                helpers.append(releases)
+                env["CROSSINK_SIM_GITHUB_API"] = base
+                # Stands in for the firmware's CA bundle: the simulator's HTTP client is curl.
+                env["CURL_CA_BUNDLE"] = env["SSL_CERT_FILE"] = str(certificates["ca"])
             sim = Simulator(program, work, env, out / "serial.log", args.loading_limit)
             watchdog = threading.Timer(sc.timeout, lambda: os.killpg(sim.proc.pid, signal.SIGKILL))
             watchdog.start()

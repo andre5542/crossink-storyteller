@@ -4,6 +4,7 @@
 // Descriptor layout follows ESP-IDF esp_app_format.h; the approach matches
 // eenk's OtaSlotDesc.h (t0mg/eenk, MIT).
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
@@ -58,6 +59,49 @@ bool parseAppInfo(const uint8_t* buf, size_t len, AppInfo& out) {
   copyPrintable(desc + kProjectNameOffset, 32, out.name, sizeof(out.name));
   copyPrintable(desc + kVersionOffset, 32, out.version, sizeof(out.version));
   out.valid = true;
+  return true;
+}
+
+bool isSha256Text(const char* text) {
+  if (!text || std::strlen(text) != 64) return false;
+  for (const char* p = text; *p; ++p) {
+    const bool hex = (*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f') || (*p >= 'A' && *p <= 'F');
+    if (!hex) return false;
+  }
+  return true;
+}
+
+bool parseStamp(const char* text, const size_t len, char* tag, const size_t tagSize, char* sha256,
+                const size_t shaSize) {
+  tag[0] = sha256[0] = '\0';
+  const char* end = text + len;
+  const char* eol = std::find(text, end, '\n');
+  const size_t tagLen = static_cast<size_t>(eol - text);
+  if (eol == end || tagLen == 0 || tagLen >= tagSize) return false;
+  const char* sha = eol + 1;
+  const char* shaEnd = std::find(sha, end, '\n');
+  if (static_cast<size_t>(shaEnd - sha) != 64 || shaSize < 65) return false;
+  std::memcpy(sha256, sha, 64);
+  sha256[64] = '\0';
+  if (!isSha256Text(sha256)) {
+    sha256[0] = '\0';
+    return false;
+  }
+  std::memcpy(tag, text, tagLen);
+  tag[tagLen] = '\0';
+  return true;
+}
+
+bool digestMatches(const uint8_t digest[32], const char* hex) {
+  if (!isSha256Text(hex)) return false;
+  const auto nibble = [](const char c) -> int {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return c - 'A' + 10;
+  };
+  for (size_t i = 0; i < 32; ++i) {
+    if (digest[i] != ((nibble(hex[i * 2]) << 4) | nibble(hex[i * 2 + 1]))) return false;
+  }
   return true;
 }
 

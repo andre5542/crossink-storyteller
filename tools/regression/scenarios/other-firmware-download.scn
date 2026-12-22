@@ -1,0 +1,68 @@
+# Settings > System > Other Firmware: the list of firmwares CrossInk downloads
+# by itself. Download eenk (the first two transfers stop partway and carry on),
+# start it, come back, start it again without a copy, then another one, and
+# check that CrossInk's own files survive a stay in the other firmware.
+@tags gate
+@wifi
+@firmware-releases eenk=cut-2
+@sd-text /.crosspoint/koreader.json {"cfgVersion":2,"username":"reader","serverUrl":"http://storyteller.local:8001","token_obf":"c2VjcmV0"}
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen eenk.*3\.3 MB.*CrossPet.*5\.0 MB.*Typewriter.*5\.6 MB.*File on the SD card 20
+shot list
+key ENTER
+screen Interactive stories.*Not downloaded yet.*3\.3.*MB.*Download 20
+shot detail
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Downloading eenk.*v0\.2\.3 60
+log Retrying download at byte [1-9]\d+ 60
+screen v0\.2\.3 on the SD card.*3\.3.*MB.*Start.*Update 120
+shot downloaded
+sd-file /firmware/eenk.txt ^v0\.2\.3$
+sd-file /firmware/eenk.txt ^[0-9a-f]{64}$
+# The same release again: nothing to download.
+key LEFT
+screen v0\.2\.3 is already the newest 60
+shot newest
+key ENTER
+log \[SIM\] copied /firmware/eenk.bin into the spare slot 60
+screen Starting eenk.*front Right 20
+log \[SIM\] next start would run eenk v0.2.3 30
+# The simulator has no other firmware to run and comes straight back.
+log CrossInk's files restored 30
+screen Browse Files.*Settings 30
+sd-file /.crosspoint/koreader.json token_obf
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen Installed.*eenk.*Not downloaded.*CrossPet.*Typewriter 20
+shot list-installed
+key ENTER
+screen v0\.2\.3 installed.*3\.3 20
+key ENTER
+log \[SIM\] spare slot already holds /firmware/eenk.bin 30
+screen Browse Files.*Settings 30
+heap-min-free 40000

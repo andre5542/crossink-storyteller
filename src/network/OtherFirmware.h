@@ -57,12 +57,32 @@ bool readFileInfo(const char* path, AppInfo& out);
 // OTA update would overwrite it. Cheap: compares the two descriptors.
 bool spareHoldsChoice();
 
+// Firmwares made from CrossPoint keep their own version of a few small CrossInk
+// files (sync account, Wi-Fi, recent books, current book) under the same names
+// and drop what they do not know, such as the Storyteller sign-in. keep copies
+// them aside before another firmware starts; restore puts them back the next
+// time CrossInk starts, before it reads them, and does nothing otherwise.
+bool keepSharedFiles();
+void discardKeptFiles();
+void restoreSharedFiles();
+
+// "<tag>\n<sha256>\n", kept beside a downloaded file. Pure.
+bool parseStamp(const char* text, size_t len, char* tag, size_t tagSize, char* sha256, size_t shaSize);
+bool isSha256Text(const char* text);
+// `digest` equals the 64-digit hex string (either case). Pure.
+bool digestMatches(const uint8_t digest[32], const char* hex);
+
 // --- Platform layer (OtherFirmwareDevice.cpp on the device,
 // src/simulator/SimOtherFirmware.cpp in the simulator) ---
 
 // False on layouts without a safe spare app slot.
 bool spareSlotAvailable();
+size_t spareSlotSize();
 bool readSpareInfo(AppInfo& out);
+// Check a downloaded file before it is offered: every byte against `sha256Hex`,
+// the image as for an SD update (chip, segments, checksum, board tag, slot
+// size), and that it can take the return shim, so there is a way back.
+firmware_flash::Result verifyDownload(const char* path, const char* sha256Hex);
 // Make the spare slot hold the image at `path` (copying only if it differs).
 // On ESP32-C3 the copy gets the return shim (OtherFirmwareShim.h); `withShim`
 // says whether it did. Never changes which slot boots.

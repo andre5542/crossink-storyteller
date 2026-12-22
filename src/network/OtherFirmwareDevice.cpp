@@ -59,6 +59,34 @@ int readShim(void* ctx, uint8_t* dst, size_t len) { return static_cast<ShimTrans
 
 bool spareSlotAvailable() { return firmware_flash::spareSlot() != nullptr; }
 
+size_t spareSlotSize() {
+  const esp_partition_t* spare = firmware_flash::spareSlot();
+  return spare ? spare->size : 0;
+}
+
+firmware_flash::Result verifyDownload(const char* path, const char* sha256Hex) {
+  using firmware_flash::Result;
+  const size_t slotSize = spareSlotSize();
+  if (slotSize == 0) return Result::NO_PARTITION;
+  HalFile file;
+  if (!Storage.openFileForRead("OTHERFW", path, file) || !file) return Result::OPEN_FAIL;
+  firmware_flash::ValidatedImage image;
+  Result result = firmware_flash::validateOpenImageFile(file, slotSize, image);
+  if (result == Result::OK && !digestMatches(image.sha256, sha256Hex)) result = Result::BAD_SHA;
+  if (result == Result::OK) {
+    // Same object and size as the install; only the plan matters here.
+    auto transform = makeUniqueNoThrow<ShimTransform>();
+    if (!transform) {
+      result = Result::OOM;
+    } else if (beginShim(transform.get(), file, slotSize) == 0) {
+      LOG_ERR("OTHERFW", "This image cannot take the return shim");
+      result = Result::BAD_SEGMENTS;
+    }
+  }
+  file.close();
+  return result;
+}
+
 bool readSpareInfo(AppInfo& out) {
   out = AppInfo{};
   const esp_partition_t* spare = firmware_flash::spareSlot();

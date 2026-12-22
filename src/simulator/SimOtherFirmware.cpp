@@ -8,6 +8,7 @@
 
 #include <HalStorage.h>
 #include <Logging.h>
+#include <openssl/evp.h>
 
 #include <cstring>
 #include <memory>
@@ -39,6 +40,38 @@ bool filesEqual(const char* a, const char* b, size_t size, uint8_t* bufA, uint8_
 }  // namespace
 
 bool spareSlotAvailable() { return true; }
+
+size_t spareSlotSize() { return kSlotSize; }
+
+// Size, image magic and SHA-256; the segment, chip and shim checks need the
+// device code and run in test/other_firmware.
+firmware_flash::Result verifyDownload(const char* path, const char* sha256Hex) {
+  using firmware_flash::Result;
+  HalFile file;
+  if (!Storage.openFileForRead("OTHERFW", path, file) || !file) return Result::OPEN_FAIL;
+  const size_t size = file.fileSize();
+  std::unique_ptr<uint8_t[]> buf(new (std::nothrow) uint8_t[kChunk]);
+  if (!buf) return Result::OOM;
+  EVP_MD_CTX* sha = EVP_MD_CTX_new();
+  EVP_DigestInit_ex(sha, EVP_sha256(), nullptr);
+  bool magic = false;
+  size_t done = 0;
+  while (done < size) {
+    const int got = file.read(buf.get(), std::min(kChunk, size - done));
+    if (got <= 0) break;
+    if (done == 0) magic = buf[0] == 0xE9;
+    EVP_DigestUpdate(sha, buf.get(), got);
+    done += got;
+  }
+  file.close();
+  uint8_t digest[32];
+  EVP_DigestFinal_ex(sha, digest, nullptr);
+  EVP_MD_CTX_free(sha);
+  if (done != size) return Result::READ_FAIL;
+  if (size > kSlotSize) return Result::TOO_LARGE;
+  if (!digestMatches(digest, sha256Hex)) return Result::BAD_SHA;
+  return magic ? Result::OK : Result::BAD_MAGIC;
+}
 
 bool readSpareInfo(AppInfo& out) { return readFileInfo(kSpareFile, out); }
 

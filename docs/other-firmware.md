@@ -2,7 +2,40 @@
 
 `Settings > System > Other Firmware` runs a second firmware (for example
 [eenk](https://github.com/t0mg/eenk), an interactive story player for the
-X3/X4) without removing CrossInk.
+X3/X4) without removing CrossInk. A list offers three of them for download, and
+any other `.bin` file on the SD card can be used as well.
+
+## The list
+
+| Name | Project | What it is |
+| --- | --- | --- |
+| eenk | [t0mg/eenk](https://github.com/t0mg/eenk) | Interactive stories |
+| CrossPet | [trilwu/crosspet](https://github.com/trilwu/crosspet) | An e-reader with a pet and games, made from CrossPoint |
+| Typewriter | [crosspoint-reader-x3](https://github.com/smalltomatowater-boop/crosspoint-reader-x3) | CrossPoint with a text editor for Bluetooth LE keyboards; it saves `.txt` files in `/notes` |
+
+Each row shows the size, the version once it is on the card, and its state:
+`Not downloaded`, `On SD card`, or `Installed` (in the spare slot, so it starts
+without copying). Choosing a row shows what to know about it, then **Download**
+or **Start**; **Update** asks the project for a newer version.
+
+- **Where a download comes from**: the latest release of the project itself on
+  GitHub (pre-releases are skipped). Nothing is hosted by CrossInk. Downloads
+  are kept in `/firmware` on the card, with the version and SHA-256 beside them,
+  so going back to one later needs no Wi-Fi.
+- **What is checked**: the release record is read over a connection whose
+  certificate is verified, and must give a size and a SHA-256. A release without
+  them, or too large for the slot with the return shim, is refused before the
+  download. The file must then match that SHA-256, be an intact ESP32-C3 image,
+  and be able to take the return shim. Only then does it replace an older copy.
+- **When the network fails**: the transfer carries on where it stopped. After
+  three tries in a row without a byte it gives up and offers **Retry**.
+- **Memory**: a download restarts the reader into the minimal network boot
+  first, as `Check for Updates` does. From Settings, too little memory is left
+  for a verified connection. Leaving the screen restarts once more.
+- TRMNL is not in the list: it erases the flash area CrossInk keeps downloaded
+  languages in, and its server updates overwrite CrossInk.
+
+Code: `src/network/OtherFirmwareCatalog.cpp`.
 
 ## How it works
 
@@ -11,7 +44,7 @@ The X3/X4 flash has two app slots of 6,553,600 bytes each
 spare slot, which `Check for Updates` and `SD Card Firmware Update` write the
 next CrossInk into.
 
-- **Choose** picks a `.bin` file on the SD card and remembers its path in
+- **File on the SD card** picks a `.bin` file on the SD card and remembers its path in
   `/.crosspoint/other-firmware.txt`.
 - **Start** validates the file (chip, segment table, checksum, SHA-256 and
   board tag, as for an SD update), compares it with the spare slot and writes
@@ -24,6 +57,19 @@ next CrossInk into.
 Code: `src/network/OtherFirmware*.cpp`, `firmware_flash::prepareSpareFromSdPath`
 in `src/network/FirmwareFlasher.cpp`, and
 `src/activities/settings/OtherFirmwareActivity.cpp`.
+
+## CrossInk's own files
+
+CrossPet and Typewriter come from the same code as CrossInk and use the same
+`/.crosspoint` folder. CrossInk's settings have their own file, but the sync
+account, Wi-Fi networks, OPDS servers, recent books and current state are shared
+names, and the others drop what they do not know when they save them (the
+Storyteller sign-in, for one). **Start** therefore copies those five files to
+`/.crosspoint/kept`, and the next start of CrossInk puts them back before reading
+them. A network added in the other firmware is not carried over.
+
+Reading places are not protected: a book opened in CrossPet or Typewriter saves
+its place in the file CrossInk uses for that book.
 
 ## Coming back to CrossInk
 
@@ -85,7 +131,7 @@ back at CrossInk's slot as the first thing it does after starting
   X3 can confirm: that its factory bootloader skips the `ABORTED` entry like
   the ESP-IDF 4.4 bootloader tested (ESP-IDF's code has done so since 4.x), that `GPIO1` reads low with Right
   held at power-on, and that a wake from eenk's deep sleep stays in eenk.
-- **Its own updater writes CrossInk's slot.** eenk's `Firmware Update` flashes
+- **Its own updater writes CrossInk's slot.** This holds for all three. eenk's `Firmware Update` flashes
   into the other slot, which is CrossInk's while eenk runs. Flashing the wrong
   file there removes CrossInk until reflashed.
 - **Shared flash areas.** On the X3/X4, eenk keeps its current story in the
@@ -118,6 +164,12 @@ back at CrossInk's slot as the first thing it does after starting
   is report only.
   Locally: `test/other_firmware/emulator/build.sh /tmp/emu`, then
   `run_emulator_test.py --help`.
+- `RealCatalogImages` in the same suite: the three real releases, each held to
+  the SHA-256 its release gives, installed on the RAM flash with the shim. CI
+  downloads them (`CATALOG_FIRMWARE`).
+- `tools/regression/scenarios/other-firmware*.scn`: the list, a download that is
+  cut twice, an update, a cancel, and the refusals (no answer, wrong checksum, no
+  checksum, too large), against a local https server shaped like GitHub's API.
 - `tools/regression/scenarios/other-firmware.scn` and
   `other-firmware-ota-note.scn`: the screen in the simulator, where the spare
   slot is a file on the simulated SD card (`src/simulator/SimOtherFirmware.cpp`).

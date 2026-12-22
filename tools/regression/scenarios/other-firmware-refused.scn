@@ -1,0 +1,56 @@
+# Other Firmware downloads that must end with nothing kept: a server that never
+# sends the file (three tries), a file that is not the one its release
+# describes, and a release without a checksum.
+@tags gate
+@wifi
+@firmware-releases eenk=dead crosspet=wrong-sum typewriter=no-sum
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen eenk.*CrossPet.*Typewriter 20
+key ENTER
+screen Not downloaded yet 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+log Retrying download at byte 0 \(attempt 3\) 60
+screen Download failed.*after 3 tries.*Retry 60
+expect-no attempt 4
+shot unreachable
+# Back to the list; Wi-Fi is still on, so the next ones do not ask again.
+key BACK
+screen Not downloaded.*eenk.*CrossPet 20
+key DOWN
+key ENTER
+screen Reader with a pet.*Not downloaded yet 20
+key ENTER
+screen Download failed.*does not match.*Retry 120
+log Download refused: BAD_SHA 5
+shot wrong-sum
+key BACK
+screen Not downloaded.*CrossPet.*Typewriter 20
+key DOWN
+key ENTER
+screen Text editor for a Bluetooth keyboard.*Not downloaded yet 20
+key ENTER
+screen Download failed.*latest release has no file.*Retry 60
+shot no-sum
+key BACK
+screen Not downloaded.*Typewriter 20
+shot list
+# Leaving after a Wi-Fi session restarts the reader, as an update check does.
+key BACK
+screen Browse Files.*Settings 60
+heap-min-free 40000

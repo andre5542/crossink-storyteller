@@ -1,9 +1,9 @@
-# Settings > System > Other Firmware: nothing chosen yet, choose a .bin on the
-# card, start it (copied into the spare slot, boot record switched, restart:
-# the simulator comes back to CrossInk), then the screen says it is ready and a
-# second start copies nothing.
+# Settings > System > Other Firmware with a file of one's own: choose a .bin on
+# the card, start it (copied into the spare slot, boot record switched, restart:
+# the simulator comes back to CrossInk), then the screen says it is installed and
+# a second start copies nothing.
 @tags gate
-@firmware /eenk-demo.bin eenk v0.4.0-demo
+@firmware /story-demo.bin story-demo v0.4.0
 @timeout 240
 screen What's New 30
 key BACK
@@ -19,21 +19,20 @@ key RIGHT
 screen Check for Updates.*Other Firmware
 key DOWN x12
 key ENTER
-screen Other Firmware.*Run another firmware 20
-shot empty
-key LEFT
-screen Select Firmware File.*eenk-demo 20
+screen eenk.*File on the SD card.*Choose any other 20
+key UP
+key ENTER
+screen Select Firmware File.*story-demo 20
 shot picker
 key ENTER
-screen Start eenk v0.4.0-demo\?.*Cancel.*Start 20
-shot confirm
-key DOWN
+screen story-demo v0.4.0.*Start.*Choose 20
+shot chosen
 key ENTER
-log \[SIM\] copied /eenk-demo.bin into the spare slot 30
-log \[SIM\] next start would run eenk v0.4.0-demo 30
-screen Starting eenk v0.4.0-demo 20
+screen Starting story-demo v0.4.0 40
+log \[SIM\] copied /story-demo.bin into the spare slot 30
+log \[SIM\] next start would run story-demo v0.4.0 30
 # The simulator restarts like the device; with no other firmware to run it
-# comes back to CrossInk, where the copy in the spare slot reads as ready.
+# comes back to CrossInk, where the copy in the spare slot reads as installed.
 screen Browse Files.*Settings 30
 key DOWN
 key DOWN
@@ -46,13 +45,13 @@ key RIGHT
 screen Check for Updates.*Other Firmware
 key DOWN x12
 key ENTER
-screen Other Firmware.*eenk v0.4.0-demo.*Ready to start.*Start.*Choose 20
+screen Installed.*File on the SD card.*story-demo v0.4.0 20
+shot list
+key UP
+key ENTER
+screen story-demo v0.4.0.*Ready to start.*Start.*Choose 20
 shot ready
 key ENTER
-screen Start eenk v0.4.0-demo\?.*Cancel.*Start 20
-key DOWN
-key ENTER
-log \[SIM\] spare slot already holds /eenk-demo.bin 30
-screen Starting eenk v0.4.0-demo 20
+log \[SIM\] spare slot already holds /story-demo.bin 30
 screen Browse Files.*Settings 30
 heap-min-free 60000

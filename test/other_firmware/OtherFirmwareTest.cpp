@@ -17,6 +17,7 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -482,6 +483,133 @@ TEST(OtherFirmwareInfo, ParsesAndLabels) {
 
 // The real eenk release for X3/X4, when EENK_FIRMWARE points at it (CI
 // downloads it; the test is skipped without it).
+std::string sha256Of(const std::vector<uint8_t>& data) {
+  uint8_t digest[32];
+  SHA256(data.data(), data.size(), digest);
+  char hex[65];
+  for (int i = 0; i < 32; ++i) snprintf(hex + i * 2, 3, "%02x", digest[i]);
+  return hex;
+}
+
+// A download is offered only when it is the release's file, is for this chip,
+// fits, and leaves a way back.
+TEST_F(OtherFirmware, VerifiesDownloads) {
+  using firmware_flash::Result;
+  const auto good = makeRamImage("eenk", "v1", 3);
+  Storage.files["/firmware/eenk.bin"] = good;
+  const std::string sum = sha256Of(good);
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/eenk.bin", sum.c_str()), Result::OK);
+  std::string upper = sum;
+  for (char& c : upper) c = static_cast<char>(toupper(c));
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/eenk.bin", upper.c_str()), Result::OK);
+  // Another valid firmware than the one the release describes.
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/eenk.bin", sha256Of(makeRamImage("eenk", "v2", 4)).c_str()),
+            Result::BAD_SHA);
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/eenk.bin", ""), Result::BAD_SHA);
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/none.bin", sum.c_str()), Result::OPEN_FAIL);
+
+  // The release's own file, checksum and all, but not one for this reader.
+  auto s3 = good;
+  s3[12] = 9;
+  Storage.files["/firmware/s3.bin"] = s3;
+  EXPECT_EQ(other_firmware::verifyDownload("/firmware/s3.bin", sha256Of(s3).c_str()), Result::BAD_CHIP);
+  // No RAM segment: the return shim has nowhere to go.
+  const auto noShim = makeImage("flat", "v1", 5);
+  Storage.files["/firmware/flat.bin"] = noShim;
+  EXPECT_NE(other_firmware::verifyDownload("/firmware/flat.bin", sha256Of(noShim).c_str()), Result::OK);
+  // Cut short.
+  auto cut = good;
+  cut.resize(cut.size() - 4096);
+  Storage.files["/firmware/cut.bin"] = cut;
+  EXPECT_NE(other_firmware::verifyDownload("/firmware/cut.bin", sha256Of(cut).c_str()), Result::OK);
+  EXPECT_EQ(writes, 0u);
+  EXPECT_EQ(erases, 0u);
+}
+
+TEST(OtherFirmwareFiles, KeepsCrossInkFilesWhileAnotherFirmwareRuns) {
+  Storage.files.clear();
+  const auto put = [](const char* path, const std::string& text) {
+    Storage.files[path] = std::vector<uint8_t>(text.begin(), text.end());
+  };
+  const auto get = [](const char* path) {
+    const auto it = Storage.files.find(path);
+    return it == Storage.files.end() ? std::string("<none>") : std::string(it->second.begin(), it->second.end());
+  };
+  const std::string account = "{\"token_obf\":\"" + std::string(700, 'x') + "\"}";
+  put("/.crosspoint/koreader.json", account);
+  put("/.crosspoint/state.json", "{\"openEpubPath\":\"/a.epub\"}");
+  put("/.crosspoint/crossink-settings.json", "{\"mine\":1}");
+  // An ordinary start of CrossInk has nothing to put back.
+  other_firmware::restoreSharedFiles();
+  EXPECT_EQ(get("/.crosspoint/koreader.json"), account);
+
+  ASSERT_TRUE(other_firmware::keepSharedFiles());
+  // The other firmware drops the token, writes its own state, adds a network.
+  put("/.crosspoint/koreader.json", "{\"username\":\"\"}");
+  put("/.crosspoint/state.json", "{\"openEpubPath\":\"/pet.epub\"}");
+  put("/.crosspoint/settings.json", "{\"theirs\":1}");
+  other_firmware::restoreSharedFiles();
+  EXPECT_EQ(get("/.crosspoint/koreader.json"), account);
+  EXPECT_EQ(get("/.crosspoint/state.json"), "{\"openEpubPath\":\"/a.epub\"}");
+  EXPECT_EQ(get("/.crosspoint/crossink-settings.json"), "{\"mine\":1}");
+  EXPECT_EQ(get("/.crosspoint/settings.json"), "{\"theirs\":1}");
+  EXPECT_FALSE(Storage.exists("/.crosspoint/kept"));
+  // Only once: what CrossInk writes afterwards stays.
+  put("/.crosspoint/state.json", "{\"openEpubPath\":\"/b.epub\"}");
+  other_firmware::restoreSharedFiles();
+  EXPECT_EQ(get("/.crosspoint/state.json"), "{\"openEpubPath\":\"/b.epub\"}");
+}
+
+TEST(OtherFirmwareInfo, ParsesStamp) {
+  char tag[24];
+  char sha[65];
+  const std::string sum(64, 'a');
+  const auto parse = [&](const std::string& text) {
+    return other_firmware::parseStamp(text.data(), text.size(), tag, sizeof(tag), sha, sizeof(sha));
+  };
+  EXPECT_TRUE(parse("v1.8.4\n" + sum + "\n"));
+  EXPECT_STREQ(tag, "v1.8.4");
+  EXPECT_EQ(sum, sha);
+  EXPECT_FALSE(parse(""));
+  EXPECT_FALSE(parse("v1.8.4"));
+  EXPECT_FALSE(parse("\n" + sum + "\n"));
+  EXPECT_FALSE(parse("v1\n" + std::string(63, 'a') + "\n"));
+  EXPECT_FALSE(parse("v1\n" + std::string(63, 'a') + "g\n"));
+  EXPECT_FALSE(parse(std::string(24, 'v') + "\n" + sum + "\n"));
+}
+
+// CATALOG_FIRMWARE="path=sha256 path=sha256": the real releases the list
+// offers, held to the checksums their own releases give.
+TEST_F(OtherFirmware, RealCatalogImages) {
+  const char* list = std::getenv("CATALOG_FIRMWARE");
+  if (!list || !*list) GTEST_SKIP() << "set CATALOG_FIRMWARE to check the real releases";
+  std::istringstream entries(list);
+  std::string entry;
+  while (entries >> entry) {
+    const size_t eq = entry.rfind('=');
+    std::ifstream in(entry.substr(0, eq), std::ios::binary);
+    std::vector<uint8_t> image((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    ASSERT_GT(image.size(), 1000000u) << entry;
+    Storage.files["/firmware/real.bin"] = image;
+    EXPECT_EQ(other_firmware::verifyDownload("/firmware/real.bin", entry.substr(eq + 1).c_str()),
+              firmware_flash::Result::OK)
+        << entry;
+    bool flashed = false;
+    bool withShim = false;
+    ASSERT_EQ(other_firmware::prepareSpare("/firmware/real.bin", nullptr, nullptr, &flashed, &withShim),
+              firmware_flash::Result::OK)
+        << entry;
+    EXPECT_TRUE(withShim) << entry;
+    const auto installed = parseImage(flash1);
+    EXPECT_TRUE(installed.ok) << entry << " " << installed.why;
+    other_firmware::AppInfo spare, file;
+    EXPECT_TRUE(other_firmware::readSpareInfo(spare) && other_firmware::readFileInfo("/firmware/real.bin", file) &&
+                spare.sameBuild(file))
+        << entry;
+    printf("%s: %zu bytes, %zu installed\n", entry.c_str(), image.size(), installed.size);
+  }
+}
+
 TEST_F(OtherFirmware, RealEenkImage) {
   const char* path = std::getenv("EENK_FIRMWARE");
   if (!path || !*path) GTEST_SKIP() << "EENK_FIRMWARE not set";
