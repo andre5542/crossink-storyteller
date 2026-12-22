@@ -26,14 +26,16 @@ void PluginReaderEvents::poll(const std::string& book) {
   const pluginevents::Var vars[] = {{"book", book.c_str()}};
   pluginevents::emit(pluginevents::Event::ReaderOpen, vars, 1);
 }
-void PluginReaderEvents::exit(const std::string& book, int percentValue) {
+void PluginReaderEvents::exit(const std::string& book, int percentValue, int endPercentValue) {
   poll(book);
   flush(book);
   if (!opened) return;
   char percent[8];
+  char endPercent[8];
   snprintf(percent, sizeof(percent), "%d", percentValue);
-  const pluginevents::Var vars[] = {{"book", book.c_str()}, {"percent", percent}};
-  pluginevents::emit(pluginevents::Event::ReaderExit, vars, 2);
+  snprintf(endPercent, sizeof(endPercent), "%d", endPercentValue);
+  const pluginevents::Var vars[] = {{"book", book.c_str()}, {"percent", percent}, {"end_percent", endPercent}};
+  pluginevents::emit(pluginevents::Event::ReaderExit, vars, 3);
   opened = false;
 }
 void PluginReaderEvents::flush(const std::string& book) {
