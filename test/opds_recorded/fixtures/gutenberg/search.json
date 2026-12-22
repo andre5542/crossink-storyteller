@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-22T08:58:56Z",
+  "user_agent": "CrossInk/2.1.0 (ESP32; https://github.com/andre5542/crossInk-storyteller)",
+  "url": "https://www.gutenberg.org/ebooks/search.opds/?query=dickens",
+  "hops": [],
+  "final_url": "https://www.gutenberg.org/ebooks/search.opds/?query=dickens",
+  "status": 200,
+  "content_type": "application/atom+xml; charset=UTF-8",
+  "www_authenticate": null,
+  "server": "gunicorn",
+  "content_length": "61965",
+  "content_range": null,
+  "truncated": false,
+  "body_bytes": 61965
+}

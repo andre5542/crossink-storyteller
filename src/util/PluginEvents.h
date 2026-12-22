@@ -49,10 +49,10 @@ namespace pluginevents {
 
 enum class Event : uint8_t {
   ReaderOpen,      // "reader.open"      vars: book
-  ReaderExit,      // "reader.exit"      vars: book, percent
+  ReaderExit,      // "reader.exit"      vars: book, percent, end_percent
   ReaderSession,   // "reader.session"   vars: book, document, active-session summary
   BookDownloaded,  // "book.downloaded"  vars: path, title, plugin
-  SleepEnter,      // "sleep.enter"      vars: book, percent when sleeping from a reader, else none
+  SleepEnter,      // "sleep.enter"      vars: book, percent, end_percent when sleeping from a reader, else none
   COUNT
 };
 
@@ -73,7 +73,7 @@ void refreshSubscriptions(const std::vector<PluginLocations::Entry>& entries);
 // Main-loop, throttled online delivery; caller holds RenderLock.
 void pollOnline();
 // Capture reader context before exit. Delivery may wait for a saved Wi-Fi network.
-void queueSleep(const char* book, int percent);
+void queueSleep(const char* book, int percent, int endPercent);
 // Returns true if this call attempted to join saved Wi-Fi.
 bool deliverSleepEvents();
 

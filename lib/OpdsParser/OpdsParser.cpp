@@ -187,6 +187,7 @@ void OpdsParser::clear() {
   truncated = false;
   totalResults = -1;
   itemsPerPage = -1;
+  startIndex = -1;
   inCount = nullptr;
   skippedEntries = 0;
   lastSkippedId.clear();
@@ -259,11 +260,17 @@ void XMLCALL OpdsParser::startElement(void* userData, const XML_Char* name, cons
     return;  // XHTML descendants must never overwrite Atom title/author/link fields.
   }
 
-  if (!self->inEntry &&
-      (strcmp(localName(name), "totalResults") == 0 || strcmp(localName(name), "itemsPerPage") == 0)) {
-    self->inCount = strcmp(localName(name), "totalResults") == 0 ? &self->totalResults : &self->itemsPerPage;
-    *self->inCount = 0;
-    return;
+  if (!self->inEntry) {
+    const char* local = localName(name);
+    int32_t* count = strcmp(local, "totalResults") == 0   ? &self->totalResults
+                     : strcmp(local, "itemsPerPage") == 0 ? &self->itemsPerPage
+                     : strcmp(local, "startIndex") == 0   ? &self->startIndex
+                                                          : nullptr;
+    if (count) {
+      self->inCount = count;
+      *count = 0;
+      return;
+    }
   }
 
   if (strcmp(name, "link") == 0 || strstr(name, ":link") != nullptr) {

@@ -392,7 +392,7 @@ CrossInk supports saving multiple OPDS servers and switching between them when b
 
 1. Open **Settings > System > OPDS Servers**.
 
-2. Select **Add Server** to create a new entry, or select an existing server to edit it. **Add Server** first offers the catalogs KOReader ships with (Project Gutenberg, Standard Ebooks, ManyBooks, Internet Archive, Fireside Folio, textos.info and Gallica); pick one to add it as is, or choose **Custom server** to enter your own.
+2. Select **Add Server** to create a new entry, or select an existing server to edit it. **Add Server** first offers the catalogs KOReader ships with (Project Gutenberg, Standard Ebooks, ManyBooks, Internet Archive, Fireside Folio, textos.info and Gallica); pick one to add it as is, or choose **Custom server** to enter your own. Project Gutenberg works without an account, search included. Standard Ebooks needs a Patrons Circle membership: edit the server and enter your member email as the username, with no password. Gallica may answer `The catalog refused this reader`, because its site only lets web browsers in.
 
 3. Configure these fields:
    - **Server Name**: Optional display name (for example, "Home Calibre" or "Public Catalog").

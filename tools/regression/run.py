@@ -63,6 +63,9 @@ Header lines, before the first step:
   @library-grid <count>        put <count> fixture books on the card, all in recent books,
                                with the library showing them as a grid
   @reader-book <fixture.epub>  put one fixture book on the card as the only recent book
+  @plugin-events <event>...    install a fixture plugin subscribed to these firmware events
+                               and turn Plugins on; its queue is
+                               /plugins/regression-events/events.jsonl (nothing answers it)
   @settings <json object>      merge these values into the reader's settings file
   @wifi                        offer one open Wi-Fi network
   @ota-fixture                 serve GitHub-shaped release feeds for Check for Updates
@@ -317,6 +320,7 @@ class Scenario:
     opds: bool = False
     library_grid: int = 0
     reader_book: str = ""
+    plugin_events: list = field(default_factory=list)
     settings: dict = field(default_factory=dict)
     smoke: list | None = None
     steps: list = field(default_factory=list)  # (line number, text)
@@ -350,6 +354,8 @@ def load_scenario(path: Path) -> Scenario:
                 sc.library_grid = int(rest)
             elif head == "reader-book":
                 sc.reader_book = rest
+            elif head == "plugin-events":
+                sc.plugin_events = rest.split()
             elif head == "settings":
                 sc.settings.update(json.loads(rest))
             elif head == "wifi":
@@ -483,6 +489,15 @@ def seed_reader_book(sd: Path, fixture: str) -> None:
     (state / "recent.json").write_text(json.dumps({"books": [
         {"path": f"/Books/{fixture}", "title": title, "author": "Fixture Author", "coverBmpPath": "",
          "coverState": 0}]}))
+
+
+def seed_event_plugin(sd: Path, events: list) -> None:
+    """A plugin subscribed to `events`. Port 9 answers nothing, so events stay in its queue."""
+    plugin = sd / "plugins" / "regression-events"
+    plugin.mkdir(parents=True, exist_ok=True)
+    (plugin / "manifest.json").write_text(json.dumps({"name": "regression-events", "title": "Regression events"}))
+    (plugin / "device.json").write_text(json.dumps({"events": {
+        name: {"request": {"method": "POST", "url": "http://127.0.0.1:9/"}} for name in events}}))
 
 
 def merge_settings(sd: Path, values: dict) -> None:
@@ -689,6 +704,9 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 # reader scenarios were measured with extra spacing and justified
                 # text (word indices, page counts), so they keep that layout.
                 merge_settings(sd, READER_LAYOUT)
+            if sc.plugin_events:
+                seed_event_plugin(sd, sc.plugin_events)
+                merge_settings(sd, {"pluginsEnabled": 1})
             if sc.settings:
                 merge_settings(sd, sc.settings)
             if sc.wifi:
