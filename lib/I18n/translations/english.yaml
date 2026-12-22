@@ -817,7 +817,7 @@ STR_OTHER_FIRMWARE_NONE: "Run another firmware, such as eenk, without removing C
 STR_OTHER_FIRMWARE_READY: "Ready to start."
 STR_OTHER_FIRMWARE_RECOPY: "Not in the spare slot right now (a CrossInk update uses it). Starting copies it back from the SD card."
 STR_OTHER_FIRMWARE_FILE_MISSING: "Its file is no longer on the SD card. Choose it again."
-STR_OTHER_FIRMWARE_HINT: "CrossInk stays installed. To come back, use the switch option in the other firmware's own menu."
+STR_OTHER_FIRMWARE_HINT: "CrossInk stays installed. To come back, hold Right while turning the reader on, or use the other firmware's own switch option."
 STR_OTHER_FIRMWARE_UNAVAILABLE: "This device has no spare firmware slot."
 STR_OTHER_FIRMWARE_START: "Start"
 STR_OTHER_FIRMWARE_CHOOSE: "Choose"
