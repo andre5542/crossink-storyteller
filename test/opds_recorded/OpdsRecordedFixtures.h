@@ -103,6 +103,7 @@ struct ParsedFeed {
   std::string nextPageUrl;
   std::string prevPageUrl;
   int32_t totalResults = -1;
+  int32_t startIndex = -1;
 };
 
 inline ParsedFeed parseFeed(const std::string& body, size_t chunk = 1460) {
@@ -123,6 +124,7 @@ inline ParsedFeed parseFeed(const std::string& body, size_t chunk = 1460) {
   result.nextPageUrl = parser.getNextPageUrl();
   result.prevPageUrl = parser.getPrevPageUrl();
   result.totalResults = parser.getTotalResults();
+  result.startIndex = parser.getStartIndex();
   return result;
 }
 

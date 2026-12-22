@@ -22,6 +22,8 @@ class OpdsFeedParser final : public Print {
   int32_t getTotalResults() const { return xml ? xml->getTotalResults() : json ? json->totalItems() : -1; }
   // The server's page size, or -1 when the feed does not say.
   int32_t getItemsPerPage() const { return xml ? xml->getItemsPerPage() : json ? json->itemsPerPage() : -1; }
+  // This page's first item, from 1, or -1 when the feed does not say (OPDS 1 only).
+  int32_t getStartIndex() const { return xml ? xml->getStartIndex() : -1; }
   const std::string& getSearchDescriptionUrl() const;
   const std::string& getSearchTemplate() const;
   const std::string& getNextPageUrl() const;

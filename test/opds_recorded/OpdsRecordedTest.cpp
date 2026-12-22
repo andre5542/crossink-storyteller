@@ -1,9 +1,11 @@
 // Saved catalog responses (fixtures/README.md), run through the parsers and
 // the error handling the OPDS browser uses.
 
+#include <OpdsSearchTemplate.h>
 #include <gtest/gtest.h>
 
 #include "OpdsRecordedFixtures.h"
+#include "util/GutenbergCatalog.h"
 #include "util/OpdsFeedError.h"
 
 using opds_recorded::Fixture;
@@ -78,6 +80,43 @@ TEST(OpdsRecordedTest, GutenbergBookPageOffersEpubs) {
   // Without and with pictures.
   EXPECT_EQ(page.entries[0].href, "https://www.gutenberg.org/ebooks/1342.epub.noimages");
   EXPECT_EQ(page.entries[1].href, "https://www.gutenberg.org/ebooks/1342.epub3.images");
+}
+
+TEST(OpdsRecordedTest, GutenbergSearchSkipsItsMissingDescription) {
+  const auto& description = fixture("gutenberg", "search-description");
+  EXPECT_EQ(description.status, 404);
+  EXPECT_EQ(description.finalUrl, GutenbergCatalog::DEAD_SEARCH_DESCRIPTION);
+  for (const char* name : {"root", "latest", "popular-page-2", "book-entry", "search"}) {
+    const auto page = opds_recorded::parseFeed(fixture("gutenberg", name).body);
+    EXPECT_TRUE(page.searchTemplate.empty()) << name;
+    EXPECT_EQ(page.searchDescriptionUrl, GutenbergCatalog::DEAD_SEARCH_DESCRIPTION) << name;
+  }
+  // The address the reader asks for is the one that was saved, and it has books.
+  const auto& search = fixture("gutenberg", "search");
+  EXPECT_EQ(expandOpdsSearchTemplate(GutenbergCatalog::SEARCH_TEMPLATE, "dickens"), search.finalUrl);
+  const auto found = opds_recorded::parseFeed(search.body);
+  ASSERT_GT(found.count, 2u);
+  EXPECT_EQ(found.entries[0].title, "Authors");
+  EXPECT_EQ(found.entries[1].title, "Subjects");
+  EXPECT_EQ(found.entries[2].title, "A Christmas Carol in Prose; Being a Ghost Story of Christmas");
+}
+
+TEST(OpdsRecordedTest, GutenbergLatestDropsSocialMediaRows) {
+  const auto& latest = fixture("gutenberg", "latest");
+  auto page = opds_recorded::parseFeed(latest.body);
+  ASSERT_EQ(page.count, 28u);
+  EXPECT_EQ(page.entries[0].title, "Follow new books on Facebook");
+  const auto kept = GutenbergCatalog::dropOtherSites(page.entries.get(), page.count, latest.finalUrl);
+  ASSERT_EQ(kept, 25u);
+  for (size_t i = 0; i < kept; ++i) EXPECT_EQ(page.entries[i].href.rfind("/ebooks/", 0), 0u) << page.entries[i].href;
+  // Another catalog may link other sites on purpose.
+  page = opds_recorded::parseFeed(latest.body);
+  EXPECT_EQ(GutenbergCatalog::dropOtherSites(page.entries.get(), page.count, "https://example.org/opds"), 28u);
+}
+
+TEST(OpdsRecordedTest, GutenbergPagesSayWhereTheyStart) {
+  EXPECT_EQ(opds_recorded::parseFeed(fixture("gutenberg", "latest").body).startIndex, 1);
+  EXPECT_EQ(opds_recorded::parseFeed(fixture("gutenberg", "popular-page-2").body).startIndex, 26);
 }
 
 TEST(OpdsRecordedTest, GutenbergSendsAnEpub) {
