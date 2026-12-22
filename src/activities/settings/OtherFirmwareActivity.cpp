@@ -574,8 +574,8 @@ void OtherFirmwareActivity::renderDetail(const int top) {
   y += renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing;
   if (entry) paragraph(I18N.get(entry->summary), 2);
 
-  char line[160];
   if (entry) {
+    char line[160];
     char size[16];
     StringUtils::formatByteSize(status.bytes, size, sizeof(size));
     const char* version = status.version[0] ? status.version : entry->name;
