@@ -25,7 +25,9 @@ sync with Storyteller's phone app, including its read-aloud player.
      an address, a short code, and a QR code. Sign in to Storyteller on your
      phone or computer, then open the address and enter the code, or scan the
      QR code. Once you approve, the reader shows **Linked as** your account
-     name. No password is stored on the reader.
+     name and asks whether to sync by itself. **Turn on** switches on **Auto
+     Sync** when books open and close, **Reading Stats** and **Clippings**;
+     **Not now** leaves them off. No password is stored on the reader.
    - **Username** and **Password** of your Storyteller account.
 5. Optional: choose **Authenticate** to check that the reader can sign in.
 
