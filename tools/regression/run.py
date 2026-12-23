@@ -43,8 +43,9 @@ Simulator-only steps (the rig skips them):
   deep-sleep             put the reader to sleep (wake it with `key`)
   phone-moves <0..1> <xpath>  with @storyteller: another device saves this position for the
                          book whose position the reader last asked for
-  server-answers <on|off|hang>  with @storyteller: from now on the server answers, drops
-                         every request, or keeps it waiting without a word
+  server-answers <on|off|hang|refuse>  with @storyteller: from now on the server answers,
+                         drops every request, keeps it waiting without a word, or
+                         refuses the sign-in
   server-place <regex>   with @storyteller: that book's position on the server, written
                          "<device> <0..1> <reference>", matches
   quit                   end the run (also done after the last step)

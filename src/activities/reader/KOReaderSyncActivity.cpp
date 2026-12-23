@@ -1439,7 +1439,15 @@ void KOReaderSyncActivity::loop() {
       if (millis() >= autoReturnAt) returnToSource();
       return;
     }
-    if (isAutomatic(autoMode) && autoReturnAt == 0) markAutoReturn();
+    if (isAutomatic(autoMode) && autoReturnAt == 0) {
+      markAutoReturn();
+      // A refused sign-in takes a moment to read, and only the person can fix
+      // it. Powering off does not wait for that.
+      if (state != UPLOAD_COMPLETE && state != SYNC_COMPLETE &&
+          (autoMode == AutoSyncMode::OPEN || autoMode == AutoSyncMode::CLOSE)) {
+        autoReturnAt += FAILURE_READ_MS;
+      }
+    }
     if (autoReturnAt != 0 && millis() >= autoReturnAt) {
       returnToSource();
       return;

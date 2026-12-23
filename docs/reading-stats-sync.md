@@ -149,7 +149,8 @@ When the server does not answer, an automatic sync says **Not synced: no
 answer** over the page for a moment and reading goes on; the position is sent
 with the next sync that gets through. A server that takes the request and then
 says nothing is given 8 seconds, and Back ends the wait at once. Other
-failures, such as a refused sign-in, still show the full screen.
+failures, such as a refused sign-in or a link that ran out, still show the full
+screen, for six seconds or until you press Back.
 
 In the reader menu, **Fetch Progress** takes the server's position when it is
 further and asks when it is behind; **Push Progress** sends this reader's

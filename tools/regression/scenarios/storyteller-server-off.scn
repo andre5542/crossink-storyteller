@@ -38,12 +38,12 @@ server-answers off
 key BACK
 wait \[SCREEN\] Not synced: no answer$ 20
 screen Browse Files.*Library 10
-expect-no Sync failed
+expect-no Progress sync failed
 # Opening does the same, and the book is there.
 key BACK
 wait \[SCREEN\] Not synced: no answer$ 20
 sleep 4
-screen-not Not synced|Sync failed
+screen-not Not synced|Progress sync failed
 # A server that takes the request and says nothing: Back ends the wait.
 key RIGHT
 sleep 2
@@ -59,3 +59,12 @@ key BACK
 sleep 12
 key BACK
 screen Browse Files.*Library 40
+# A refused sign-in is for the person to fix: the screen stays long enough to
+# read, and Back leaves it at once.
+server-answers refuse
+key BACK
+screen Progress sync failed.*rejected 30
+sleep 3
+screen Progress sync failed.*rejected 1
+key BACK
+screen-not Progress sync failed

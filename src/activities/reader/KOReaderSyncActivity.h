@@ -212,6 +212,7 @@ class KOReaderSyncActivity final : public Activity {
   // A quiet sync already told the user it worked, so the reader skips its own note.
   bool quietResultShown = false;
   static constexpr unsigned long AUTO_RETURN_DELAY_MS = 1200;
+  static constexpr unsigned long FAILURE_READ_MS = 5000;
 
   // Tracks whether this session activated WiFi. Set in onEnter past the credentials
   // check; checked in onExit to decide whether to silent-reboot. Can't rely on

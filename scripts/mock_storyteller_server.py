@@ -26,8 +26,8 @@ It covers the parts of the Storyteller API that CrossInk uses:
                                              --pending-polls N waits N polls first;
                                              --lose-link-replies N drops the approving reply)
   GET  /api/v2/user                          who a token belongs to
-  POST /mock/answers                         test hook: {"mode": "on" | "off" | "hang"}: the API answers, drops every
-                                             request unanswered, or keeps it waiting until "on"
+  POST /mock/answers                         test hook: {"mode": "on" | "off" | "hang" | "refuse"}: the API answers, drops
+                                             every request unanswered, keeps it waiting until "on", or says 401
   POST /mock/expire-tokens                   test hook: every issued token stops working
   POST /mock/reimport/<uuid>                 test hook: the book gets a new uuid, as after a re-import
   POST /mock/place                           test hook: another device saves {"progression", "xpath"} as the
@@ -266,9 +266,12 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def left_unanswered(self):
-        """With /mock/answers off or hang, no request to the API gets a reply."""
+        """With /mock/answers off or hang, no request to the API gets a reply; with refuse, all get a 401."""
         if ANSWERS["mode"] == "on" or self.path.startswith("/mock/"):
             return False
+        if ANSWERS["mode"] == "refuse":
+            self.send_empty(401)
+            return True
         log(f"left unanswered ({ANSWERS['mode']}): {self.command} {self.path}")
         while ANSWERS["mode"] == "hang":
             time.sleep(0.1)
@@ -282,7 +285,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/mock/answers":
             mode = json.loads(self.read_body() or b"{}").get("mode")
-            if mode not in ("on", "off", "hang"):
+            if mode not in ("on", "off", "hang", "refuse"):
                 return self.send_empty(400)
             ANSWERS["mode"] = mode
             return self.send_json(200, ANSWERS)
