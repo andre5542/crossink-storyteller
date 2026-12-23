@@ -44,6 +44,7 @@
 #include "sync/PreparedProgress.h"
 #include "sync/SyncParked.h"
 #include "sync/SyncPending.h"
+#include "sync/SyncSeen.h"
 
 namespace {
 TouchActionButtons::Layout bottomActionLayout(const Rect& screen, const ThemeMetrics& metrics,
@@ -178,6 +179,7 @@ void KOReaderSyncActivity::saveProgressAndReturn(const CrossPointPosition& posit
   RecentBookProgress::saveCachedEpubPercent(*epub, position.spineIndex, position.pageNumber, pageCount);
   progressSucceeded = true;
   recordSettledPosition(position.spineIndex, position.pageNumber);
+  rememberSeen(remoteProgress.percentage, remoteProgress.progress, position.spineIndex, position.pageNumber, pageCount);
   if (!uploadExtras()) return;
   syncSucceeded = true;
   returnToSource();
@@ -308,10 +310,43 @@ KOReaderSyncDecision KOReaderSyncActivity::decide() const {
     return remoteProgress.percentage > localProgress.percentage ? KOReaderSyncDecision::USE_SERVER
                                                                 : KOReaderSyncDecision::ASK;
   }
-  // Leaving the book or powering off: never jump, never ask, always send this
-  // position (as KOReader's push on close does), so it runs unattended.
-  if (leavesBook(autoMode)) return KOReaderSyncDecision::KEEP_LOCAL_AND_SYNC;
-  return KOREADER_STORE.decide(localProgress.percentage, remoteProgress.percentage);
+  SyncSeen seen;
+  const bool hasSeen = isAutomatic(autoMode) && SyncSeen::read(epubPath, seen);
+  const bool newOnServer = !KOReaderSyncClient::isThisReader(remoteProgress) &&
+                           (!hasSeen || !seen.sameServerPlace(remoteProgress.percentage, remoteProgress.progress));
+  if (leavesBook(autoMode)) {
+    // Leaving the book or powering off sends this position (as KOReader's push
+    // on close does), except over a further one from another device that this
+    // reader has not shown yet: a reader that slept with the book open while
+    // the phone played on would undo it. Closing then follows the same setting
+    // as opening; powering off can't ask, so it leaves the choice for later.
+    if (!newOnServer || remoteProgress.percentage <= localProgress.percentage) {
+      return KOReaderSyncDecision::KEEP_LOCAL_AND_SYNC;
+    }
+    LOG_INF("KOSync", "Another device moved on since the last sync; not sending this position");
+    if (autoMode != AutoSyncMode::CLOSE) return KOReaderSyncDecision::KEEP_LOCAL;
+  }
+  const KOReaderSyncDecision decision = KOREADER_STORE.decide(localProgress.percentage, remoteProgress.percentage);
+  if (autoMode == AutoSyncMode::OPEN && decision == KOReaderSyncDecision::KEEP_LOCAL_AND_SYNC && hasSeen &&
+      newOnServer && seen.sameReaderPlace(currentSpineIndex, currentPage, totalPagesInSpine)) {
+    // Another device went back and nothing was read here since: opening the
+    // book must not undo that. The next page read here is sent as usual.
+    LOG_INF("KOSync", "Another device moved back since the last sync; not sending this position");
+    return KOReaderSyncDecision::KEEP_LOCAL;
+  }
+  return decision;
+}
+
+void KOReaderSyncActivity::rememberSeen(const float percentage, const std::string& xpath, const int spineIndex,
+                                        const int pageNumber, const int pageCount) const {
+  if (epubPath.empty()) return;
+  SyncSeen seen;
+  seen.serverPercentage = percentage;
+  seen.serverPlace = SyncSeen::placeKey(xpath);
+  seen.spine = static_cast<uint16_t>(spineIndex);
+  seen.page = static_cast<uint16_t>(pageNumber);
+  seen.pageCount = static_cast<uint16_t>(pageCount);
+  SyncSeen::write(epubPath, seen);
 }
 
 int KOReaderSyncActivity::resultOptionCount() const { return localProgress.valid ? 3 : 2; }
@@ -334,7 +369,15 @@ void KOReaderSyncActivity::keepLocal() {
     skipBook();
     return;
   }
-  recordSettledPosition(currentSpineIndex, currentPage);
+  if (autoMode != AutoSyncMode::SLEEP && autoMode != AutoSyncMode::SLEEP_TIMEOUT) {
+    // Kept with the server's position in view. Powering off could not ask, so
+    // there the difference stays open for the next sync.
+    recordSettledPosition(currentSpineIndex, currentPage);
+    if (!noRemote) {
+      rememberSeen(remoteProgress.percentage, remoteProgress.progress, currentSpineIndex, currentPage,
+                   totalPagesInSpine);
+    }
+  }
   // Stats and clippings do not depend on the progress choice.
   if (!uploadExtras()) return;
   syncSucceeded = true;
@@ -365,6 +408,7 @@ void KOReaderSyncActivity::markAutoReturn() { autoReturnAt = millis() + AUTO_RET
 void KOReaderSyncActivity::completeAlreadySynced() {
   progressSucceeded = true;
   recordSettledPosition(currentSpineIndex, currentPage);
+  rememberSeen(remoteProgress.percentage, remoteProgress.progress, currentSpineIndex, currentPage, totalPagesInSpine);
   if (!uploadExtras()) return;
   syncSucceeded = true;
   if (folderSync) {
@@ -828,6 +872,7 @@ void KOReaderSyncActivity::performUpload() {
   if (result == KOReaderSyncClient::OK) {
     progressSucceeded = true;
     recordSettledPosition(currentSpineIndex, currentPage);
+    rememberSeen(localProgress.percentage, localProgress.xpath, currentSpineIndex, currentPage, totalPagesInSpine);
     if (!uploadExtras()) return;
   }
 

@@ -41,6 +41,10 @@ Simulator-only steps (the rig skips them):
   screen-not <regex>     the text on screen now must not match
   sd-file <path> <regex> the file at <path> on the simulated SD card exists and a line matches
   deep-sleep             put the reader to sleep (wake it with `key`)
+  phone-moves <0..1> <xpath>  with @storyteller: another device saves this position for the
+                         book whose position the reader last asked for
+  server-place <regex>   with @storyteller: that book's position on the server, written
+                         "<device> <0..1> <reference>", matches
   quit                   end the run (also done after the last step)
 
 Header lines, before the first step:
@@ -99,6 +103,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -146,6 +151,7 @@ class Simulator:
         self.screens: list[tuple[float, str]] = []  # (time, text)
         self.cond = threading.Condition()
         self.seq = 0
+        self.server_url = ""  # the mock Storyteller server, for /mock hooks
         self.loading_limit = loading_limit
         self.health_checks = True  # off while taking the failure screenshot
         self.log = log_path.open("w", encoding="utf-8", errors="replace")
@@ -471,6 +477,9 @@ def seed_storyteller_account(sd: Path, base_url: str, auto_sync: int = 0) -> Non
     account = {"cfgVersion": 3, "username": "reader", "password": "secret", "serverUrl": base_url, "serverType": 3}
     if auto_sync:
         account["autoSyncTriggers"] = auto_sync
+        # The settings of a reader linked today: ask when the server is ahead,
+        # stay when it is behind. Without them this reads as an older file.
+        account.update(syncNewer=1, syncOlder=2)
         # Automatic sync only uses a network the reader already knows.
         (path.parent / "wifi.json").write_text(json.dumps({
             "lastConnectedSsid": "regression-wifi",
@@ -732,6 +741,20 @@ def symbolize(program: Path, log: Path, out: Path) -> None:
     (out / "crash-backtrace.txt").write_text(proc.stdout)
 
 
+def server_place(sim: Simulator, move: dict | None = None) -> str:
+    """The mock server's position for the book the reader last asked about;
+    with `move`, another device saves that position first."""
+    if not sim.server_url:
+        raise StepFailure("needs @storyteller without @tls")
+    request = urllib.request.Request(sim.server_url + "/mock/place",
+                                     data=json.dumps(move).encode() if move else None)
+    try:
+        with urllib.request.urlopen(request, timeout=10) as reply:
+            return json.load(reply).get("place", "")
+    except OSError as exc:
+        raise StepFailure(f"the mock server refused /mock/place: {exc}") from None
+
+
 def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> None:
     mark = 0
     for number, line in sc.steps:
@@ -798,6 +821,13 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
                 text = target.read_text(encoding="utf-8", errors="replace")
                 if not re.search(pattern, text, re.MULTILINE):
                     raise StepFailure(f"{path} does not match /{pattern}/: {text[:300]!r}")
+            elif cmd == "phone-moves":
+                progression, _, xpath = arg.partition(" ")
+                server_place(sim, {"progression": float(progression), "xpath": xpath.strip()})
+            elif cmd == "server-place":
+                place = server_place(sim)
+                if not re.search(arg, place):
+                    raise StepFailure(f"the server has {place!r}")
             elif cmd == "deep-sleep":
                 mark = len(sim.lines)
                 sim.send("SLEEP")
@@ -894,6 +924,8 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 # Stands in for the firmware's CA bundle: the simulator's HTTP client is curl.
                 env["CURL_CA_BUNDLE"] = env["SSL_CERT_FILE"] = str(certificates["ca"])
             sim = Simulator(program, work, env, out / "serial.log", args.loading_limit)
+            if sc.storyteller is not None and not sc.tls:
+                sim.server_url = base
             watchdog = threading.Timer(sc.timeout, lambda: os.killpg(sim.proc.pid, signal.SIGKILL))
             watchdog.start()
             try:

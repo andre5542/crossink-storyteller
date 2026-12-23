@@ -28,6 +28,9 @@ It covers the parts of the Storyteller API that CrossInk uses:
   GET  /api/v2/user                          who a token belongs to
   POST /mock/expire-tokens                   test hook: every issued token stops working
   POST /mock/reimport/<uuid>                 test hook: the book gets a new uuid, as after a re-import
+  POST /mock/place                           test hook: another device saves {"progression", "xpath"} as the
+                                             position of the book whose position was last asked for
+  GET  /mock/place                           test hook: that book's position, as "<device> <progression> <reference>"
 
 Every .epub in --books becomes one book. A "~<tag>" at the end of a file name
 is left out of the title and author, so "Dune - Frank Herbert~2.epub" is a
@@ -65,6 +68,7 @@ from xml.sax.saxutils import escape
 STATE_LOCK = threading.Lock()
 BOOKS = {}  # uuid -> {"uuid", "title", "author", "path"}
 PROGRESS = {}  # (uuid, format) -> progression document
+LAST_ASKED = []  # the (uuid, format) of the last position request, for /mock/place
 TOKENS = set()
 DEVICE_CODES = set()
 USED_DEVICE_CODES = set()
@@ -339,6 +343,20 @@ class Handler(BaseHTTPRequestHandler):
                     del PROGRESS[key]
             log(f"re-imported '{book['title']}' as {book['uuid']}")
             return self.send_json(200, {"uuid": book["uuid"]})
+        if url.path == "/mock/place":
+            try:
+                body = json.loads(self.read_body())
+                doc = {"modified": iso_now(), "progression": float(body["progression"]),
+                       "device": {"id": "http://storyteller.local:8001", "name": "Pixel 9 (Storyteller)"},
+                       "references": [f"#crengine({body['xpath']})"]}
+            except (ValueError, KeyError, TypeError):
+                return self.send_json(400, {"message": "progression and xpath are needed"})
+            with STATE_LOCK:
+                if not LAST_ASKED:
+                    return self.send_json(409, {"message": "no reader has asked for a position yet"})
+                PROGRESS[LAST_ASKED[-1]] = doc
+            log(f"another device moved to {doc['progression']:.4f}")
+            return self.send_json(200, doc)
         if url.path == "/mock/expire-tokens":
             with STATE_LOCK:
                 count = len(TOKENS)
@@ -508,10 +526,18 @@ class Handler(BaseHTTPRequestHandler):
             if fmt not in ("ebook", "audiobook", "readaloud"):
                 return self.send_json(400, {"message": "bad format"})
             with STATE_LOCK:
+                LAST_ASKED[:] = [(match.group(1), fmt)]
                 doc = PROGRESS.get((match.group(1), fmt))
             if not doc:
                 return self.send_json(404, {"message": "No progression found"})
             return self.send_json(200, doc)
+
+        if url.path == "/mock/place":
+            with STATE_LOCK:
+                doc = PROGRESS.get(LAST_ASKED[-1]) if LAST_ASKED else None
+            if not doc:
+                return self.send_json(404, {"message": "No progression found"})
+            return self.send_json(200, {"place": f"{doc['device']['name']} {doc['progression']:.4f} {doc['references'][0]}"})
 
         if url.path == "/api/v2/user":
             if not self.require_auth():

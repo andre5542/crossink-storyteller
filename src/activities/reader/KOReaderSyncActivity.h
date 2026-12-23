@@ -229,6 +229,8 @@ class KOReaderSyncActivity final : public Activity {
   void keepLocal();
   // Remembers where this book settled so Sync on Close can skip an unchanged position.
   void recordSettledPosition(int spineIndex, int pageNumber);
+  // The server position this reader now knows about, and its own place then.
+  void rememberSeen(float percentage, const std::string& xpath, int spineIndex, int pageNumber, int pageCount) const;
   void markAutoReturn();
   void completeAlreadySynced();
   void ensureEpubLoaded();

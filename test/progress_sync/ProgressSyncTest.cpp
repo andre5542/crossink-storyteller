@@ -46,6 +46,19 @@ class ProgressSync : public ::testing::Test {
   Client::Error pull(uint8_t limit = 10) { return Client::getProgressChanges(100, limit, result, collect, &changes); }
 };
 
+TEST_F(ProgressSync, KnowsItsOwnPositionFromOneAnotherDeviceSaved) {
+  char id[32];
+  ASSERT_TRUE(KOReaderSyncClient::readerId(id, sizeof(id)));
+  KOReaderProgress progress;
+  EXPECT_FALSE(KOReaderSyncClient::isThisReader(progress));
+  progress.deviceId = id;  // KOReader servers
+  EXPECT_TRUE(KOReaderSyncClient::isThisReader(progress));
+  progress.deviceId = std::string("http://") + id + ".local/";  // Storyteller
+  EXPECT_TRUE(KOReaderSyncClient::isThisReader(progress));
+  progress.deviceId = "http://storyteller.local:8001/";
+  EXPECT_FALSE(KOReaderSyncClient::isThisReader(progress));
+}
+
 TEST_F(ProgressSync, ParsesAfterTlsClosesAndAcceptsLargerThanSoftServerBudget) {
   testHttp.replies = {{page(9000)}};
   ASSERT_EQ(pull(), Client::OK);
