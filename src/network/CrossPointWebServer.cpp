@@ -1047,6 +1047,13 @@ void CrossPointWebServer::handleFileListData() const {
   constexpr size_t outputSize = sizeof(output);
   JsonDocument doc;
 
+  // A folder that isn't there lists as empty, as in CrossPoint: plugins ask for
+  // the folder they download to before anything has created it.
+  if (!Storage.exists(currentPath.c_str())) {
+    server->send(200, "application/json", "[]");
+    return;
+  }
+
   // Check the iterator before committing to a streamed 200 response. Without
   // this pass, an SD read error is indistinguishable from a complete JSON list.
   if (!scanFiles(currentPath.c_str(), nullptr, nullptr)) {

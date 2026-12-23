@@ -152,6 +152,9 @@ says nothing is given 8 seconds, and Back ends the wait at once. Other
 failures, such as a refused sign-in or a link that ran out, still show the full
 screen, for six seconds or until you press Back.
 
+Auto Sync skips a book that a plugin downloaded, such as a Readeck article, and
+says nothing about a book the server doesn't have.
+
 In the reader menu, **Fetch Progress** takes the server's position when it is
 further and asks when it is behind; **Push Progress** sends this reader's
 position without asking.

@@ -350,6 +350,9 @@ def main():
                 assert one_shot_fetches == [(f'/fetch-one-shot/{action}', b'fixture\0request', None)
                                             for action in ('ok', 'redirect', 'error')]
                 request('/download?path=/.crosspoint/wifi.json', expected=403)
+                # A plugin's download folder doesn't exist before its first download.
+                body, _ = request('/api/files?path=/Not%20made%20yet')
+                assert json.loads(body) == []
                 # Match the plugin's two-step read with Show Hidden Files off.
                 body, _ = request('/api/files?path=/')
                 assert '.crosspoint' not in {row['name'] for row in json.loads(body)}

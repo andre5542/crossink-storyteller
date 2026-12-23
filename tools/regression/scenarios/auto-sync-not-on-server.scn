@@ -1,0 +1,23 @@
+# Auto Sync with a book the server doesn't have: it looks once, then goes on
+# reading or to Home, with no "Progress sync failed" on the way.
+# A plugin that asks for its own books only (require_meta) hears nothing of it.
+@tags gate
+@storyteller
+@auto-sync 3
+@reader-book font-prewarm-benchmark.epub
+@plugin-events reader.exit?readeck_id
+@timeout 180
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen Font.*prewarm.*benchmark 40
+wait server does not have this book 40
+screen Font.*prewarm.*benchmark 20
+key RIGHT
+sleep 2
+key BACK
+wait server does not have this book 40
+screen Browse Files.*Library 20
+expect-no SCREEN.*Progress sync failed
+sd-no-file /plugins/regression-events/events.jsonl

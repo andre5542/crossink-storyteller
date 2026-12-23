@@ -88,6 +88,9 @@ Response:
 Hidden dotfiles are omitted unless the device setting `showHiddenFiles` is
 enabled. `System Volume Information` and `XTCache` are always hidden/protected.
 
+A folder that doesn't exist lists as `[]`, as in CrossPoint. A folder that
+exists but can't be read answers `500`.
+
 ### `GET /download`
 
 Downloads a file from the SD card.

@@ -703,6 +703,13 @@ void KOReaderSyncActivity::prepareRemoteChapterName() {
 }
 
 void KOReaderSyncActivity::finishComparison(const KOReaderSyncClient::Error result) {
+  if (isAutomatic(autoMode) && result == KOReaderSyncClient::BOOK_NOT_FOUND) {
+    // Not every book on the card is on the server. Nobody asked for this sync,
+    // so there is nothing to report; Fetch and Push Progress still say why.
+    LOG_INF("KOSync", "Auto sync skipped: the server does not have this book");
+    returnToSource();
+    return;
+  }
   if (!folderSync && localPositionUnavailable && result == KOReaderSyncClient::OK && remotePosition.valid &&
       !leavesBook(autoMode)) {
     // Recovery is explicitly download-only, even when smart sync is enabled.
