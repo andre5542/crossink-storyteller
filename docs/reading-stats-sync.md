@@ -137,6 +137,8 @@ changed since the last sync). Both only join a Wi-Fi network the reader already
 knows, never show the network list, and give up quietly when that network is
 out of range. Closing a book or powering off never moves you to another
 position and never asks: it always sends yours, so it runs unattended.
+Auto Sync skips a book that a plugin downloaded, such as a Readeck article, and
+says nothing about a book the server doesn't have.
 
 In the reader menu, **Fetch Progress** takes the server's position when it is
 further and asks when it is behind; **Push Progress** sends this reader's

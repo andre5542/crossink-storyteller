@@ -5456,8 +5456,14 @@ bool EpubReaderActivity::startSyncHandoff(const uint8_t autoMode, const PendingO
 bool EpubReaderActivity::autoSyncAvailable(const uint8_t trigger) const {
   // Only a network the device already knows: no Wi-Fi picker, no scan of
   // unknown networks, so a sync costs one short connection.
-  return epub && KOREADER_STORE.hasAutoSyncTrigger(trigger) && KOREADER_STORE.hasCredentials() &&
-         WIFI_STORE.getCredentialCount() > 0;
+  if (!epub || !KOREADER_STORE.hasAutoSyncTrigger(trigger) || !KOREADER_STORE.hasCredentials() ||
+      WIFI_STORE.getCredentialCount() == 0) {
+    return false;
+  }
+  // A plugin's download (a saved article) belongs to the plugin's own service,
+  // which gets its progress from the plugin events; the sync server has never
+  // heard of it. The sidecar next to it says so.
+  return !Storage.exists((epub->getPath() + ".meta.json").c_str());
 }
 
 bool EpubReaderActivity::startAutoSyncOnOpen() {

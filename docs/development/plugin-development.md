@@ -358,6 +358,11 @@ last page. `end_percent` is measured at the bottom of the page, rounded down, an
 100 only on the last page and the end-of-book screen: use it to tell that a book is
 finished. TXT and XTC count the visible page as read in both.
 
+A handler can take `"require_meta": "readeck_id"`: the event is then queued only
+for a book whose `<book>.meta.json` sidecar has a value under that key, as in
+CrossPoint. Without it, a request built from `{meta.*}` goes out for every book,
+and one the service refuses holds up the events behind it.
+
 Events are queued in each plugin's `events.jsonl` (4 KiB plus one bounded line).
 Ordinary delivery is ordered and at least once: services should deduplicate `{event.id}`.
 Failed requests retain the queue; successful delivery publishes the remaining tail

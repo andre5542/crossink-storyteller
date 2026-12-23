@@ -22,6 +22,7 @@ static uint32_t esp_random() { return std::random_device{}(); }
 #include <WiFi.h>
 #include <time.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <mutex>
@@ -60,6 +61,10 @@ struct Subscriber {
   char dir[PluginEventOutbox::DIRECTORY_CAPACITY] = {0};  // "<root>/<name>"
   uint8_t mask = 0;                                       // bit per Event
   uint8_t connectMask = 0;                                // events whose handler declares "connect": true
+  // Hash of each handler's "require_meta" key, 0 = unfiltered. A hash keeps
+  // emit() free of manifest reads; a collision only queues an extra event,
+  // which the drain then drops.
+  uint32_t metaKeyHash[static_cast<size_t>(pluginevents::Event::COUNT)] = {};
 };
 Subscriber subscribers[MAX_EVENT_PLUGINS];
 size_t subscriberCount = 0;
@@ -77,6 +82,13 @@ int eventFromName(const char* name) {
     if (strcmp(EVENT_NAMES[i], name) == 0) return static_cast<int>(i);
   }
   return -1;
+}
+
+// FNV-1a, never 0 (0 marks an unfiltered handler).
+uint32_t metaKeyHash(const char* key) {
+  uint32_t hash = 2166136261u;
+  for (; *key; key++) hash = (hash ^ static_cast<uint8_t>(*key)) * 16777619u;
+  return hash == 0 ? 1 : hash;
 }
 
 std::string outboxPath(const Subscriber& sub) { return std::string(sub.dir) + OUTBOX_NAME; }
@@ -120,12 +132,21 @@ void rebuildSubscriptions(const std::vector<PluginLocations::Entry>& entries) {
     if (deserializeJson(doc, raw, DeserializationOption::Filter(filter)) != DeserializationError::Ok) continue;
     uint8_t mask = 0;
     uint8_t connectMask = 0;
+    uint32_t metaHashes[static_cast<size_t>(pluginevents::Event::COUNT)] = {};
     for (JsonPairConst kv : doc["events"].as<JsonObjectConst>()) {
       const int e = eventFromName(kv.key().c_str());
       if (e < 0) {
         LOG_DBG("PEVT", "%s: unknown event '%s' ignored", entry.name.c_str(), kv.key().c_str());
         continue;
       }
+      // A filter that is not a string must not fall back to "every book".
+      const JsonVariantConst requireMeta = kv.value()["require_meta"];
+      if (!requireMeta.isNull() && !requireMeta.is<const char*>()) {
+        LOG_ERR("PEVT", "%s: %s require_meta is not a string; handler ignored", entry.name.c_str(), kv.key().c_str());
+        continue;
+      }
+      const char* requiredKey = requireMeta | "";
+      if (requiredKey[0] != '\0') metaHashes[e] = metaKeyHash(requiredKey);
       mask |= static_cast<uint8_t>(1u << e);
       if (kv.value()["connect"] | false) connectMask |= static_cast<uint8_t>(1u << e);
     }
@@ -140,6 +161,7 @@ void rebuildSubscriptions(const std::vector<PluginLocations::Entry>& entries) {
     strncpy(sub.dir, entry.dir.c_str(), sizeof(sub.dir) - 1);
     sub.mask = mask;
     sub.connectMask = connectMask;
+    memcpy(sub.metaKeyHash, metaHashes, sizeof(metaHashes));
     LOG_DBG("PEVT", "%s subscribes mask=0x%02x", sub.name, sub.mask);
   }
   subscriberCount = slot;
@@ -195,6 +217,16 @@ bool wantsConnectAny() {
   return false;
 }
 
+// The book an event is about: "book", or "path" for book.downloaded.
+static std::string eventBook(const Var* vars, const size_t varCount) {
+  for (const char* key : {"book", "path"}) {
+    for (size_t i = 0; i < varCount; i++) {
+      if (strcmp(vars[i].key, key) == 0 && vars[i].value && vars[i].value[0] != '\0') return vars[i].value;
+    }
+  }
+  return {};
+}
+
 void emit(const Event e, const Var* vars, const size_t varCount) {
   if (!anySubscriber(e)) return;
 
@@ -237,8 +269,25 @@ void emit(const Event e, const Var* vars, const size_t varCount) {
     line[bytes] = '\n';
   }
 
+  // The book's sidecar, read once and shared by every filtered handler.
+  pluginhttp::Headers meta;
+  bool metaLoaded = false;
   for (const auto& sub : subscribers) {
     if (sub.name[0] == '\0' || !(sub.mask & eventBit(e))) continue;
+    const uint32_t wanted = sub.metaKeyHash[static_cast<size_t>(e)];
+    if (wanted != 0) {
+      // Filtered when queued, so other books' events take no outbox space and
+      // never make the sleep path turn Wi-Fi on.
+      if (!metaLoaded) {
+        const std::string book = eventBook(vars, varCount);
+        if (!book.empty()) pluginhttp::loadConfigFile(book + ".meta.json", meta);
+        metaLoaded = true;
+      }
+      const bool matched = std::any_of(meta.begin(), meta.end(), [wanted](const auto& kv) {
+        return !kv.second.empty() && metaKeyHash(kv.first.c_str()) == wanted;
+      });
+      if (!matched) continue;
+    }
     PluginEventOutbox::append(sub.dir, reinterpret_cast<const char*>(line.get()), lineSize);
   }
 }
@@ -255,6 +304,7 @@ struct DrainManifest {
     int event = -1;
     pluginhttp::RequestSpec req;
     std::string toast;
+    std::string requireMeta;  // sidecar key the event's book must have; "" = any book
     // "download" variant: the response streams to `dest` on SD (e.g. a fresh
     // sleep image) instead of being read as an acknowledgement.
     std::string dest;
@@ -302,6 +352,7 @@ bool loadDrainManifest(const Subscriber& sub, DrainManifest& out) {
       pluginhttp::readRequest(kv.value()["request"], "POST", h.req);
     }
     h.toast = kv.value()["toast"] | "";
+    h.requireMeta = kv.value()["require_meta"] | "";
     if (!h.req.url.empty()) out.handlers.push_back(std::move(h));
   }
   return true;
@@ -356,10 +407,19 @@ bool deliverLine(const DrainManifest& mf, const std::string& lineText, std::stri
   // service book id for a sync handler.
   pluginhttp::Headers meta;
   const char* book = vars["book"] | "";
+  if (book[0] == '\0') book = vars["path"] | "";
   if (book[0] != '\0') {
     pluginhttp::loadConfigFile(std::string(book) + ".meta.json", meta);
-    for (auto& kv : meta) kv.first = "{meta." + kv.first + "}";
   }
+  // Queued before the filter existed, or the sidecar is gone: the service has
+  // no such book, and a refused request would hold up every later event.
+  if (!handler->requireMeta.empty() && std::none_of(meta.begin(), meta.end(), [handler](const auto& kv) {
+        return kv.first == handler->requireMeta && !kv.second.empty();
+      })) {
+    LOG_DBG("PEVT", "Dropped an event for a book without %s", handler->requireMeta.c_str());
+    return true;
+  }
+  for (auto& kv : meta) kv.first = "{meta." + kv.first + "}";
 
   // Only the time limit can interrupt a request already in flight.
   const auto expired = [sleepBudget] { return sleepBudget && sleepBudget->remainingTime(millis()) == 0; };

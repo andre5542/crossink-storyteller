@@ -40,6 +40,7 @@ Simulator-only steps (the rig skips them):
   screen <regex> [s]     wait until the text on screen matches (default 30 s)
   screen-not <regex>     the text on screen now must not match
   sd-file <path> <regex> the file at <path> on the simulated SD card exists and a line matches
+  sd-no-file <path>      nothing exists at <path> on the simulated SD card
   deep-sleep             put the reader to sleep (wake it with `key`)
   quit                   end the run (also done after the last step)
 
@@ -64,6 +65,7 @@ Header lines, before the first step:
                                with the library showing them as a grid
   @reader-book <fixture.epub>  put one fixture book on the card as the only recent book
   @plugin-events <event>...    install a fixture plugin subscribed to these firmware events
+                               (<event>?<key>: only for books whose sidecar has <key>)
                                and turn Plugins on; its queue is
                                /plugins/regression-events/events.jsonl (nothing answers it)
   @settings <json object>      merge these values into the reader's settings file
@@ -639,7 +641,8 @@ def seed_event_plugin(sd: Path, events: list) -> None:
     plugin.mkdir(parents=True, exist_ok=True)
     (plugin / "manifest.json").write_text(json.dumps({"name": "regression-events", "title": "Regression events"}))
     (plugin / "device.json").write_text(json.dumps({"events": {
-        name: {"request": {"method": "POST", "url": "http://127.0.0.1:9/"}} for name in events}}))
+        name: {"request": {"method": "POST", "url": "http://127.0.0.1:9/"}, **({"require_meta": key} if key else {})}
+        for name, _, key in (event.partition("?") for event in events)}}))
 
 
 def merge_settings(sd: Path, values: dict) -> None:
@@ -798,6 +801,9 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
                 text = target.read_text(encoding="utf-8", errors="replace")
                 if not re.search(pattern, text, re.MULTILINE):
                     raise StepFailure(f"{path} does not match /{pattern}/: {text[:300]!r}")
+            elif cmd == "sd-no-file":
+                if (sim.ctl.parent / "sd" / arg.lstrip("/")).exists():
+                    raise StepFailure(f"{arg} exists")
             elif cmd == "deep-sleep":
                 mark = len(sim.lines)
                 sim.send("SLEEP")
