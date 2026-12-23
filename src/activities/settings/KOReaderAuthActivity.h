@@ -48,11 +48,14 @@ class KOReaderAuthActivity final : public Activity {
   bool replyMaybeLost = false;
   // A new code was requested after a lost approval; shown above the code.
   bool relinkedAfterLostReply = false;
+  // Linked: ask once whether to sync by itself, over the drawn result screen.
+  bool autoSyncOfferDue = false;
 
   void onWifiSelectionComplete(bool success);
   void performAuthentication();
   void startLink();
   void pollLink();
+  void offerAutoSync();
   void renderLinkCode(int top);
   const char* title() const;
 };

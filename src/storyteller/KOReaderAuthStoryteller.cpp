@@ -17,6 +17,7 @@
 #include "SilentRestart.h"
 #include "activities/network/WifiSelectionActivity.h"
 #include "activities/settings/KOReaderAuthActivity.h"
+#include "activities/util/ConfirmationActivity.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
@@ -109,6 +110,9 @@ void KOReaderAuthActivity::pollLink() {
           snprintf(text, sizeof(text), tr(STR_LINKED_AS_FORMAT), username.c_str());
           statusMessage = text;
         }
+        // A reader that already syncs something keeps its choices.
+        autoSyncOfferDue = KOREADER_STORE.getAutoSyncTriggers() == 0 && !KOREADER_STORE.getSyncStats() &&
+                           !KOREADER_STORE.getSyncClippings();
         break;
       }
       case StorytellerSync::LinkState::DENIED:
@@ -126,6 +130,29 @@ void KOReaderAuthActivity::pollLink() {
     }
   }
   requestUpdate();
+}
+
+// Everything a new reader has is off, so a linked one would sync nothing until
+// three settings are found. Ask, instead of calling that ready.
+void KOReaderAuthActivity::offerAutoSync() {
+  autoSyncOfferDue = false;
+  auto dialog =
+      makeUniqueNoThrow<ConfirmationActivity>(renderer, mappedInput, statusMessage + ".", tr(STR_LINK_AUTO_SYNC_OFFER));
+  if (!dialog) {
+    LOG_ERR("KOAuth", "Cannot allocate the Auto Sync question");
+    return;
+  }
+  dialog->setOptionLabels(StrId::STR_LINK_AUTO_SYNC_LATER, StrId::STR_LINK_AUTO_SYNC_TURN_ON);
+  startActivityForResult(std::move(dialog), [this](const ActivityResult& result) {
+    if (!result.isCancelled) {
+      KOREADER_STORE.setAutoSyncTriggers(KOReaderCredentialStore::AUTO_SYNC_OPEN_CLOSE);
+      KOREADER_STORE.setSyncStats(true);
+      KOREADER_STORE.setSyncClippings(true);
+      KOREADER_STORE.saveToFile();
+      LOG_INF("KOAuth", "Auto Sync, stats and clippings turned on after linking");
+    }
+    requestUpdate();
+  });
 }
 
 void KOReaderAuthActivity::renderLinkCode(int top) {

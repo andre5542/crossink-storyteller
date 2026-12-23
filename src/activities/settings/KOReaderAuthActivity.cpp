@@ -130,7 +130,14 @@ void KOReaderAuthActivity::render(RenderLock&&) {
     renderLinkCode(header.y + header.height + metrics.verticalSpacing);
   } else if (state == SUCCESS && mode == Mode::LINK) {
     renderer.drawCenteredText(UI_10_FONT_ID, top, statusMessage.c_str(), true, EpdFontFamily::BOLD);
-    renderer.drawCenteredText(UI_10_FONT_ID, top + height + 10, tr(STR_SYNC_READY));
+    if (!autoSyncOfferDue) {
+      const Rect textArea{screen.x + metrics.contentSidePadding, screen.y,
+                          screen.width - metrics.contentSidePadding * 2, screen.height};
+      UITheme::drawCenteredWrappedText(
+          renderer, textArea, UI_10_FONT_ID, top + height + 10,
+          KOREADER_STORE.getAutoSyncTriggers() != 0 ? tr(STR_LINK_AUTO_SYNC_ON) : tr(STR_LINK_AUTO_SYNC_OFF), 3, true,
+          EpdFontFamily::REGULAR, 4);
+    }
   } else if (state == SUCCESS) {
     renderer.drawCenteredText(UI_10_FONT_ID, top,
                               mode == Mode::SIGN_UP ? tr(STR_ACCOUNT_CREATED) : tr(STR_AUTH_SUCCESS), true,
@@ -169,6 +176,10 @@ void KOReaderAuthActivity::loop() {
       return;
     }
     if (millis() - lastPollMs >= link->intervalSeconds * 1000UL) pollLink();
+    return;
+  }
+  if (state == SUCCESS && autoSyncOfferDue) {
+    offerAutoSync();
     return;
   }
   if (state == SUCCESS || state == FAILED) {
