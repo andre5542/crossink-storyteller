@@ -1,0 +1,61 @@
+# Reading goes on when the server doesn't answer: an automatic sync that gets
+# none leaves a short note over the page, and Back stops the wait on a server
+# that says nothing. Auto Sync: Open and Close, the rest off.
+@tags gate
+@storyteller --virtual 3
+@auto-sync 3
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+key RIGHT
+key ENTER
+log Sync on open 20
+sleep 8
+server-place ^\S.* 0\.
+key RIGHT
+sleep 2
+# Server off. Closing says so in passing and goes on to the library by itself.
+server-answers off
+key BACK
+wait \[SCREEN\] Not synced: no answer$ 20
+screen Browse Files.*Library 10
+expect-no Sync failed
+# Opening does the same, and the book is there.
+key BACK
+wait \[SCREEN\] Not synced: no answer$ 20
+sleep 4
+screen-not Not synced|Sync failed
+# A server that takes the request and says nothing: Back ends the wait.
+key RIGHT
+sleep 2
+server-answers hang
+key BACK
+sleep 2
+key BACK 600
+wait Auto sync stopped with Back 5
+screen Browse Files.*Library 10
+# Back on: the place read meanwhile goes out with the next sync.
+server-answers on
+key BACK
+sleep 12
+key BACK
+screen Browse Files.*Library 40

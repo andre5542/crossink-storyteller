@@ -137,8 +137,17 @@ class KOReaderSyncActivity final : public Activity {
   bool quietOnPanel() const {
     return !folderSync && isAutomatic(autoMode) &&
            (state == WIFI_SELECTION || state == CONNECTING || state == SYNCING || state == UPLOADING ||
-            state == UPLOAD_COMPLETE || state == SYNC_COMPLETE);
+            state == UPLOAD_COMPLETE || state == SYNC_COMPLETE || (state == SYNC_FAILED && serverUnreachable));
   }
+
+  // An automatic sync that got no answer: nothing to do about it here, so it
+  // is a short note over the page, not a screen in the way of reading.
+  bool serverUnreachable = false;
+  // Back was pressed while an automatic sync waited for the server.
+  bool requestCancelled = false;
+  static bool cancelRequest(void* context);
+  // True when the sync is over: the person pressed Back.
+  bool noteNoAnswer(KOReaderSyncClient::Error result);
 
   // Set once render() draws; a quiet sync that never did leaves the panel as is.
   bool panelDrawn = false;
