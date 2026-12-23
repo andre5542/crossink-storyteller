@@ -512,6 +512,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::getProgress(const std::string& doc
     ProgressRequest request("GET", "/api/v3/books/:book/progress", lastHttpCode);
     lastHttpCode = 0;
     lastTransportError = 0;
+    const StorytellerSync::ScopedAbort scoped(shouldAbort, context);
     return request.finish(StorytellerSync::getProgress(documentHash, hint, outProgress));
   }
   ProgressRequest request("GET", "/syncs/progress/:document", lastHttpCode);
@@ -710,6 +711,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::updateProgress(const KOReaderProgr
     ProgressRequest request("POST", "/api/v3/books/:book/progress", lastHttpCode);
     lastHttpCode = 0;
     lastTransportError = 0;
+    const StorytellerSync::ScopedAbort scoped(shouldAbort, context);
     return request.finish(StorytellerSync::updateProgress(progress));
   }
   ProgressRequest request("PUT", "/syncs/progress", lastHttpCode);
@@ -877,6 +879,12 @@ bool KOReaderSyncClient::readerId(char* out, const size_t capacity) {
       snprintf(out, capacity, "crossink-%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 #endif
   return n > 0 && static_cast<size_t>(n) < capacity;
+}
+
+bool KOReaderSyncClient::isThisReader(const KOReaderProgress& progress) {
+  char id[32];
+  // KOReader servers get the bare id, Storyteller a URL built from it.
+  return readerId(id, sizeof(id)) && id[0] != '\0' && progress.deviceId.find(id) != std::string::npos;
 }
 
 std::string KOReaderSyncClient::errorString(Error error) {

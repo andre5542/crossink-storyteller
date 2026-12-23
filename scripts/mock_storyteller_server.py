@@ -26,8 +26,13 @@ It covers the parts of the Storyteller API that CrossInk uses:
                                              --pending-polls N waits N polls first;
                                              --lose-link-replies N drops the approving reply)
   GET  /api/v2/user                          who a token belongs to
+  POST /mock/answers                         test hook: {"mode": "on" | "off" | "hang" | "refuse"}: the API answers, drops
+                                             every request unanswered, keeps it waiting until "on", or says 401
   POST /mock/expire-tokens                   test hook: every issued token stops working
   POST /mock/reimport/<uuid>                 test hook: the book gets a new uuid, as after a re-import
+  POST /mock/place                           test hook: another device saves {"progression", "xpath"} as the
+                                             position of the book whose position was last asked for
+  GET  /mock/place                           test hook: that book's position, as "<device> <progression> <reference>"
 
 Every .epub in --books becomes one book. A "~<tag>" at the end of a file name
 is left out of the title and author, so "Dune - Frank Herbert~2.epub" is a
@@ -65,6 +70,8 @@ from xml.sax.saxutils import escape
 STATE_LOCK = threading.Lock()
 BOOKS = {}  # uuid -> {"uuid", "title", "author", "path"}
 PROGRESS = {}  # (uuid, format) -> progression document
+ANSWERS = {"mode": "on"}  # see /mock/answers
+LAST_ASKED = []  # the (uuid, format) of the last position request, for /mock/place
 TOKENS = set()
 DEVICE_CODES = set()
 USED_DEVICE_CODES = set()
@@ -258,9 +265,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         return False
 
+    def left_unanswered(self):
+        """With /mock/answers off or hang, no request to the API gets a reply; with refuse, all get a 401."""
+        if ANSWERS["mode"] == "on" or self.path.startswith("/mock/"):
+            return False
+        if ANSWERS["mode"] == "refuse":
+            self.send_empty(401)
+            return True
+        log(f"left unanswered ({ANSWERS['mode']}): {self.command} {self.path}")
+        while ANSWERS["mode"] == "hang":
+            time.sleep(0.1)
+        self.close_connection = True
+        return True
+
     # --- routes --------------------------------------------------------------
     def do_POST(self):
+        if self.left_unanswered():
+            return
         url = urlparse(self.path)
+        if url.path == "/mock/answers":
+            mode = json.loads(self.read_body() or b"{}").get("mode")
+            if mode not in ("on", "off", "hang", "refuse"):
+                return self.send_empty(400)
+            ANSWERS["mode"] = mode
+            return self.send_json(200, ANSWERS)
         if url.path == "/api/v2/token":
             form = parse_qs(self.read_body().decode())
             user = (form.get("usernameOrEmail") or [None])[0]
@@ -339,6 +367,20 @@ class Handler(BaseHTTPRequestHandler):
                     del PROGRESS[key]
             log(f"re-imported '{book['title']}' as {book['uuid']}")
             return self.send_json(200, {"uuid": book["uuid"]})
+        if url.path == "/mock/place":
+            try:
+                body = json.loads(self.read_body())
+                doc = {"modified": iso_now(), "progression": float(body["progression"]),
+                       "device": {"id": "http://storyteller.local:8001", "name": "Pixel 9 (Storyteller)"},
+                       "references": [f"#crengine({body['xpath']})"]}
+            except (ValueError, KeyError, TypeError):
+                return self.send_json(400, {"message": "progression and xpath are needed"})
+            with STATE_LOCK:
+                if not LAST_ASKED:
+                    return self.send_json(409, {"message": "no reader has asked for a position yet"})
+                PROGRESS[LAST_ASKED[-1]] = doc
+            log(f"another device moved to {doc['progression']:.4f}")
+            return self.send_json(200, doc)
         if url.path == "/mock/expire-tokens":
             with STATE_LOCK:
                 count = len(TOKENS)
@@ -385,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(201, stored)
 
     def do_GET(self):
+        if self.left_unanswered():
+            return
         url = urlparse(self.path)
         query = parse_qs(url.query)
 
@@ -454,6 +498,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(404, {"message": "Not found"})
             if ARGS.download_status and ARGS.download_status_match in book["title"]:
                 return self.send_json(ARGS.download_status, {"message": "Download refused by --download-status"})
+            with STATE_LOCK:
+                if not LAST_ASKED:
+                    LAST_ASKED[:] = [(book["uuid"], "ebook")]  # so /mock/place can come before the first sync
             with open(book["path"], "rb") as f:
                 data = f.read()
             # Single byte ranges with an ETag/If-Range, as Storyteller's files route serves them.
@@ -508,10 +555,18 @@ class Handler(BaseHTTPRequestHandler):
             if fmt not in ("ebook", "audiobook", "readaloud"):
                 return self.send_json(400, {"message": "bad format"})
             with STATE_LOCK:
+                LAST_ASKED[:] = [(match.group(1), fmt)]
                 doc = PROGRESS.get((match.group(1), fmt))
             if not doc:
                 return self.send_json(404, {"message": "No progression found"})
             return self.send_json(200, doc)
+
+        if url.path == "/mock/place":
+            with STATE_LOCK:
+                doc = PROGRESS.get(LAST_ASKED[-1]) if LAST_ASKED else None
+            if not doc:
+                return self.send_json(404, {"message": "No progression found"})
+            return self.send_json(200, {"place": f"{doc['device']['name']} {doc['progression']:.4f} {doc['references'][0]}"})
 
         if url.path == "/api/v2/user":
             if not self.require_auth():

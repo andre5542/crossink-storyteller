@@ -63,6 +63,9 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-card-write-retry` | As above, but with `Retry` on the error screen (which connects Wi-Fi first in the simulator) |
 | `auto-sync-not-on-server` | Auto Sync on open and close, with a book the server doesn't have: back to the page, then Home, with no `Progress sync failed` |
 | `auto-sync-plugin-article` | Auto Sync leaves a plugin's download (a book with a `.meta.json` next to it) alone |
+| `storyteller-newer-place` | Auto Sync on open and close. The reader sleeps with a book open, the phone plays on to chapter 6: closing the book asks, and does not send chapter 2 over it. Then the phone goes back to chapter 2: opening the book leaves the server there |
+| `storyteller-server-off` | Auto Sync on open and close with the server off: a short `Not synced: no answer` and on with it, no error screen. Then a server that takes the request and says nothing: Back ends the wait |
+| `storyteller-first-open` | A book the phone is halfway through is downloaded and opened for the first time: it goes there without asking, and closing sends that page |
 | `storyteller-browse` | Storyteller root, All books, Collections, Reading status (To read, Reading, Read), Authors |
 | `storyteller-download-back-out` | Download all, leave the list, open other lists while it runs; all 16 finish |
 | `storyteller-delete-downloaded` | Download a list, Delete downloaded, result dialog, list offers Download all again |
@@ -76,6 +79,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-download-errors` | A download the server answers with 404: the error screen says the server no longer has the book's file, not just `Download failed` |
 | `storyteller-failed-rows` | One book refused during a slow Download all: its row shows `Failed` mid-run and after the run (not `Queued`), and Resume retries it |
 | `storyteller-failed-download-all-cursor` | A Download all where every book fails, then Back: the Storyteller menu gains `Resume downloads` and the cursor stays on All books |
+| `storyteller-link-turns-sync-on` | Link with code: the reader asks whether to sync by itself, `Turn on` saves Auto Sync, stats and clippings, and linking again does not ask |
 | `storyteller-sleep-sync` | Sync on Sleep in a downloaded Storyteller book: the position is sent, `Progress synced` shows, then `Sleeping...` replaces it, then the sleep screen |
 | `storyteller-download-stall` | A server that sends half a book and goes quiet: the download stops after three silent tries (about 3 minutes) with `The connection dropped partway through` |
 | `storyteller-700-paging` (slow) | Every page of a 706-book list forward and back over a server-page boundary, memory stays flat |

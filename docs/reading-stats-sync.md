@@ -135,8 +135,23 @@ open it, when you leave it for Home if you turned a page since, or both.
 powering off as closing it (the sleep sync is skipped when the page has not
 changed since the last sync). Both only join a Wi-Fi network the reader already
 knows, never show the network list, and give up quietly when that network is
-out of range. Closing a book or powering off never moves you to another
-position and never asks: it always sends yours, so it runs unattended.
+out of range. Closing a book or powering off sends your position without
+asking, with one exception: when another device has saved a position further on
+that this reader has not shown you yet (you listened on while the reader slept
+with the book open). Closing then follows **Server is ahead**, as opening does,
+and powering off leaves the server's position alone, so the next sync that can
+ask does. Opening a book does not undo a move back made on another device
+either: until you turn a page here, the server keeps that position. A book
+opened here for the first time goes straight to the position another device
+saved, since there is none here to lose.
+
+When the server does not answer, an automatic sync says **Not synced: no
+answer** over the page for a moment and reading goes on; the position is sent
+with the next sync that gets through. A server that takes the request and then
+says nothing is given 8 seconds, and Back ends the wait at once. Other
+failures, such as a refused sign-in or a link that ran out, still show the full
+screen, for six seconds or until you press Back.
+
 Auto Sync skips a book that a plugin downloaded, such as a Readeck article, and
 says nothing about a book the server doesn't have.
 
