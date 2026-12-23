@@ -8,6 +8,7 @@
 #include "../../src/sync/SyncIds.h"
 #include "../../src/sync/SyncPending.h"
 #include "../../src/sync/SyncSeen.h"
+#include "../../src/sync/SyncUndo.h"
 #include "../../src/util/BookCacheUtils.h"
 #include "CrossPointSettings.h"
 #include "Epub.h"
@@ -111,6 +112,28 @@ TEST_F(BookCacheUtilsTest, SeenServerPositionTellsOtherDevicesMovesApart) {
 TEST_F(BookCacheUtilsTest, SeenServerPositionNeedsAnOpenedBook) {
   EXPECT_FALSE(SyncSeen::write("/never-opened.epub", SyncSeen{}));
   EXPECT_FALSE(SyncSeen::write("/notes.txt", SyncSeen{}));
+}
+
+TEST_F(BookCacheUtilsTest, PlaceBeforeSyncComesBack) {
+  EXPECT_FALSE(SyncUndo::available("/a.epub"));
+  EXPECT_FALSE(SyncUndo::write("/never-opened.epub", SyncUndo{}));
+
+  SyncUndo place;
+  place.spine = 3;
+  place.page = 7;
+  place.pageCount = 12;
+  place.hasTextOffset = true;
+  place.textOffset = 70000;
+  ASSERT_TRUE(SyncUndo::write("/a.epub", place));
+  EXPECT_TRUE(SyncUndo::available("/a.epub"));
+
+  SyncUndo saved;
+  ASSERT_TRUE(SyncUndo::read("/a.epub", saved));
+  EXPECT_EQ(saved.spine, 3);
+  EXPECT_EQ(saved.page, 7);
+  EXPECT_EQ(saved.pageCount, 12);
+  EXPECT_TRUE(saved.hasTextOffset);
+  EXPECT_EQ(saved.textOffset, 70000u);
 }
 
 TEST_F(BookCacheUtilsTest, ClearsDerivedFilesWhileKeepingReadingState) {

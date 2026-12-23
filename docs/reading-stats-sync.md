@@ -129,6 +129,11 @@ position), **Keep local and sync** (keep this position and send it), and
 positions are left alone. During a folder or whole-card sync, conflicts are
 collected for you to review at the end.
 
+If you picked the wrong one, **Undo Sync Choice** in the reader menu, on the
+bookmark tab, opens the other place: yours after Use server, the server's after
+Keep local and sync or Keep local. The next sync sends the place you went back
+to. Choose it again to return.
+
 **Auto Sync** (Book Open, Book Close, or Open and Close) syncs a book when you
 open it, when you leave it for Home if you turned a page since, or both.
 **Also on Power On/Off** makes powering on into a book count as opening it and

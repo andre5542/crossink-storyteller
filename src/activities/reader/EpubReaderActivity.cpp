@@ -108,6 +108,7 @@
 #endif
 #include "fontIds.h"
 #include "sync/BookSyncFile.h"
+#include "sync/SyncUndo.h"
 #include "util/BookCacheUtils.h"
 #include "util/BookMoveUtils.h"
 #include "util/Dictionary.h"
@@ -3044,7 +3045,8 @@ void EpubReaderActivity::openReaderMenu() {
       beginGlobalSettingsEditForBookReader, this, endGlobalSettingsEditForBookReader, this,
       bookSettings.dictionarySdFontFamilyName, bookSettings.dictionaryFontPointSize,
       bookSettings.hasDictionaryFontOverride, saveDictionaryFontForBookReader, this, touchReaderDrawerState,
-      std::move(buttonPreviewModel), bookHasCustomReaderSettings);
+      std::move(buttonPreviewModel), bookHasCustomReaderSettings,
+      !previewActive && SyncUndo::available(epub->getPath()));
   if (!menuActivity) {
     LOG_ERR("ERS", "Could not allocate reader drawer");
     resumeReadingPaceTimer("reader_menu_oom");
@@ -3733,7 +3735,51 @@ void EpubReaderActivity::applyKeptPosition(const KeptPosition::Offer& offer) {
   KeptPosition::resolve(epub->getPath(), offer, false);
   LOG_INF("ERS", "Applied kept position: spine=%d page=%d/%d", position.spineIndex, position.pageNumber, pageCount);
 
-  // Reopen at the new position exactly as onEnter() resumes saved progress,
+  reopenAt(position.spineIndex, position.pageNumber, pageCount, visibleTextOffset, "kept_position");
+}
+
+void EpubReaderActivity::undoSyncChoice() {
+  SyncUndo place;
+  if (!epub || activeFootnotePreview || !SyncUndo::read(epub->getPath(), place) ||
+      place.spine >= epub->getSpineItemsCount()) {
+    LOG_ERR("ERS", "No place to go back to from the last sync");
+    requestUpdate();
+    return;
+  }
+  clearPendingManualPageTurns(/*requestRecoveryRedraw=*/false);
+  RenderLock lock(*this);
+  if (section && section->isBuilding()) section->releaseBuildFile();
+
+  // The place being left takes the other's slot: undoing twice comes back here.
+  SyncUndo left;
+  left.spine = static_cast<uint16_t>(currentSpineIndex);
+  left.page = static_cast<uint16_t>(section ? section->currentPage : std::max(0, nextPageNumber));
+  left.pageCount = static_cast<uint16_t>(section ? section->estimatedTotalPages() : cachedChapterTotalPageCount);
+  if (section && section->currentPage >= 0 && section->currentPage < section->pageCount) {
+    if (const auto offset = section->getVisibleTextOffsetForPage(static_cast<uint16_t>(section->currentPage))) {
+      left.hasTextOffset = true;
+      left.textOffset = *offset;
+    }
+  }
+
+  const int pageCount = std::max<int>(place.pageCount, place.page + 1);
+  const std::optional<uint32_t> visibleTextOffset =
+      place.hasTextOffset ? std::optional<uint32_t>(place.textOffset) : std::nullopt;
+  section.reset();
+  if (!EpubReaderUtils::saveProgress(*epub, place.spine, place.page, pageCount, visibleTextOffset)) {
+    LOG_ERR("ERS", "Cannot save the undone position; the reader saves it on the next page turn");
+  } else {
+    RecentBookProgress::saveCachedEpubPercent(*epub, place.spine, place.page, pageCount);
+  }
+  SyncUndo::write(epub->getPath(), left);
+  LOG_INF("ERS", "Sync choice undone: spine=%d page=%d to spine=%d page=%d", left.spine, left.page, place.spine,
+          place.page);
+  reopenAt(place.spine, place.page, pageCount, visibleTextOffset, "undo_sync_choice");
+}
+
+void EpubReaderActivity::reopenAt(const int spineIndex, const int pageNumber, const int pageCount,
+                                  const std::optional<uint32_t> visibleTextOffset, const char* reason) {
+  // Open at the new position exactly as onEnter() resumes saved progress,
   // which is what Sync Book's apply-and-reopen does.
   clearFootnotePreviewState();
   pendingPercentJump = false;
@@ -3741,10 +3787,10 @@ void EpubReaderActivity::applyKeptPosition(const KeptPosition::Offer& offer) {
   pendingParagraphIndex = UINT16_MAX;
   pendingClippingIndex = UINT16_MAX;
   pendingAnchor.clear();
-  currentSpineIndex = position.spineIndex;
-  nextPageNumber = position.pageNumber;
+  currentSpineIndex = spineIndex;
+  nextPageNumber = pageNumber;
   cachedSpineIndex = currentSpineIndex;
-  cachedChapterPageNumber = position.pageNumber;
+  cachedChapterPageNumber = pageNumber;
   cachedChapterTotalPageCount = pageCount;
   cachedVisibleTextOffset = visibleTextOffset;
   cachedPageParagraphIndex = UINT16_MAX;
@@ -3752,7 +3798,7 @@ void EpubReaderActivity::applyKeptPosition(const KeptPosition::Offer& offer) {
   cachedPageParagraphSpan = 0;
   pendingSavedPositionResume = false;
   pendingRelayoutReposition = visibleTextOffset.has_value();
-  armReadingPaceWarmup("kept_position");
+  armReadingPaceWarmup(reason);
   requestUpdate();
 }
 
@@ -5068,6 +5114,9 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuAction action, const 
       }
       break;
     }
+    case EpubReaderMenuAction::UNDO_SYNC_CHOICE:
+      undoSyncChoice();
+      break;
     case EpubReaderMenuAction::NEARBY_POSITION_SYNC: {
       const int currentPage = section ? section->currentPage : nextPageNumber;
       const int totalPages = section ? section->estimatedTotalPages() : std::max(1, cachedChapterTotalPageCount);

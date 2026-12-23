@@ -220,6 +220,11 @@ class EpubReaderActivity final : public Activity {
   bool keptOfferShown = false;
   bool offerKeptPosition();
   void applyKeptPosition(const KeptPosition::Offer& offer);
+  // Opens the place the last sync choice left behind (SyncUndo).
+  void undoSyncChoice();
+  // Shows a saved position. Holds no lock itself: the caller has the RenderLock.
+  void reopenAt(int spineIndex, int pageNumber, int pageCount, std::optional<uint32_t> visibleTextOffset,
+                const char* reason);
   unsigned long pageShownAtMs = 0UL;
   unsigned long lastRenderCompleteMs = 0UL;
 #if CROSSINK_SCALABLE_FONTS

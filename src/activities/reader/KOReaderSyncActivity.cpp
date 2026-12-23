@@ -45,6 +45,7 @@
 #include "sync/SyncParked.h"
 #include "sync/SyncPending.h"
 #include "sync/SyncSeen.h"
+#include "sync/SyncUndo.h"
 
 namespace {
 TouchActionButtons::Layout bottomActionLayout(const Rect& screen, const ThemeMetrics& metrics,
@@ -166,6 +167,7 @@ void KOReaderSyncActivity::saveProgressAndReturn(const CrossPointPosition& posit
   }
   const std::optional<uint32_t> visibleTextOffset =
       position.hasVisibleTextOffset ? std::optional<uint32_t>(position.visibleTextOffset) : std::nullopt;
+  rememberOwnPlace();
   if (!EpubReaderUtils::saveProgress(*epub, position.spineIndex, position.pageNumber, pageCount, visibleTextOffset)) {
     {
       RenderLock lock(*this);
@@ -362,11 +364,39 @@ void KOReaderSyncActivity::chooseResultOption(const int option) {
   // position only Use server and Keep local.
   if (option == 0) {
     saveProgressAndReturn(remotePosition);
-  } else if (option == 1 && localProgress.valid) {
+    return;
+  }
+  rememberServerPlace();
+  if (option == 1 && localProgress.valid) {
     performUpload();
   } else {
     keepLocal();
   }
+}
+
+void KOReaderSyncActivity::rememberOwnPlace() const {
+  EpubReaderUtils::Progress own;
+  if (epubPath.empty() || !epub || !EpubReaderUtils::loadProgress(*epub, own, "KOSync")) return;
+  // The first page is no place to come back to.
+  if (own.spineIndex == 0 && own.pageNumber == 0) return;
+  SyncUndo place;
+  place.spine = static_cast<uint16_t>(own.spineIndex);
+  place.page = static_cast<uint16_t>(own.pageNumber);
+  place.pageCount = static_cast<uint16_t>(own.pageCount);
+  place.hasTextOffset = own.hasVisibleTextOffset;
+  place.textOffset = own.visibleTextOffset;
+  SyncUndo::write(epubPath, place);
+}
+
+void KOReaderSyncActivity::rememberServerPlace() const {
+  if (epubPath.empty() || !remotePosition.valid) return;
+  SyncUndo place;
+  place.spine = static_cast<uint16_t>(remotePosition.spineIndex);
+  place.page = static_cast<uint16_t>(remotePosition.pageNumber);
+  place.pageCount = static_cast<uint16_t>(std::max(remotePosition.totalPages, remotePosition.pageNumber + 1));
+  place.hasTextOffset = remotePosition.hasVisibleTextOffset;
+  place.textOffset = remotePosition.visibleTextOffset;
+  SyncUndo::write(epubPath, place);
 }
 
 void KOReaderSyncActivity::keepLocal() {
@@ -1300,6 +1330,13 @@ void KOReaderSyncActivity::render(RenderLock&&) {
 
     const int optionCount = resultOptionCount();
     const auto actions = ProgressSyncComparison::actionLayout(renderer, screen, metrics, hasTouch, optionCount);
+    if (!folderSync && localProgress.valid && screen.height > screen.width) {
+      // Portrait leaves room between the cards and the choices.
+      constexpr int hintLines = 2;
+      const int hintTop =
+          actions.container.y - renderer.getLineHeight(SMALL_FONT_ID) * hintLines - metrics.verticalSpacing;
+      UITheme::drawCenteredWrappedText(renderer, textArea, SMALL_FONT_ID, hintTop, tr(STR_UNDO_SYNC_HINT), hintLines);
+    }
     const char* actionLabels[] = {
         tr(STR_USE_SERVER), localProgress.valid ? tr(STR_KEEP_LOCAL_AND_SYNC) : tr(STR_KEEP_LOCAL), tr(STR_KEEP_LOCAL)};
     TouchActionButtons::draw(renderer, actions, actionLabels, selectedOption, selectedOption, UI_10_FONT_ID);
