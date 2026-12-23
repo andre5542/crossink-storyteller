@@ -65,6 +65,7 @@
 
 ### Fixed
 
+- A cover that stops being made partway no longer leaves an incomplete picture behind (CrossInk, adapted from CrossPoint #4926).
 - Reading progress reaches Readeck when you also read other books. The reader ignored the plugin's request to hear about its own articles only (`require_meta`, as in CrossPoint), so closing any other book queued an update Readeck refused, and every article read after it waited behind that one. Updates already stuck this way are dropped at the next sync.
 - `Auto Sync` leaves saved articles and other plugin downloads alone, and no longer shows `Progress sync failed` for a book your Storyteller server doesn't have. It said so for several seconds each time you opened or closed a Readeck article. `Fetch Progress` and `Push Progress` still say why they can't sync such a book.
 - `Sync now` in the Readeck plugin works before anything has been downloaded. The reader answered an error for a folder that did not exist yet, where CrossPoint lists it as empty, so the first sync stopped with `could not list /Readeck on the SD card`.
