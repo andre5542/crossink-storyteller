@@ -135,8 +135,13 @@ open it, when you leave it for Home if you turned a page since, or both.
 powering off as closing it (the sleep sync is skipped when the page has not
 changed since the last sync). Both only join a Wi-Fi network the reader already
 knows, never show the network list, and give up quietly when that network is
-out of range. Closing a book or powering off never moves you to another
-position and never asks: it always sends yours, so it runs unattended.
+out of range. Closing a book or powering off sends your position without
+asking, with one exception: when another device has saved a position further on
+that this reader has not shown you yet (you listened on while the reader slept
+with the book open). Closing then follows **Server is ahead**, as opening does,
+and powering off leaves the server's position alone, so the next sync that can
+ask does. Opening a book does not undo a move back made on another device
+either: until you turn a page here, the server keeps that position.
 
 In the reader menu, **Fetch Progress** takes the server's position when it is
 further and asks when it is behind; **Push Progress** sends this reader's

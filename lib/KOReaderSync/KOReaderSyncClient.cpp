@@ -879,6 +879,12 @@ bool KOReaderSyncClient::readerId(char* out, const size_t capacity) {
   return n > 0 && static_cast<size_t>(n) < capacity;
 }
 
+bool KOReaderSyncClient::isThisReader(const KOReaderProgress& progress) {
+  char id[32];
+  // KOReader servers get the bare id, Storyteller a URL built from it.
+  return readerId(id, sizeof(id)) && id[0] != '\0' && progress.deviceId.find(id) != std::string::npos;
+}
+
 std::string KOReaderSyncClient::errorString(Error error) {
   // A rejected Storyteller link (expired after 30 days, or revoked): say how
   // to fix it instead of blaming a password the reader never had.

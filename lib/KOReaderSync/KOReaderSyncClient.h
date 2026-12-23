@@ -189,6 +189,8 @@ class KOReaderSyncClient {
   // change feed can leave out a reader's own writes without hiding another
   // CrossInk reader's progress.
   static bool readerId(char* out, size_t capacity);
+  // True when a position a server returned was saved by this reader itself.
+  static bool isThisReader(const KOReaderProgress& progress);
 
   /** HTTP status code from the last request (for diagnostics). */
   static int lastHttpCode;

@@ -7,6 +7,7 @@
 #include "../../src/sync/BookSyncFile.h"
 #include "../../src/sync/SyncIds.h"
 #include "../../src/sync/SyncPending.h"
+#include "../../src/sync/SyncSeen.h"
 #include "../../src/util/BookCacheUtils.h"
 #include "CrossPointSettings.h"
 #include "Epub.h"
@@ -82,6 +83,35 @@ class BookCacheUtilsTest : public ::testing::Test {
     expectFile(cachePath + "/reading_stats_off", "off");
   }
 };
+
+TEST_F(BookCacheUtilsTest, SeenServerPositionTellsOtherDevicesMovesApart) {
+  SyncSeen seen;
+  EXPECT_FALSE(SyncSeen::read("/a.epub", seen));
+
+  seen.serverPercentage = 0.594f;
+  seen.serverPlace = SyncSeen::placeKey("/body/DocFragment[4]/body/p[2]");
+  seen.spine = 3;
+  seen.page = 7;
+  seen.pageCount = 12;
+  ASSERT_TRUE(SyncSeen::write("/a.epub", seen));
+
+  SyncSeen saved;
+  ASSERT_TRUE(SyncSeen::read("/a.epub", saved));
+  // The server keeps the percentage as text, so it can come back rounded.
+  EXPECT_TRUE(saved.sameServerPlace(0.5942f, "/body/DocFragment[4]/body/p[2]"));
+  EXPECT_FALSE(saved.sameServerPlace(0.645f, "/body/DocFragment[4]/body/p[2]"));
+  EXPECT_FALSE(saved.sameServerPlace(0.594f, "/body/DocFragment[4]/body/p[3]"));
+  EXPECT_TRUE(saved.sameReaderPlace(3, 7, 12));
+  EXPECT_FALSE(saved.sameReaderPlace(3, 8, 12));
+  // A new font or margin lays the chapter out again: the page number no longer
+  // says whether anything was read.
+  EXPECT_FALSE(saved.sameReaderPlace(3, 7, 14));
+}
+
+TEST_F(BookCacheUtilsTest, SeenServerPositionNeedsAnOpenedBook) {
+  EXPECT_FALSE(SyncSeen::write("/never-opened.epub", SyncSeen{}));
+  EXPECT_FALSE(SyncSeen::write("/notes.txt", SyncSeen{}));
+}
 
 TEST_F(BookCacheUtilsTest, ClearsDerivedFilesWhileKeepingReadingState) {
   ASSERT_TRUE(clearBookCachePreservingUserState("/a.epub"));

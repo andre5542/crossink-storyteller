@@ -851,6 +851,23 @@ opening a book with nothing kept stops at the missing file.
 | 126    | xpath                         | 252 bytes    |                                                  |
 | 380    | crc                           | `uint32`     | CRC32 of bytes 0-379                             |
 
+### `<book cache>/sync_seen.bin` (version 1)
+
+The server position this reader last sent, took or turned down for the book,
+and the page it was on then. Only written when the cache folder already exists.
+Clearing the cache drops it, which counts as "not seen": the next sync asks
+rather than sending over a position from another device.
+
+| Field      | Type     | Notes                                      |
+| ---------- | -------- | ------------------------------------------ |
+| version    | `uint8`  | `1`                                        |
+| percentage | `float`  | the server's, 0 to 1                       |
+| place      | `uint32` | CRC32 of the server's XPath                |
+| spine      | `uint16` | this reader's place when it was written    |
+| page       | `uint16` |                                            |
+| pageCount  | `uint16` | pages in that chapter, as laid out then    |
+| crc        | `uint32` |                                            |
+
 ### `<book cache>/sync.bin` (version 2)
 
 In the book's `epub_<hash>/` or `xtc_<hash>/` folder; only written when that
