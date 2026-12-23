@@ -39,6 +39,7 @@ enum class EpubReaderMenuAction : uint8_t {
   SYNC_FETCH,  // Fetch Progress: take the server's position
   SYNC_PUSH,   // Push Progress: send this position
   SET_BOOK_READER_SETTINGS_AS_DEFAULT,
+  UNDO_SYNC_CHOICE,  // open the place the last sync choice left behind
 };
 
 enum class ReaderDrawerTab : uint8_t { Font = 0, Layout = 1, More = 2, Location = 3, Settings = 4, Count };
@@ -162,6 +163,7 @@ enum class ReaderDrawerCatalogItem : uint8_t {
   FetchProgress,
   PushProgress,
   SetBookReaderSettingsAsDefault,
+  UndoSyncChoice,
 };
 
 struct ReaderDrawerAvailability {
@@ -175,6 +177,7 @@ struct ReaderDrawerAvailability {
   bool globalStatsEnabled = true;
   bool bookStatsEnabled = true;
   bool hasBookReaderOverrides = false;
+  bool canUndoSync = false;
 };
 
 struct ReaderDrawerTabCatalog {
@@ -236,6 +239,7 @@ constexpr ReaderDrawerCatalog makeReaderDrawerCatalog(const ReaderDrawerAvailabi
   }
   location.add(ReaderDrawerCatalogItem::SaveClipping);
   if (available.hasClippings) location.add(ReaderDrawerCatalogItem::ViewClippings);
+  if (available.canUndoSync) location.add(ReaderDrawerCatalogItem::UndoSyncChoice);
   if (available.buttonDevice) {
     location.add(ReaderDrawerCatalogItem::FetchProgress);
     location.add(ReaderDrawerCatalogItem::PushProgress);

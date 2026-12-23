@@ -868,6 +868,23 @@ rather than sending over a position from another device.
 | pageCount  | `uint16` | pages in that chapter, as laid out then    |
 | crc        | `uint32` |                                            |
 
+### `<book cache>/sync_undo.bin` (version 1)
+
+The place the last sync choice left behind: this reader's after `Use server`,
+the server's after `Keep local`. `Undo Sync Choice` in the reader menu opens the
+book there and writes the place it came from. Only written when the cache folder
+already exists; clearing the cache drops it.
+
+| Field         | Type     | Notes                                               |
+| ------------- | -------- | --------------------------------------------------- |
+| version       | `uint8`  | `1`                                                 |
+| spine         | `uint16` |                                                     |
+| page          | `uint16` |                                                     |
+| pageCount     | `uint16` | pages in that chapter, as laid out then             |
+| hasTextOffset | `uint8`  | `1` when the next field holds a place               |
+| textOffset    | `uint32` | characters before it, for another font or margin    |
+| crc           | `uint32` |                                                     |
+
 ### `<book cache>/sync.bin` (version 2)
 
 In the book's `epub_<hash>/` or `xtc_<hash>/` folder; only written when that

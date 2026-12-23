@@ -241,6 +241,10 @@ class KOReaderSyncActivity final : public Activity {
   void recordSettledPosition(int spineIndex, int pageNumber);
   // The server position this reader now knows about, and its own place then.
   void rememberSeen(float percentage, const std::string& xpath, int spineIndex, int pageNumber, int pageCount) const;
+  // For Undo Sync Choice: this reader's saved place, before the server's
+  // replaces it, or the server's, when this reader's is kept instead.
+  void rememberOwnPlace() const;
+  void rememberServerPlace() const;
   void markAutoReturn();
   void completeAlreadySynced();
   void ensureEpubLoaded();

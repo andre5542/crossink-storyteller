@@ -451,7 +451,7 @@ EpubReaderDrawerActivity::EpubReaderDrawerActivity(
     const char* dictionaryFontFamilyName, const uint8_t dictionaryFontPointSize, const bool hasDictionaryFontOverride,
     DictionaryFontChangedCallback dictionaryFontChangedCallback, void* dictionaryFontChangedContext,
     const ReaderDrawerState& initialState, std::unique_ptr<EpubReaderPreviewModel> ownedPreviewModel,
-    const bool hasBookReaderOverrides)
+    const bool hasBookReaderOverrides, const bool canUndoSync)
     : Activity("EpubReaderDrawer", renderer, mappedInput),
       epub(std::move(epub)),
       previewModel(previewModel),
@@ -477,6 +477,7 @@ EpubReaderDrawerActivity::EpubReaderDrawerActivity(
       isBookCompleted(isBookCompleted),
       showReadingPaceReset(showReadingPaceReset),
       hasBookReaderOverrides(hasBookReaderOverrides),
+      canUndoSync(canUndoSync),
       automaticPageTurnActive(automaticPageTurnActive),
       autoPageTurnIntervalSeconds(
           autoPageTurnInterval::secondsFor(autoPageTurnInterval::slotFor(autoPageTurnIntervalSeconds))),
@@ -511,7 +512,7 @@ EpubReaderDrawerActivity::EpubReaderDrawerActivity(
 void EpubReaderDrawerActivity::refreshRootRows() {
   const ReaderDrawerCatalog catalog = makeReaderDrawerCatalog(
       {hasFootnotes, hasDictionary, hasBookmarks, hasClippings, showReadingPaceReset, stablePageCount > 0,
-       !mappedInput.hasTouchHardware(), globalStatsEnabled, bookStatsEnabled, hasBookReaderOverrides});
+       !mappedInput.hasTouchHardware(), globalStatsEnabled, bookStatsEnabled, hasBookReaderOverrides, canUndoSync});
   for (size_t tab = 0; tab < rootRows.size(); ++tab) {
     rootRows[tab].reserve(catalog[tab].count);
     rootRows[tab].assign(catalog[tab].items.begin(), catalog[tab].items.begin() + catalog[tab].count);
@@ -1983,6 +1984,9 @@ void EpubReaderDrawerActivity::activateRow(const RowId row) {
     case RowId::PushProgress:
       action = EpubReaderMenuAction::SYNC_PUSH;
       break;
+    case RowId::UndoSyncChoice:
+      action = EpubReaderMenuAction::UNDO_SYNC_CHOICE;
+      break;
     case RowId::NearbyPositionSync:
       action = EpubReaderMenuAction::NEARBY_POSITION_SYNC;
       break;
@@ -3353,6 +3357,8 @@ const char* EpubReaderDrawerActivity::rowLabel(const RowId row) const {
       return tr(STR_FETCH_PROGRESS_ACTION);
     case RowId::PushProgress:
       return tr(STR_PUSH_PROGRESS_ACTION);
+    case RowId::UndoSyncChoice:
+      return tr(STR_UNDO_SYNC_CHOICE);
     case RowId::NearbyPositionSync:
       return tr(STR_NEARBY_POSITION_SYNC);
     case RowId::SendNearbyBook:
@@ -3552,6 +3558,7 @@ bool EpubReaderDrawerActivity::rowShowsNavigationCaret(const RowId row) const {
     case RowId::SyncProgress:
     case RowId::FetchProgress:
     case RowId::PushProgress:
+    case RowId::UndoSyncChoice:
     case RowId::NearbyPositionSync:
     case RowId::SendNearbyBook:
       return false;

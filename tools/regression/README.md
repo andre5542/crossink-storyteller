@@ -64,6 +64,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `auto-sync-not-on-server` | Auto Sync on open and close, with a book the server doesn't have: back to the page, then Home, with no `Progress sync failed` |
 | `auto-sync-plugin-article` | Auto Sync leaves a plugin's download (a book with a `.meta.json` next to it) alone |
 | `storyteller-newer-place` | Auto Sync on open and close. The reader sleeps with a book open, the phone plays on to chapter 6: closing the book asks, and does not send chapter 2 over it. Then the phone goes back to chapter 2: opening the book leaves the server there |
+| `storyteller-undo-sync` | The wrong pick in the sync question, both ways. `Undo Sync Choice` in the reader menu opens the other place, and closing the book sends it without asking again |
 | `storyteller-server-off` | Auto Sync on open and close with the server off: a short `Not synced: no answer` and on with it, no error screen. Then a server that takes the request and says nothing: Back ends the wait |
 | `storyteller-first-open` | A book the phone is halfway through is downloaded and opened for the first time: it goes there without asking, and closing sends that page |
 | `storyteller-browse` | Storyteller root, All books, Collections, Reading status (To read, Reading, Read), Authors |

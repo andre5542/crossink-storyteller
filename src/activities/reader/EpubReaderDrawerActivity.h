@@ -53,7 +53,8 @@ class EpubReaderDrawerActivity final : public Activity {
       bool hasDictionaryFontOverride = false, DictionaryFontChangedCallback dictionaryFontChangedCallback = nullptr,
       void* dictionaryFontChangedContext = nullptr,
       const ReaderDrawerState& initialState = initialReaderDrawerState(CROSSINK_APP_CAP_TOUCH),
-      std::unique_ptr<EpubReaderPreviewModel> ownedPreviewModel = nullptr, bool hasBookReaderOverrides = false);
+      std::unique_ptr<EpubReaderPreviewModel> ownedPreviewModel = nullptr, bool hasBookReaderOverrides = false,
+      bool canUndoSync = false);
 
   using SaveBookWordHoldAction = bool (*)(void* ctx, uint8_t action);
   // Uses the reader settings context supplied to the constructor.
@@ -173,6 +174,7 @@ class EpubReaderDrawerActivity final : public Activity {
   bool isBookCompleted = false;
   bool showReadingPaceReset = false;
   bool hasBookReaderOverrides = false;
+  bool canUndoSync = false;
   bool settingsChanged = false;
   bool didChangeSettings = false;
   bool previewDirty = false;
