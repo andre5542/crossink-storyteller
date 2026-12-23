@@ -62,6 +62,8 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `storyteller-card-write-reselect` | The card refuses four writes past 10 MB, then recovers: Back, then the same book again, carries on at 10 MB and the book is saved whole, with free memory as for a whole download |
 | `storyteller-card-write-retry` | As above, but with `Retry` on the error screen (which connects Wi-Fi first in the simulator) |
 | `storyteller-newer-place` | Auto Sync on open and close. The reader sleeps with a book open, the phone plays on to chapter 6: closing the book asks, and does not send chapter 2 over it. Then the phone goes back to chapter 2: opening the book leaves the server there |
+| `storyteller-server-off` | Auto Sync on open and close with the server off: a short `Not synced: no answer` and on with it, no error screen. Then a server that takes the request and says nothing: Back ends the wait |
+| `storyteller-first-open` | A book the phone is halfway through is downloaded and opened for the first time: it goes there without asking, and closing sends that page |
 | `storyteller-browse` | Storyteller root, All books, Collections, Reading status (To read, Reading, Read), Authors |
 | `storyteller-download-back-out` | Download all, leave the list, open other lists while it runs; all 16 finish |
 | `storyteller-delete-downloaded` | Download a list, Delete downloaded, result dialog, list offers Download all again |

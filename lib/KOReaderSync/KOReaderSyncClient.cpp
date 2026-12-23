@@ -512,6 +512,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::getProgress(const std::string& doc
     ProgressRequest request("GET", "/api/v3/books/:book/progress", lastHttpCode);
     lastHttpCode = 0;
     lastTransportError = 0;
+    const StorytellerSync::ScopedAbort scoped(shouldAbort, context);
     return request.finish(StorytellerSync::getProgress(documentHash, hint, outProgress));
   }
   ProgressRequest request("GET", "/syncs/progress/:document", lastHttpCode);
@@ -710,6 +711,7 @@ KOReaderSyncClient::Error KOReaderSyncClient::updateProgress(const KOReaderProgr
     ProgressRequest request("POST", "/api/v3/books/:book/progress", lastHttpCode);
     lastHttpCode = 0;
     lastTransportError = 0;
+    const StorytellerSync::ScopedAbort scoped(shouldAbort, context);
     return request.finish(StorytellerSync::updateProgress(progress));
   }
   ProgressRequest request("PUT", "/syncs/progress", lastHttpCode);

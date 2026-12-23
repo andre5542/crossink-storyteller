@@ -141,7 +141,16 @@ that this reader has not shown you yet (you listened on while the reader slept
 with the book open). Closing then follows **Server is ahead**, as opening does,
 and powering off leaves the server's position alone, so the next sync that can
 ask does. Opening a book does not undo a move back made on another device
-either: until you turn a page here, the server keeps that position.
+either: until you turn a page here, the server keeps that position. A book
+opened here for the first time goes straight to the position another device
+saved, since there is none here to lose.
+
+When the server does not answer, an automatic sync says **Not synced: no
+answer** over the page for a moment and reading goes on; the position is sent
+with the next sync that gets through. A server that takes the request and then
+says nothing is given 8 seconds, and Back ends the wait at once. Other
+failures, such as a refused sign-in or a link that ran out, still show the full
+screen, for six seconds or until you press Back.
 
 In the reader menu, **Fetch Progress** takes the server's position when it is
 further and asks when it is behind; **Push Progress** sends this reader's

@@ -43,6 +43,9 @@ Simulator-only steps (the rig skips them):
   deep-sleep             put the reader to sleep (wake it with `key`)
   phone-moves <0..1> <xpath>  with @storyteller: another device saves this position for the
                          book whose position the reader last asked for
+  server-answers <on|off|hang|refuse>  with @storyteller: from now on the server answers,
+                         drops every request, keeps it waiting without a word, or
+                         refuses the sign-in
   server-place <regex>   with @storyteller: that book's position on the server, written
                          "<device> <0..1> <reference>", matches
   quit                   end the run (also done after the last step)
@@ -755,6 +758,16 @@ def server_place(sim: Simulator, move: dict | None = None) -> str:
         raise StepFailure(f"the mock server refused /mock/place: {exc}") from None
 
 
+def server_answers(sim: Simulator, mode: str) -> None:
+    if not sim.server_url:
+        raise StepFailure("needs @storyteller without @tls")
+    request = urllib.request.Request(sim.server_url + "/mock/answers", data=json.dumps({"mode": mode}).encode())
+    try:
+        urllib.request.urlopen(request, timeout=10).close()
+    except OSError as exc:
+        raise StepFailure(f"the mock server refused /mock/answers: {exc}") from None
+
+
 def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> None:
     mark = 0
     for number, line in sc.steps:
@@ -824,6 +837,8 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
             elif cmd == "phone-moves":
                 progression, _, xpath = arg.partition(" ")
                 server_place(sim, {"progression": float(progression), "xpath": xpath.strip()})
+            elif cmd == "server-answers":
+                server_answers(sim, arg)
             elif cmd == "server-place":
                 place = server_place(sim)
                 if not re.search(arg, place):

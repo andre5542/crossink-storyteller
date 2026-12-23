@@ -3,6 +3,9 @@
 #include "StorytellerSync.h"
 
 namespace StorytellerSync {
+ScopedAbort::ScopedAbort(KOReaderSyncClient::ShouldAbort, void*) {}
+ScopedAbort::~ScopedAbort() {}
+
 Error authenticate() { return KOReaderSyncClient::SERVER_ERROR; }
 
 Error getProgress(const std::string&, const KOReaderMetadata*, KOReaderProgress&) {

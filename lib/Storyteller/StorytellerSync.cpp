@@ -130,6 +130,10 @@ bool insufficientHeap() {
   return false;
 }
 
+constexpr uint32_t ABORTABLE_TIMEOUT_MS = 8000;
+KOReaderSyncClient::ShouldAbort abortCheck = nullptr;
+void* abortContext = nullptr;
+
 // Sends one request. A 2xx response body (up to maxBytes) is written to
 // RESPONSE_PATH; other bodies are discarded. Returns the HTTP status, or a
 // negative value when the request did not complete.
@@ -163,25 +167,34 @@ int send(const char* method, const std::string& url, const char* contentType, co
   if (contentType) http.addHeader("Content-Type", contentType);
   applyCustomHttpHeaders(http, KOREADER_STORE.getCustomHeaders());
 
+  freeink::SecureHttpClient::AbortCallback abort;
+  if (abortCheck) {
+    http.setTimeout(ABORTABLE_TIMEOUT_MS);
+    abort = [] { return abortCheck(abortContext); };
+  }
+
   size_t stored = 0;
   bool tooLarge = false;
   bool writeFailed = false;
   // A GET carries no payload (and so no Content-Length header).
   const auto* payload = body.empty() ? nullptr : reinterpret_cast<const uint8_t*>(body.data());
-  const int status = http.sendRequest(method, payload, body.size(), [&](const uint8_t* data, const size_t length) {
-    const int code = http.getStatus();
-    if ((code < 200 || code >= 300) && !keepErrorBody) return true;  // drain error bodies
-    if (length > maxBytes - stored) {
-      tooLarge = true;
-      return false;
-    }
-    if (file.write(data, length) != length) {
-      writeFailed = true;
-      return false;
-    }
-    stored += length;
-    return true;
-  });
+  const int status = http.sendRequest(
+      method, payload, body.size(),
+      [&](const uint8_t* data, const size_t length) {
+        const int code = http.getStatus();
+        if ((code < 200 || code >= 300) && !keepErrorBody) return true;  // drain error bodies
+        if (length > maxBytes - stored) {
+          tooLarge = true;
+          return false;
+        }
+        if (file.write(data, length) != length) {
+          writeFailed = true;
+          return false;
+        }
+        stored += length;
+        return true;
+      },
+      abort);
   const bool complete = http.responseComplete() || (status == 204 && stored == 0);
   http.end();
   const bool synced = file.sync();
@@ -645,6 +658,16 @@ Error bearerToken(const bool renew, std::string& out) {
   const Error error = renew ? signInWithPassword() : ensureToken();
   if (error == KOReaderSyncClient::OK) out = accessToken;
   return error;
+}
+
+ScopedAbort::ScopedAbort(const KOReaderSyncClient::ShouldAbort shouldAbort, void* context) {
+  abortCheck = shouldAbort;
+  abortContext = context;
+}
+
+ScopedAbort::~ScopedAbort() {
+  abortCheck = nullptr;
+  abortContext = nullptr;
 }
 
 Error getProgress(const std::string& documentHash, const KOReaderMetadata* hint, KOReaderProgress& out) {

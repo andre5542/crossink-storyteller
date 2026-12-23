@@ -62,6 +62,17 @@ LinkState pollDeviceLink(DeviceLink& link, Error& error);
 // the server rejected it.
 Error bearerToken(bool renew, std::string& out);
 
+// While one exists, every request polls `shouldAbort` and gives up on a silent
+// server after a few seconds, instead of the usual wait. For syncs nobody asked
+// for: the person is waiting to read.
+class ScopedAbort {
+ public:
+  ScopedAbort(KOReaderSyncClient::ShouldAbort shouldAbort, void* context);
+  ~ScopedAbort();
+  ScopedAbort(const ScopedAbort&) = delete;
+  ScopedAbort& operator=(const ScopedAbort&) = delete;
+};
+
 // `hint` supplies the file name and title used to find the book the first time.
 Error getProgress(const std::string& documentHash, const KOReaderMetadata* hint, KOReaderProgress& out);
 

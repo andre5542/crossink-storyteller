@@ -26,6 +26,8 @@ It covers the parts of the Storyteller API that CrossInk uses:
                                              --pending-polls N waits N polls first;
                                              --lose-link-replies N drops the approving reply)
   GET  /api/v2/user                          who a token belongs to
+  POST /mock/answers                         test hook: {"mode": "on" | "off" | "hang" | "refuse"}: the API answers, drops
+                                             every request unanswered, keeps it waiting until "on", or says 401
   POST /mock/expire-tokens                   test hook: every issued token stops working
   POST /mock/reimport/<uuid>                 test hook: the book gets a new uuid, as after a re-import
   POST /mock/place                           test hook: another device saves {"progression", "xpath"} as the
@@ -68,6 +70,7 @@ from xml.sax.saxutils import escape
 STATE_LOCK = threading.Lock()
 BOOKS = {}  # uuid -> {"uuid", "title", "author", "path"}
 PROGRESS = {}  # (uuid, format) -> progression document
+ANSWERS = {"mode": "on"}  # see /mock/answers
 LAST_ASKED = []  # the (uuid, format) of the last position request, for /mock/place
 TOKENS = set()
 DEVICE_CODES = set()
@@ -262,9 +265,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         return False
 
+    def left_unanswered(self):
+        """With /mock/answers off or hang, no request to the API gets a reply; with refuse, all get a 401."""
+        if ANSWERS["mode"] == "on" or self.path.startswith("/mock/"):
+            return False
+        if ANSWERS["mode"] == "refuse":
+            self.send_empty(401)
+            return True
+        log(f"left unanswered ({ANSWERS['mode']}): {self.command} {self.path}")
+        while ANSWERS["mode"] == "hang":
+            time.sleep(0.1)
+        self.close_connection = True
+        return True
+
     # --- routes --------------------------------------------------------------
     def do_POST(self):
+        if self.left_unanswered():
+            return
         url = urlparse(self.path)
+        if url.path == "/mock/answers":
+            mode = json.loads(self.read_body() or b"{}").get("mode")
+            if mode not in ("on", "off", "hang", "refuse"):
+                return self.send_empty(400)
+            ANSWERS["mode"] = mode
+            return self.send_json(200, ANSWERS)
         if url.path == "/api/v2/token":
             form = parse_qs(self.read_body().decode())
             user = (form.get("usernameOrEmail") or [None])[0]
@@ -403,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(201, stored)
 
     def do_GET(self):
+        if self.left_unanswered():
+            return
         url = urlparse(self.path)
         query = parse_qs(url.query)
 
@@ -472,6 +498,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(404, {"message": "Not found"})
             if ARGS.download_status and ARGS.download_status_match in book["title"]:
                 return self.send_json(ARGS.download_status, {"message": "Download refused by --download-status"})
+            with STATE_LOCK:
+                if not LAST_ASKED:
+                    LAST_ASKED[:] = [(book["uuid"], "ebook")]  # so /mock/place can come before the first sync
             with open(book["path"], "rb") as f:
                 data = f.read()
             # Single byte ranges with an ETag/If-Range, as Storyteller's files route serves them.
