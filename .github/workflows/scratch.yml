@@ -1,0 +1,40 @@
+name: Scratch simulator run
+on:
+  push:
+    branches: ["claude/scratch-*"]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: simulator
+      - name: Install simulator libraries
+        run: |
+          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
+          sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
+          uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
+      - name: Build simulator
+        env:
+          CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
+          PLATFORMIO_BUILD_FLAGS: -Wno-narrowing -D__LINUX__ -std=gnu17
+        run: pio run -j4 -e simulator
+      - name: Run
+        env:
+          SDL_VIDEODRIVER: dummy
+        run: python3 tools/regression/run.py --update-references --out regression-out $(cat .scratch-scenarios)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scratch
+          path: regression-out/
+          retention-days: 7
