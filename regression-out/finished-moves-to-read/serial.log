@@ -1,0 +1,179 @@
+    0.005 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+    0.005 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+    0.005 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+    0.005 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+    0.005 [0] [INF] [MAIN] Hardware detect: X4
+    0.005 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=0 silentTarget=0
+    0.005 [0] [INF] [BOOT] Wake route: Other
+    0.005 [0] [INF] [BOOT] Other wake route: continuing boot
+    0.005 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/xfer (flags=0x0 errno=2 No such file or directory)
+    0.005 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+    0.005 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+    0.005 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+    0.005 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+    0.005 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+    0.005 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+    0.005 [SIMHEAP] low-water: free=156568 largest=151540 (device bytes)
+    0.006 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+    0.006 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/plugins (flags=0x0 errno=2 No such file or directory)
+    0.006 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+    0.006 [0] [DBG] [CPS] Settings loaded from file
+    0.006 [SIMHEAP] low-water: free=153505 largest=151540 (device bytes)
+    0.006 [SIMHEAP] low-water: free=149736 largest=147444 (device bytes)
+    0.008 [3] [DBG] [CPS] Resaved settings to update format
+    0.008 [3] [INF] [HYPH] Mapped 0 packs (0 bytes)
+    0.008 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    0.008 [3] [DBG] [UI] Using Lyra theme
+    0.008 [3] [DBG] [BOOTMEM] boot state ready: free=159774 maxAlloc=151540
+    0.008 [3] [DBG] [LIGHT] Frontlight boot state: off (silent=0)
+    0.008 [3] [DBG] [MAIN] Starting CrossInk version 2.1.0
+    0.008 [3] [INF] [MEM] Boot: heap free=159774 total=244148 min=149214 maxAlloc=151540
+    0.027 [SIMHEAP] low-water: free=142856 largest=135156 (device bytes)
+    0.028 [22] [DBG] [ACT] Render task started with 16384-byte stack
+    0.028 [22] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+    0.028 [22] [DBG] [BOOTMEM] display and font resolver ready: free=141831 maxAlloc=135156
+    0.028 [22] [DBG] [ACT] Entering activity: Boot
+    0.028 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.028 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.028 [SCREEN] CrossInk | BOOTING | 2.1.0
+    0.029 [24] [DBG] [ACT] Exiting activity: Boot
+    0.029 [24] [DBG] [ACT] Entering activity: Home
+    0.029 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+    0.030 [SIMHEAP] low-water: free=137238 largest=135156 (device bytes)
+    0.030 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.031 [25] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v10_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v9_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v8_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v7_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v6_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v5_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v4_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/thumb_151x226_v2.bmp (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIMHEAP] low-water: free=128622 largest=122868 (device bytes)
+    0.032 [SCREEN] 100% | legacy-footnotes | Fixture Author | Browse Files | Library | File Transfer | Settings | Read | Select | Up | Down
+    0.033 [SCREEN] 100% | legacy-footnotes | Fixture Author | Browse Files | Library | File Transfer | Settings | Read | Select | Up | Down | Loading...
+    0.035 [29] [INF] [CPRO] open: free=139573 max_block=135156
+    0.035 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/book.bin (flags=0x0 errno=2 No such file or directory)
+    0.035 [29] [DBG] [EBP] Cache not found, building spine/TOC cache
+    0.037 [SIMHEAP] low-water: free=102103 largest=100340 (device bytes)
+    0.037 [32] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.038 [SIMHEAP] low-water: free=98880 largest=98292 (device bytes)
+    0.038 [32] [DBG] [ZIP] Stream META-INF/container.xml: ok=1 lookup=2us read/inflate=19us write=39us bytes=242
+    0.038 [32] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.038 [SIMHEAP] low-water: free=95608 largest=94196 (device bytes)
+    0.038 [SIMHEAP] low-water: free=92533 largest=92148 (device bytes)
+    0.038 [32] [DBG] [COF] Using chunked manifest index for 3 items in 1 chunks (arena high-water=3856 bytes)
+    0.038 [32] [DBG] [ZIP] Stream OEBPS/content.opf: ok=1 lookup=1us read/inflate=17us write=119us bytes=781
+    0.038 [32] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.038 [32] [DBG] [ZIP] Stream OEBPS/nav.xhtml: ok=1 lookup=1us read/inflate=15us write=47us bytes=304
+    0.040 [35] [DBG] [EBP] Total indexing completed in 6 ms
+    0.041 [35] [DBG] [EBP] No known cover image for thumbnail
+    0.042 [37] [DBG] [ACT] Entering activity: ReleaseNotes
+    0.044 [SCREEN] v2.1.0 | What's New | 100% | Prepare Books While Charging | While plugged in and asleep, the reader | indexes EPUBs in this folder and its | subfolders. Wake or unplug it to stop. | Some readers stop at full charge. | Settings > System > Prepare Books | While Charging | Sync on Sleep | Sync runs only if the EPUB page is visible | when the device goes to sleep. | Settings > System > Sync Server > Sync | on Sleep | Indic Script Support | With a compatible font, ten Indic scripts | display joined letters correctly. | Full Changelog | github.com/andre5542/crossInk-storyte… | « Done | Up | Down
+    0.145 [140] [DBG] [ACT] Exiting activity: ReleaseNotes
+    0.146 [SCREEN] 100% | legacy-footnotes | Fixture Author | Browse Files | Library | File Transfer | Settings | Read | Select | Up | Down
+    0.594 [589] [DBG] [ACT] Exiting activity: Home
+    0.595 [589] [DBG] [ACT] Entering activity: Reader
+    0.595 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+    0.595 [589] [INF] [CPRO] open: free=140717 max_block=135156
+    0.595 [589] [DBG] [EBP] CSS rules cache missing, attempting to parse CSS files
+    0.597 [592] [DBG] [ZIP] Stream META-INF/container.xml: ok=1 lookup=26us read/inflate=15us write=30us bytes=242
+    0.600 [594] [DBG] [COF] Using chunked manifest index for 3 items in 1 chunks (arena high-water=3856 bytes)
+    0.600 [594] [DBG] [ZIP] Stream OEBPS/content.opf: ok=1 lookup=25us read/inflate=17us write=177us bytes=781
+    0.603 [597] [DBG] [EBP] Loaded 0 complete CSS style rules from 0/0 files
+    0.606 [600] [DBG] [OPEN] EPUB metadata and opener work: 11 ms
+    0.606 [600] [DBG] [ACT] Exiting activity: Reader
+    0.606 [600] [DBG] [ACT] Entering activity: EpubReader
+    0.606 [600] [INF] [EPS] reader enter: internal free=137884 max=135156; psram free=0 max=0 total=0
+    0.606 [600] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v10_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v9_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v8_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v7_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v6_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v5_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_v4_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [601] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=0 totalPagesTurned=0 avg=0 samples=0 cumulativeAvg=0
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.606 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.606 [601] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.608 [602] [DBG] [ERS] Loading file: OEBPS/chapter.xhtml, index: 0 (free=137594, maxAlloc=135156)
+    0.608 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/layout/0/0.bin (flags=0x0 errno=2 No such file or directory)
+    0.608 [602] [DBG] [ERS] Cache not found, building... (free=137594, maxAlloc=135156)
+    0.608 [SCREEN] Indexing
+    0.609 [604] [DBG] [SCT] Create section start: spine=0 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136900 maxAlloc=135156
+    0.609 [604] [INF] [EPS] section build start: internal free=136900 max=135156; psram free=0 max=0 total=0
+    0.612 [606] [DBG] [ZIP] Stream OEBPS/chapter.xhtml: ok=1 lookup=17us read/inflate=15us write=2288us bytes=435
+    0.612 [606] [DBG] [CSS] Loaded 0 indexed rules + 0 descendant rules from complete cache
+    0.612 [606] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=0 free=136728->136728 delta=0 maxAlloc=135156->135156 delta=0
+    0.615 [609] [DBG] [EHP] Time to parse and build pages: 0 ms (free=118162, maxAlloc=114676)
+    0.617 [612] [DBG] [SCT] Parser done: spine=0 success=1 pages=1 free=131804 maxAlloc=118772
+    0.618 [612] [DBG] [ERS] primary section cache built: spine=0 font=-1389455107 mode=0 embedded=1 focus=0 guide=0 pages=1 free=137143 maxAlloc=135156 building=0
+    0.618 [612] [DBG] [ERS] Cache build complete: pages=1 font=-1389455107 mode=0 free=137143 maxAlloc=135156
+    0.618 [613] [DBG] [FDC] Prewarm: 27 glyphs in 1670 bytes from 2 groups (0 missed)
+    0.618 [613] [DBG] [FDC] Prewarm: 6 glyphs in 542 bytes from 1 groups (0 missed)
+    0.619 [SCREEN] Harbour | The | first | sentence | has | a | note | [1] | and | so | has | the | second, | much | later | in | the | list | [17] | . | Nothing | else | happens | in | this | chapter. | 100% | 1/1 | 0% | Harbour | Harbour | The | first | sentence | has | a | note | [1] | and | so | has | the | second, | much | later | in | the | list | [17] | . | Nothing | else | happens | in | this | chapter. | 100% | 1/1 | 0% | Harbour
+    0.620 [614] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=127330 max=126964
+    0.620 [614] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+    0.624 [618] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=5 total=6
+    0.624 [618] [DBG] [OPEN] Presented first EPUB page (0:0)
+    0.624 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/epub_13372637591139249802/layout/0/1.bin (flags=0x0 errno=2 No such file or directory)
+    0.624 [618] [DBG] [ERS] Silently indexing next chapter: 1 (free=136971, maxAlloc=131060)
+    0.624 [618] [DBG] [SCT] Create section start: spine=1 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136272 maxAlloc=131060
+    0.624 [618] [INF] [EPS] section build start: internal free=136272 max=131060; psram free=0 max=0 total=0
+    0.638 [633] [DBG] [ZIP] Stream OEBPS/notes.xhtml: ok=1 lookup=2278us read/inflate=22us write=11873us bytes=4723
+    0.639 [634] [DBG] [CSS] Loaded 0 indexed rules + 0 descendant rules from complete cache
+    0.639 [634] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=0 free=136112->136112 delta=0 maxAlloc=131060->131060 delta=0
+    0.696 [690] [DBG] [EHP] Time to parse and build pages: 56 ms (free=112871, maxAlloc=104436)
+    0.705 [699] [DBG] [SCT] Parser done: spine=1 success=1 pages=6 free=131306 maxAlloc=104436
+    0.705 [700] [DBG] [ERS] Silent indexing complete: chapter=1 pages=6 mode=0 free=136551 maxAlloc=131060
+    0.706 [700] [DBG] [FDC] Prewarm: 27 glyphs in 1670 bytes from 2 groups (0 missed)
+    0.706 [700] [DBG] [FDC] Prewarm: 6 glyphs in 542 bytes from 1 groups (0 missed)
+    0.706 [701] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=0 total=1
+    0.709 [703] [INF] [OPEN] Flushed deferred EPUB recents
+    2.958 [2953] [DBG] [ERS] Loading file: OEBPS/notes.xhtml, index: 1 (free=137392, maxAlloc=131060)
+    2.958 [2953] [DBG] [ERS] Cache found, skipping build... (pages=6, font=-1389455107 mode=0 free=137007, maxAlloc=131060)
+    2.961 [2956] [DBG] [FDC] Prewarm: 32 glyphs in 2134 bytes from 2 groups (0 missed)
+    2.962 [2956] [DBG] [FDC] Prewarm: 5 glyphs in 426 bytes from 1 groups (0 missed)
+    2.964 [2958] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=122394 max=120820
+    2.964 [2958] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+    2.970 [2965] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=8 total=10
+    6.420 [6414] [DBG] [FDC] Prewarm: 33 glyphs in 2229 bytes from 2 groups (0 missed)
+    6.429 [6423] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=8 total=9
+    9.887 [9881] [DBG] [FDC] Prewarm: 35 glyphs in 2286 bytes from 2 groups (0 missed)
+    9.895 [9889] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=7 total=9
+   10.006 [10000] [INF] [MEM] Periodic: heap free=130915 total=244148 min=92379 maxAlloc=120820
+   13.350 [13344] [DBG] [FDC] Prewarm: 33 glyphs in 2175 bytes from 2 groups (0 missed)
+   13.358 [13352] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=7 total=9
+   16.819 [16813] [DBG] [FDC] Prewarm: 35 glyphs in 2360 bytes from 2 groups (0 missed)
+   16.827 [16822] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=8 total=9
+   20.022 [20016] [INF] [MEM] Periodic: heap free=130968 total=244148 min=92379 maxAlloc=120820
+   20.282 [20276] [DBG] [FDC] Prewarm: 31 glyphs in 2005 bytes from 2 groups (0 missed)
+   20.290 [20284] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=7 total=8
+   23.743 [SCREEN] End of Book
+   27.295 [27290] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   27.296 [27290] [INF] [EPS] reader exit after caches: internal free=133155 max=131060; psram free=0 max=0 total=0
+   27.296 [27290] [DBG] [ACT] Exiting activity: EpubReader
+   27.301 [27295] [INF] [ERS] Moving finished epub: /Books/legacy-footnotes.epub -> /Read/legacy-footnotes.epub
+   27.301 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/Books/legacy-footnotes.epub.key.old (flags=0x0 errno=2 No such file or directory)
+   27.305 [27299] [DBG] [ACT] Entering activity: Home
+   27.305 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+   27.305 [SIM] open failed: /tmp/crossink-reg-finished-moves-to-read-199_4v3n/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+   27.307 [SCREEN] 100% | Legacy footnotes | CrossInk tests | 100% | Browse Files | Library | Reading Stats | File Transfer | Settings | Read | Select | Up | Down
+   30.023 [30017] [INF] [MEM] Periodic: heap free=128888 total=244148 min=92379 maxAlloc=118772
+   31.212 [31206] [DBG] [ACT] Exiting activity: Home
+   31.212 [31206] [DBG] [ACT] Entering activity: FileBrowser
+   31.212 [SCREEN] SD Card | 100% | / | Books | Read | « Home | Open | Up | Down | Long-press HOME key to toggle hidden files
+   34.128 [SCREEN] Read | 100% | /Read | .epub | legacy-footnotes | « Back | Open | Up | Down
+   36.507 [36501] [DBG] [ACT] Entering activity: FileBrowserAction
+   36.507 [SCREEN] Read | 100% | /Read | .epub | legacy-footnotes | « Back | Open | Up | Down | « Back | Select | Up | Down | legacy-footnotes | Rename | Delete | Delete Book Cache | Sync Book | EPUB Render Mode | Reset Book Reader Settings | Track Reading Stats: ON | Reading Stats | Delete Book's Reading Stats | Mark as Finished | Send to Nearby Device
+   38.412 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/finished-moves-to-read/book-menu.pgm
+   40.054 [40048] [INF] [MEM] Periodic: heap free=131982 total=244148 min=92379 maxAlloc=126964
+   43.490 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/finished-moves-to-read/failure.pgm
+   43.593 SIMRESOURCE final internal_current=1048576 internal_minimum=1048576 internal_largest=1048576 internal_live=0 psram_current=0 psram_minimum=0 psram_largest=0 psram_live=0
