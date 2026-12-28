@@ -258,6 +258,8 @@ add_test(NAME PiccoDisplayIdleRegression
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_picco_display_idle.py)
 add_test(NAME SunlightFadingBootRegression
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_sunlight_fading_boot.py)
+add_test(NAME CoverCacheWriterRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/cover_cache_writer/run.py)
 add_test(NAME PluginNetworkBootRegression
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_plugin_network_boot.py)
 FetchContent_GetProperties(arduinojson)
