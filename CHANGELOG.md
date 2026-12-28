@@ -65,6 +65,7 @@
 
 ### Fixed
 
+- Footnotes that use legacy named HTML anchors open, including in converted books (CrossInk #1041).
 - `Sunlight Fading Fix` applies from the first screen after the reader starts (CrossInk #1043).
 - EPUBs moved to `Read` are marked as finished (CrossInk #1042).
 - A cover that stops being made partway no longer leaves an incomplete picture behind (CrossInk, adapted from CrossPoint #4926).
