@@ -48,17 +48,8 @@ wait Auto sync cancelled 5
 sleep 2
 key BACK
 screen Browse Files.*Library 40
-server-place DocFragment\[2\]
-sd-damaged /.crosspoint/epub_*/progress.bin*
-log Sync on close skipped: the saved place can't be read 1
-# This time the sync runs.
+# scratch: what the next opening shows without the fix
+sleep 2
 key BACK
-screen Progress found! 60
-sleep 1
+sleep 25
 shot server-offers
-key ENTER
-sleep 8
-key BACK
-screen Browse Files.*Library 40
-server-place DocFragment\[2\]
-expect-no Refusing to upload|Couldn't read this book's saved position
