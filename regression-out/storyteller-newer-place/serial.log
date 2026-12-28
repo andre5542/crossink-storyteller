@@ -1,0 +1,734 @@
+    0.004 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+    0.004 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+    0.004 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+    0.004 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+    0.004 [0] [INF] [MAIN] Hardware detect: X4
+    0.004 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=0 silentTarget=0
+    0.004 [0] [INF] [BOOT] Wake route: Other
+    0.004 [0] [INF] [BOOT] Other wake route: continuing boot
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer (flags=0x0 errno=2 No such file or directory)
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+    0.004 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+    0.004 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+    0.004 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+    0.004 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    0.004 [0] [DBG] [UI] Using Lyra theme
+    0.004 [0] [DBG] [BOOTMEM] boot state ready: free=159774 maxAlloc=151540
+    0.004 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=0)
+    0.004 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+    0.004 [0] [INF] [MEM] Boot: heap free=159774 total=244148 min=158637 maxAlloc=151540
+    0.008 [SIMHEAP] low-water: free=142856 largest=135156 (device bytes)
+    0.008 [4] [DBG] [ACT] Render task started with 16384-byte stack
+    0.008 [4] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+    0.008 [4] [DBG] [BOOTMEM] display and font resolver ready: free=141831 maxAlloc=135156
+    0.008 [4] [DBG] [ACT] Entering activity: Boot
+    0.008 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.008 [SCREEN] CrossInk | BOOTING | 2.1.0
+    0.009 [5] [DBG] [ACT] Exiting activity: Boot
+    0.009 [5] [DBG] [ACT] Entering activity: Home
+    0.010 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+    0.010 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.010 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.010 [6] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.010 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+    0.010 [SIMHEAP] low-water: free=137220 largest=135156 (device bytes)
+    0.010 [6] [DBG] [KRS] Resaving KOReader credentials to update format
+    0.011 [SCREEN] 100% | No Open Book | Start reading below | Browse Files | Library | File Transfer | Settings | Select | Up | Down
+    0.022 [17] [DBG] [ACT] Entering activity: ReleaseNotes
+    0.023 [SCREEN] v2.1.0 | What's New | 100% | Prepare Books While Charging | While plugged in and asleep, the reader | indexes EPUBs in this folder and its | subfolders. Wake or unplug it to stop. | Some readers stop at full charge. | Settings > System > Prepare Books | While Charging | Sync on Sleep | Sync runs only if the EPUB page is visible | when the device goes to sleep. | Settings > System > Sync Server > Sync | on Sleep | Indic Script Support | With a compatible font, ten Indic scripts | display joined letters correctly. | Full Changelog | github.com/andre5542/crossInk-storyte… | « Done | Up | Down
+    0.124 [120] [DBG] [ACT] Exiting activity: ReleaseNotes
+    0.125 [SCREEN] 100% | No Open Book | Start reading below | Browse Files | Library | File Transfer | Settings | Select | Up | Down
+    1.467 [1463] [DBG] [ACT] Exiting activity: Home
+    1.467 [1463] [DBG] [ACT] Entering activity: CrossPointWebServer
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/font-catalog.bin (flags=0x0 errno=2 No such file or directory)
+    1.467 [1463] [DBG] [SDREG] Font index missing or stale; rebuilding
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIMHEAP] low-water: free=133896 largest=126964 (device bytes)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.fonts (flags=0x0 errno=2 No such file or directory)
+    1.467 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/fonts (flags=0x0 errno=2 No such file or directory)
+    1.468 [1464] [DBG] [SDREG] Font index: loaded 0 names, no family paths
+    1.468 [1464] [DBG] [SDREG] Discovery complete: 0 families
+    1.468 [1464] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    1.468 [1464] [DBG] [WEBACT] Free heap at onEnter: 141487 bytes
+    1.468 [1464] [DBG] [ACT] Entering activity: NetworkModeSelection
+    1.469 [SCREEN] File Transfer | 100% | Storyteller | Browse and download your | Storyteller books | OPDS Browser | OPDS Servers | Join a Network | Connect to an existing WiFi network | Calibre Wireless | Use Calibre wireless device transfers | Create Hotspot | Create a WiFi network others can | join | Sync Server | Sync Books | Reading progress for every book | Nearby Device | Receive File | Receive a file from another reader | « Back | Select | Up | Down
+    1.826 [1821] [DBG] [ACT] Exiting activity: NetworkModeSelection
+    1.826 [1821] [DBG] [WEBACT] Network mode selected: Storyteller
+    1.826 [1821] [DBG] [ACT] Exiting activity: CrossPointWebServer
+    1.876 [1871] [DBG] [WEBACT] Free heap at onExit end: 136391 bytes
+    1.876 [1871] [DBG] [ACT] Entering activity: OpdsBookBrowser
+    1.876 [SIMHEAP] low-water: free=128491 largest=124916 (device bytes)
+    1.876 [1872] [DBG] [LOOP] New max loop duration: 51 ms (activity: 51 ms)
+    1.876 [SCREEN] « Back | Open | Up | Down | Storyteller | > | Search | > | Currently Reading | > | Recently Added | > | All books | > | Collections | > | Reading status | > | Series | > | Authors
+    3.700 [SCREEN] « Back | Storyteller | Loading   
+    3.701 [3697] [DBG] [OPDS] Fetching: http://127.0.0.1:57179/opds/v1/books
+    3.701 [3697] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:57179/opds/v1/books
+    3.733 [3729] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:57179/opds/v1/books
+    3.769 [SIMHEAP] low-water: free=124776 largest=122868 (device bytes)
+    3.769 [SIMHEAP] low-water: free=121712 largest=120820 (device bytes)
+    3.771 [3767] [INF] [OPDS] Page: items 1-9 of -1 (last)
+    3.771 [3767] [DBG] [LOOP] New max loop duration: 71 ms (activity: 71 ms)
+    3.772 [SCREEN] « Back | Open | Up | Down | Storyteller | > | Download all (9) | Block Font Sizes | Fixture Author | Br Section Break | Fixture Author | Display None | Fixture Author | Emoji Ranges | Fixture Author | Force Paragraph Indents | Fixture Author | Jpeg Images | Fixture Author | Virtual 00000 | Mock | Virtual 00001 | Mock | Virtual 00002 | Mock
+    8.073 [SCREEN] « Back | Download | Prev Book | Next Book | Storyteller | Br Section Break | Fixture Author
+    8.520 [8516] [DBG] [OPDS] Downloading: http://127.0.0.1:57179/api/v2/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/files -> /Storyteller/F/Fixture Author - Br Section Break.epub
+    8.521 [8516] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:57179/api/v2/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/files
+    8.521 [SCREEN] Cancel | Storyteller | Downloading... | Br Section Break | Cancel
+    8.562 [SCREEN] Cancel | Storyteller | Downloading... | Br Section Break | 0.0 of 0.0 MB | Cancel
+    8.572 [8568] [INF] [Storyteller] Remembered Fixture Author - Br Section Break.epub as Storyteller book ad8f6a24-f26d-50ad-972c-24b06b9d8813 (ebook)
+    8.572 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084 (flags=0x0 errno=2 No such file or directory)
+    8.573 [SCREEN] « Back | Storyteller | Loading   
+    8.574 [8570] [DBG] [OPDS] Fetching: http://127.0.0.1:57179/opds/v1/books
+    8.574 [8570] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:57179/opds/v1/books
+    8.610 [SIMHEAP] low-water: free=118648 largest=116724 (device bytes)
+    8.613 [8609] [INF] [OPDS] Page: items 1-9 of -1 (last)
+    8.613 [8609] [DBG] [ACT] Entering activity: Confirmation
+    8.613 [8609] [DBG] [LOOP] New max loop duration: 93 ms (activity: 93 ms)
+    8.613 [SCREEN] « Back | Storyteller | Loading    | « Back | Select | Up | Down | Open the book now? Br Section | Break | Stay Here | Open
+    8.960 [SCREEN] « Back | Storyteller | Loading    | « Back | Select | Up | Down | Open the book now? Br Section | Break | Stay Here | Open | « Back | Select | Up | Down | Open the book now? Br Section | Break | Stay Here | Open
+    9.318 [9314] [DBG] [ACT] Exiting activity: Confirmation
+    9.318 [9314] [DBG] [ACT] Exiting activity: OpdsBookBrowser
+    9.318 [9314] [DBG] [ACT] Entering activity: Reader
+    9.318 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+    9.318 [SCREEN] Indexing
+    9.319 [9315] [INF] [CPRO] open: free=140616 max_block=116724
+    9.322 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/book.bin (flags=0x0 errno=2 No such file or directory)
+    9.322 [9318] [DBG] [EBP] Cache not found, building spine/TOC cache
+    9.324 [9320] [DBG] [ZIP] Stream META-INF/container.xml: ok=1 lookup=5us read/inflate=14us write=23us bytes=265
+    9.326 [9322] [DBG] [COF] Using chunked manifest index for 7 items in 1 chunks (arena high-water=3856 bytes)
+    9.326 [9322] [DBG] [ZIP] Stream OEBPS/content.opf: ok=1 lookup=1us read/inflate=15us write=2247us bytes=1126
+    9.329 [9325] [DBG] [ZIP] Stream OEBPS/nav.xhtml: ok=1 lookup=5us read/inflate=15us write=148us bytes=651
+    9.335 [9330] [DBG] [EBP] Total indexing completed in 12 ms
+    9.340 [9335] [DBG] [ZIP] Stream OEBPS/styles/test.css: ok=1 lookup=2110us read/inflate=13us write=14us bytes=287
+    9.342 [9338] [DBG] [EBP] Loaded 5 complete CSS style rules from 1/1 files
+    9.342 [9338] [DBG] [OPEN] Parsed cold EPUB stylesheets in 8 ms
+    9.345 [9341] [DBG] [OPEN] EPUB metadata and opener work: 27 ms
+    9.345 [9341] [DBG] [ACT] Exiting activity: Reader
+    9.345 [9341] [DBG] [ACT] Entering activity: EpubReader
+    9.345 [9341] [INF] [EPS] reader enter: internal free=137825 max=116724; psram free=0 max=0 total=0
+    9.345 [9341] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v10_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v9_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v8_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v7_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v6_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v5_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_v4_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [9341] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=0 totalPagesTurned=0 avg=0 samples=0 cumulativeAvg=0
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    9.345 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    9.346 [9341] [DBG] [GSTATS] No global stats yet, starting fresh
+    9.346 [9342] [INF] [WCS] load start
+    9.346 [9342] [INF] [WCS] load JSON complete
+    9.347 [9343] [DBG] [ERS] Loading file: OEBPS/chapter1.xhtml, index: 0 (free=137392, maxAlloc=116724)
+    9.347 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/0.bin (flags=0x0 errno=2 No such file or directory)
+    9.347 [9343] [DBG] [ERS] Cache not found, building... (free=137392, maxAlloc=116724)
+    9.347 [9343] [DBG] [SCT] Create section start: spine=0 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136717 maxAlloc=116724
+    9.347 [9343] [INF] [EPS] section build start: internal free=136717 max=116724; psram free=0 max=0 total=0
+    9.347 [9343] [DBG] [ZIP] Stream OEBPS/chapter1.xhtml: ok=1 lookup=14us read/inflate=17us write=5us bytes=726
+    9.348 [9344] [DBG] [CSS] Rule arena: bytes=1584 pool=internal psramReserve=131072; hydrated
+    9.350 [9346] [DBG] [CSS] Loaded 5 indexed rules + 0 descendant rules from complete cache
+    9.350 [9346] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=5 free=136545->135342 delta=-1203 maxAlloc=116724->116724 delta=0
+    9.350 [SIMHEAP] low-water: free=115579 largest=114676 (device bytes)
+    9.350 [SIMHEAP] low-water: free=112533 largest=110580 (device bytes)
+    9.351 [SIMHEAP] low-water: free=109167 largest=108532 (device bytes)
+    9.355 [9351] [DBG] [EHP] Time to parse and build pages: 5 ms (free=116764, maxAlloc=108532)
+    9.359 [9354] [DBG] [SCT] Parser done: spine=0 success=1 pages=2 free=130642 maxAlloc=108532
+    9.359 [9355] [DBG] [ERS] primary section cache built: spine=0 font=-1389455107 mode=0 embedded=1 focus=0 guide=0 pages=2 free=136960 maxAlloc=116724 building=0
+    9.359 [9355] [DBG] [ERS] Cache build complete: pages=2 font=-1389455107 mode=0 free=136960 maxAlloc=116724
+    9.362 [9357] [DBG] [FDC] Prewarm: 29 glyphs in 1782 bytes from 1 groups (0 missed)
+    9.362 [9358] [DBG] [FDC] Prewarm: 20 glyphs in 1695 bytes from 1 groups (0 missed)
+    9.363 [SCREEN] Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br
+    9.364 [9360] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=123561 max=116724
+    9.364 [9360] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+    9.370 [9365] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=7 total=8
+    9.370 [9365] [DBG] [OPEN] Presented first EPUB page (0:0)
+    9.370 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/1.bin (flags=0x0 errno=2 No such file or directory)
+    9.370 [9365] [DBG] [ERS] Silently indexing next chapter: 1 (free=136995, maxAlloc=116724)
+    9.370 [9365] [DBG] [SCT] Create section start: spine=1 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136325 maxAlloc=116724
+    9.370 [9365] [INF] [EPS] section build start: internal free=136325 max=116724; psram free=0 max=0 total=0
+    9.372 [9368] [DBG] [ZIP] Stream OEBPS/chapter2.xhtml: ok=1 lookup=2092us read/inflate=17us write=14us bytes=713
+    9.374 [9370] [DBG] [CSS] Rule arena: bytes=1584 pool=internal psramReserve=131072; hydrated
+    9.374 [9370] [DBG] [CSS] Loaded 5 indexed rules + 0 descendant rules from complete cache
+    9.374 [9370] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=5 free=136154->134951 delta=-1203 maxAlloc=116724->116724 delta=0
+    9.380 [9376] [DBG] [EHP] Time to parse and build pages: 6 ms (free=117285, maxAlloc=110580)
+    9.380 [9376] [DBG] [SCT] Parser done: spine=1 success=1 pages=2 free=130245 maxAlloc=110580
+    9.380 [9376] [DBG] [ERS] Silent indexing complete: chapter=1 pages=2 mode=0 free=136562 maxAlloc=116724
+    9.383 [9379] [DBG] [FDC] Prewarm: 29 glyphs in 1782 bytes from 1 groups (0 missed)
+    9.383 [9379] [DBG] [FDC] Prewarm: 20 glyphs in 1695 bytes from 1 groups (0 missed)
+    9.384 [9380] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=0 total=1
+    9.392 [9388] [INF] [KOSync] Sync on open: /Storyteller/F/Fixture Author - Br Section Break.epub
+    9.392 [SCREEN] Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Syncing in 2 s. Back to skip
+    9.393 [9389] [INF] [KOSync] Auto sync in 2000 ms unless Back is pressed
+    9.416 [9412] [INF] [OPEN] Flushed deferred EPUB recents
+   10.009 [10005] [INF] [MEM] Periodic: heap free=136983 total=244148 min=108373 maxAlloc=116724
+   11.399 [11395] [DBG] [FDC] Prewarm: 29 glyphs in 1782 bytes from 1 groups (0 missed)
+   11.399 [11395] [DBG] [FDC] Prewarm: 20 glyphs in 1695 bytes from 1 groups (0 missed)
+   11.401 [11397] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=123561 max=116724
+   11.401 [11397] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   11.407 [11403] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=7 total=9
+   11.409 [11405] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   11.409 [11405] [INF] [EPS] reader exit after caches: internal free=135685 max=116724; psram free=0 max=0 total=0
+   11.409 [11405] [DBG] [ACT] Exiting activity: EpubReader
+   11.409 [11405] [DBG] [ACT] Entering activity: KOReaderSync
+   11.409 [11405] [DBG] [MAIN] Silent restart (target=network/4 payload=257)
+   11.409 [SCREEN] Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | Standalone | Section | Break | visible | blank- | line | gap | between | the | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | Ch | 1: | Standalone | Section | Break | visible | blank- | between | the | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | dolor | sit | adipiscing | tempor | incididunt | Ch | Standalone | <br> | Section | Break | visible | blank- | should | appear | between | the | below. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | Standalone | <br> | Break | PASS: | A | should | appear | sections | below. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Lorem | ipsum | consectetur | do | eiusmod | Standalone | <br> | PASS: | A | should | appear | sections | Lorem | ipsum | consectetur | do | eiusmod | labore | et | Lorem | ipsum | consectetur | do | eiusmod | Standalone | Section | line | gap | between | the | two | amet, | elit, | sed | tempor | incididunt | ut | aliqua. | amet, | elit, | sed | tempor | incididunt | ut | Standalone | Section | Break | visible | blank- | line | gap | between | the | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | Ch | 1: | Standalone | Section | Break | visible | blank- | between | the | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | dolor | sit | adipiscing | tempor | incididunt | Ch | Standalone | <br> | Section | Break | visible | blank- | should | appear | between | the | below. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | Standalone | <br> | Break | PASS: | A | should | appear | sections | below. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Lorem | ipsum | consectetur | do | eiusmod | Standalone | <br> | PASS: | A | should | appear | sections | Lorem | ipsum | consectetur | do | eiusmod | labore | et | Lorem | ipsum | consectetur | do | eiusmod | Syncing progress...
+   11.466 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   11.466 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   11.466 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   11.466 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   11.466 [0] [INF] [MAIN] Hardware detect: X4
+   11.466 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=4
+   11.466 [0] [INF] [BOOT] Wake route: Other
+   11.466 [0] [INF] [BOOT] Other wake route: continuing boot
+   11.466 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   11.466 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   11.466 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   11.466 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   11.467 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   11.467 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   11.467 [SIMHEAP] low-water: free=155792 largest=151540 (device bytes)
+   11.467 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   11.467 [0] [DBG] [UI] Using Lyra theme
+   11.467 [0] [DBG] [BOOTMEM] boot state ready: free=159650 maxAlloc=151540
+   11.467 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   11.467 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   11.467 [0] [INF] [MEM] Boot: heap free=159650 total=244148 min=154222 maxAlloc=151540
+   11.471 [SIMHEAP] low-water: free=150915 largest=143348 (device bytes)
+   11.471 [4] [DBG] [ACT] Render task started with 8192-byte stack
+   11.471 [4] [DBG] [MAIN] Deferring SD reader fonts for minimal network boot
+   11.471 [4] [DBG] [BOOTMEM] display and font resolver ready: free=149890 maxAlloc=143348
+   11.471 [4] [INF] [BOOT] Minimal network boot ready: target=4 free=149890 maxAlloc=143348
+   11.471 [4] [DBG] [ACT] Entering activity: KOReaderSync
+   11.471 [4] [INF] [KOSync] network entry free=148568 maxAlloc=143348 stack=0
+   11.471 [4] [INF] [WCS] load start
+   11.471 [SIMHEAP] low-water: free=145357 largest=143348 (device bytes)
+   11.471 [4] [INF] [WCS] load JSON complete
+   11.471 [4] [INF] [KOSync] Sync mode 1
+   11.471 [4] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   11.471 [4] [INF] [KOSync] local mapping before WiFi free=148503 maxAlloc=143348
+   11.471 [4] [INF] [CPRO] open: free=147875 max_block=143348
+   11.476 [SIMHEAP] low-water: free=136977 largest=135156 (device bytes)
+   11.476 [SIMHEAP] low-water: free=112699 largest=110580 (device bytes)
+   11.476 [9] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+   11.476 [SIMHEAP] low-water: free=109659 largest=108532 (device bytes)
+   11.476 [9] [DBG] [ZIP] Stream OEBPS/chapter1.xhtml: ok=1 lookup=9us read/inflate=18us write=45us bytes=726
+   11.476 [9] [DBG] [PM] -> KO: spine=0 page=0/2 0.00% /body/DocFragment[1]/body/h1[1]/text()[1].0
+   11.476 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   11.478 [11] [INF] [KOSync] launch WiFi selection free=148379 maxAlloc=143348 stack=0
+   11.488 [21] [DBG] [ACT] Entering activity: WifiSelection
+   11.488 [21] [INF] [WIFI] selection enter free=145173 maxAlloc=143348 stack=0
+   11.488 [21] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   11.488 [21] [INF] [WIFI] event logging registered free=145173 maxAlloc=143348
+   11.488 [21] [INF] [WIFI] loading credentials free=145173 maxAlloc=143348
+   11.488 [21] [INF] [WIFI] credentials loaded count=1 free=145173 maxAlloc=143348 stack=0
+   11.488 [21] [INF] [WIFI] MAC/theme initialized free=147164 maxAlloc=143348
+   11.488 [21] [INF] [WIFI] starting auto-connect/scan free=147164 maxAlloc=143348
+   11.488 [21] [DBG] [WIFI] Attempting saved network: regression-wifi
+   11.488 [21] [INF] [WIFI] Connecting to ssid=regression-wifi auto=1 saved=1 encrypted=0 passProvided=0 heap=147164 maxAlloc=143348
+   11.488 [SIMHEAP] low-water: free=102322 largest=98292 (device bytes)
+   11.488 [SIMHEAP] low-water: free=95917 largest=92148 (device bytes)
+   11.588 [121] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+   11.588 [121] [DBG] [LOOP] New max loop duration: 100 ms (activity: 100 ms)
+   11.600 [133] [INF] [WIFI] Connection poll: elapsed=112ms status=3/CONNECTED rssi=-45
+   11.600 [133] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+   11.600 [133] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+   11.600 [133] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+   11.600 [133] [DBG] [ACT] Exiting activity: WifiSelection
+   11.600 [133] [DBG] [WIFI] Free heap at onExit end: 95845 bytes
+   11.600 [133] [DBG] [KOSync] WiFi sleep disabled for sync
+   11.600 [133] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   11.601 [134] [DBG] [Storyteller] Signing in: http://127.0.0.1:57179/api/v2/token
+   11.633 [SIMHEAP] low-water: free=90471 largest=64500 (device bytes)
+   11.633 [166] [INF] [Storyteller] Signed in
+   11.697 [230] [ERR] [Storyteller] No Storyteller book titled "Test: br Section Break"
+   11.697 [230] [DBG] [KOSync] Remote (filename): result=6 http=200 doc=3cc9a8f2aff685090bbeaa6d6bf2cf9b remote=0.000000 xpath=
+   11.930 [463] [DBG] [LOOP] New max loop duration: 330 ms (activity: 330 ms)
+   11.941 [SCREEN] Progress synced
+   13.150 [1683] [DBG] [ACT] Exiting activity: KOReaderSync
+   13.350 [1884] [DBG] [MAIN] Silent restart (target=reader cleanImageBase=1 synced=0)
+   13.355 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   13.355 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   13.355 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   13.355 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   13.355 [0] [INF] [MAIN] Hardware detect: X4
+   13.355 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=1
+   13.355 [0] [INF] [BOOT] Wake route: Other
+   13.355 [0] [INF] [BOOT] Other wake route: continuing boot
+   13.355 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   13.355 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   13.355 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   13.355 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   13.355 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   13.355 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   13.355 [SIMHEAP] low-water: free=155792 largest=151540 (device bytes)
+   13.356 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   13.356 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+   13.356 [0] [DBG] [UI] Using Lyra theme
+   13.356 [0] [DBG] [BOOTMEM] boot state ready: free=159680 maxAlloc=151540
+   13.356 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   13.356 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   13.356 [0] [INF] [MEM] Boot: heap free=159680 total=244148 min=154222 maxAlloc=151540
+   13.359 [SIMHEAP] low-water: free=142761 largest=135156 (device bytes)
+   13.359 [4] [DBG] [ACT] Render task started with 16384-byte stack
+   13.359 [4] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+   13.359 [4] [DBG] [BOOTMEM] display and font resolver ready: free=141736 maxAlloc=135156
+   13.359 [4] [DBG] [ACT] Entering activity: Reader
+   13.359 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   13.359 [4] [INF] [CPRO] open: free=140788 max_block=135156
+   13.362 [SIMHEAP] low-water: free=139656 largest=135156 (device bytes)
+   13.364 [9] [DBG] [OPEN] EPUB metadata and opener work: 5 ms
+   13.375 [19] [DBG] [ACT] Exiting activity: Reader
+   13.375 [19] [DBG] [ACT] Entering activity: EpubReader
+   13.375 [19] [INF] [EPS] reader enter: internal free=137985 max=135156; psram free=0 max=0 total=0
+   13.375 [19] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   13.375 [19] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=0 totalPagesTurned=0 avg=0 samples=0 cumulativeAvg=0
+   13.375 [SIMHEAP] low-water: free=134708 largest=131060 (device bytes)
+   13.376 [20] [INF] [WCS] load start
+   13.376 [20] [INF] [WCS] load JSON complete
+   13.376 [20] [DBG] [ERS] Loading file: OEBPS/chapter1.xhtml, index: 0 (free=137629, maxAlloc=135156)
+   13.376 [20] [DBG] [ERS] Cache found, skipping build... (pages=2, font=-1389455107 mode=0 free=137262, maxAlloc=135156)
+   13.376 [21] [DBG] [ERS] Resolved visible text offset 0 to page 0
+   13.377 [SIMHEAP] low-water: free=131259 largest=131060 (device bytes)
+   13.377 [SIMHEAP] low-water: free=125925 largest=124916 (device bytes)
+   13.377 [21] [DBG] [FDC] Prewarm: 29 glyphs in 1782 bytes from 1 groups (0 missed)
+   13.377 [SIMHEAP] low-water: free=122524 largest=120820 (device bytes)
+   13.377 [21] [DBG] [FDC] Prewarm: 20 glyphs in 1695 bytes from 1 groups (0 missed)
+   13.378 [SCREEN] Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br | Ch | 1: | Standalone | <br> | Section | Break | PASS: | A | visible | blank- | line | gap | should | appear | between | the | two | sections | below. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 0% | Chapter 1: Standalone br
+   13.380 [24] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=123881 max=122868
+   13.380 [24] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   13.385 [30] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=8 total=9
+   13.385 [30] [DBG] [OPEN] Presented first EPUB page (0:0)
+   13.387 [31] [INF] [OPEN] Flushed deferred EPUB recents
+   19.861 [6506] [DBG] [FDC] Prewarm: 28 glyphs in 1871 bytes from 1 groups (0 missed)
+   19.866 [6511] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=5 total=6
+   22.322 [8967] [DBG] [ERS] Loading file: OEBPS/chapter2.xhtml, index: 1 (free=137392, maxAlloc=135156)
+   22.322 [8967] [DBG] [ERS] Cache found, skipping build... (pages=2, font=-1389455107 mode=0 free=137025, maxAlloc=135156)
+   22.325 [8969] [DBG] [FDC] Prewarm: 33 glyphs in 2029 bytes from 1 groups (0 missed)
+   22.325 [8970] [DBG] [FDC] Prewarm: 21 glyphs in 1557 bytes from 1 groups (0 missed)
+   22.327 [8972] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=123111 max=122868
+   22.327 [8972] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   22.333 [8978] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=7 total=9
+   22.333 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/2.bin (flags=0x0 errno=2 No such file or directory)
+   22.333 [8978] [DBG] [ERS] Silently indexing next chapter: 2 (free=137066, maxAlloc=135156)
+   22.333 [8978] [DBG] [SCT] Create section start: spine=2 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136391 maxAlloc=135156
+   22.333 [8978] [INF] [EPS] section build start: internal free=136391 max=135156; psram free=0 max=0 total=0
+   22.338 [8983] [DBG] [ZIP] Stream OEBPS/chapter3.xhtml: ok=1 lookup=28us read/inflate=2329us write=2506us bytes=986
+   22.339 [8983] [DBG] [CSS] Rule arena: bytes=1584 pool=internal psramReserve=131072; hydrated
+   22.339 [8983] [DBG] [CSS] Loaded 5 indexed rules + 0 descendant rules from complete cache
+   22.339 [8983] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=5 free=136231->135028 delta=-1203 maxAlloc=135156->131060 delta=-4096
+   22.339 [SIMHEAP] low-water: free=119229 largest=118772 (device bytes)
+   22.339 [SIMHEAP] low-water: free=115354 largest=114676 (device bytes)
+   22.340 [SIMHEAP] low-water: free=112319 largest=108532 (device bytes)
+   22.340 [SIMHEAP] low-water: free=109161 largest=106484 (device bytes)
+   22.345 [8990] [DBG] [EHP] Time to parse and build pages: 7 ms (free=114957, maxAlloc=110580)
+   22.348 [8992] [DBG] [SCT] Parser done: spine=2 success=1 pages=2 free=130328 maxAlloc=110580
+   22.349 [8993] [DBG] [ERS] Silent indexing complete: chapter=2 pages=2 mode=0 free=136645 maxAlloc=135156
+   22.351 [8996] [DBG] [FDC] Prewarm: 33 glyphs in 2029 bytes from 1 groups (0 missed)
+   22.352 [8996] [DBG] [FDC] Prewarm: 21 glyphs in 1557 bytes from 1 groups (0 missed)
+   22.352 [8997] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=0 total=2
+   23.364 [10008] [INF] [MEM] Periodic: heap free=137066 total=244148 min=109054 maxAlloc=135156
+   24.785 [SCREEN] Ch | 2: | <br | class="section- | br"/> | PASS: | A | blank- | line | gap | should | appear | between | the | two | sections | below, | identical | to | Ch | 1, | even | though | the | <br> | carries | a | CSS | class. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 17% | Chapter 2: Classed br | Ch | 2: | <br | class="section- | br"/> | PASS: | A | blank- | line | gap | should | appear | between | the | two | sections | below, | identical | to | Ch | 1, | even | though | the | <br> | carries | a | CSS | class. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 17% | Chapter 2: Classed br | Sleeping...
+   24.786 [11431] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   24.786 [11431] [INF] [EPS] reader exit after caches: internal free=136805 max=135156; psram free=0 max=0 total=0
+   24.786 [11431] [DBG] [ACT] Exiting activity: EpubReader
+   24.794 [11438] [DBG] [ACT] Entering activity: Sleep
+   24.794 [11438] [INF] [CPRO] open: free=140788 max_block=135156
+   24.796 [11440] [INF] [CPRO] open: free=139958 max_block=135156
+   24.796 [11440] [ERR] [EBP] No known cover image
+   24.796 [SCREEN] CrossInk | SLEEPING
+   24.797 [11441] [DBG] [MAIN] Entering deep sleep
+   27.337 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   27.337 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   27.337 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   27.337 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   27.337 [0] [INF] [MAIN] Hardware detect: X4
+   27.337 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=0 silentTarget=0
+   27.337 [0] [INF] [BOOT] Wake route: PowerButton
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   27.337 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   27.337 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   27.337 [SIMHEAP] low-water: free=155792 largest=151540 (device bytes)
+   27.337 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+   27.337 [0] [DBG] [UI] Using Lyra theme
+   27.337 [0] [DBG] [BOOTMEM] boot state ready: free=159680 maxAlloc=151540
+   27.337 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=0)
+   27.337 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   27.337 [0] [INF] [MEM] Boot: heap free=159680 total=244148 min=154222 maxAlloc=151540
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.bootscreen (flags=0x0 errno=2 No such file or directory)
+   27.337 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/bootscreen (flags=0x0 errno=2 No such file or directory)
+   27.341 [SIMHEAP] low-water: free=142761 largest=135156 (device bytes)
+   27.341 [4] [DBG] [ACT] Render task started with 16384-byte stack
+   27.342 [4] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+   27.342 [4] [DBG] [BOOTMEM] display and font resolver ready: free=141736 maxAlloc=135156
+   27.342 [SIMHEAP] low-water: free=138696 largest=135156 (device bytes)
+   27.343 [6] [DBG] [ACT] Entering activity: Reader
+   27.343 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   27.343 [6] [INF] [CPRO] open: free=140740 max_block=135156
+   27.348 [11] [DBG] [OPEN] EPUB metadata and opener work: 5 ms
+   27.349 [12] [DBG] [ACT] Exiting activity: Reader
+   27.349 [12] [DBG] [ACT] Entering activity: EpubReader
+   27.349 [12] [INF] [EPS] reader enter: internal free=137985 max=135156; psram free=0 max=0 total=0
+   27.349 [12] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   27.349 [12] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=10 totalPagesTurned=2 avg=0 samples=0 cumulativeAvg=5
+   27.350 [SIMHEAP] low-water: free=134708 largest=131060 (device bytes)
+   27.353 [16] [INF] [WCS] load start
+   27.353 [16] [INF] [WCS] load JSON complete
+   27.353 [16] [DBG] [ERS] Loading file: OEBPS/chapter2.xhtml, index: 1 (free=137635, maxAlloc=135156)
+   27.353 [16] [DBG] [ERS] Cache found, skipping build... (pages=2, font=-1389455107 mode=0 free=137262, maxAlloc=135156)
+   27.353 [16] [DBG] [ERS] Resolved visible text offset 0 to page 0
+   27.354 [SIMHEAP] low-water: free=130660 largest=129012 (device bytes)
+   27.354 [SIMHEAP] low-water: free=125327 largest=124916 (device bytes)
+   27.354 [16] [DBG] [FDC] Prewarm: 33 glyphs in 2029 bytes from 1 groups (0 missed)
+   27.354 [SIMHEAP] low-water: free=122014 largest=120820 (device bytes)
+   27.354 [17] [DBG] [FDC] Prewarm: 21 glyphs in 1557 bytes from 1 groups (0 missed)
+   27.355 [SCREEN] Ch | 2: | <br | class="section- | br"/> | PASS: | A | blank- | line | gap | should | appear | between | the | two | sections | below, | identical | to | Ch | 1, | even | though | the | <br> | carries | a | CSS | class. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 17% | Chapter 2: Classed br | Ch | 2: | <br | class="section- | br"/> | PASS: | A | blank- | line | gap | should | appear | between | the | two | sections | below, | identical | to | Ch | 1, | even | though | the | <br> | carries | a | CSS | class. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | 100% | 1/2 | 17% | Chapter 2: Classed br
+   27.357 [19] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=123371 max=122868
+   27.357 [19] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   27.363 [25] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=7 total=9
+   27.363 [25] [DBG] [OPEN] Presented first EPUB page (1:0)
+   27.364 [27] [INF] [OPEN] Flushed deferred EPUB recents
+   34.361 [7024] [DBG] [FDC] Prewarm: 15 glyphs in 887 bytes from 1 groups (0 missed)
+   34.366 [7028] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=4 total=5
+   36.912 [9574] [INF] [KOSync] Sync on close: /Storyteller/F/Fixture Author - Br Section Break.epub
+   36.912 [SCREEN] labore | et | dolore | magna | aliqua. | 100% | 2/2 | 25% | Chapter 2: Classed br | labore | et | dolore | magna | aliqua. | 100% | 2/2 | 25% | Chapter 2: Classed br | labore | et | dolore | magna | aliqua. | dolore | magna | aliqua. | dolore | magna | dolore | magna | labore | et | dolore | magna | labore | et | aliqua. | dolore | magna | aliqua. | dolore | magna | dolore | magna | labore | et | dolore | magna | labore | et | Syncing in 2 s. Back to skip
+   36.913 [9576] [INF] [KOSync] Auto sync in 2000 ms unless Back is pressed
+   37.338 [10001] [INF] [MEM] Periodic: heap free=131134 total=244148 min=122014 maxAlloc=122868
+   38.917 [11579] [DBG] [FDC] Prewarm: 15 glyphs in 887 bytes from 1 groups (0 missed)
+   38.922 [11585] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=0 display=6 total=6
+   38.924 [11585] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   38.925 [11585] [INF] [EPS] reader exit after caches: internal free=135816 max=135156; psram free=0 max=0 total=0
+   38.925 [11585] [DBG] [ACT] Exiting activity: EpubReader
+   38.927 [11588] [DBG] [ACT] Entering activity: KOReaderSync
+   38.927 [11588] [DBG] [MAIN] Silent restart (target=network/4 payload=513)
+   38.927 [SCREEN] labore | et | dolore | magna | aliqua. | 100% | 2/2 | 25% | Chapter 2: Classed br | labore | et | dolore | magna | aliqua. | 100% | 2/2 | 25% | Chapter 2: Classed br | labore | et | dolore | magna | aliqua. | dolore | magna | aliqua. | dolore | magna | dolore | magna | labore | et | dolore | magna | labore | et | aliqua. | dolore | magna | aliqua. | dolore | magna | dolore | magna | labore | et | dolore | magna | labore | et | Syncing progress...
+   38.982 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   38.982 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   38.982 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   38.984 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   38.984 [0] [INF] [MAIN] Hardware detect: X4
+   38.987 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=4
+   38.987 [0] [INF] [BOOT] Wake route: Other
+   38.987 [0] [INF] [BOOT] Other wake route: continuing boot
+   38.987 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   38.987 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   38.987 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   38.987 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   38.987 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   38.987 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   38.987 [SIMHEAP] low-water: free=155834 largest=151540 (device bytes)
+   38.989 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   38.990 [0] [DBG] [UI] Using Lyra theme
+   38.992 [0] [DBG] [BOOTMEM] boot state ready: free=159697 maxAlloc=151540
+   38.993 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   38.994 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   38.996 [0] [INF] [MEM] Boot: heap free=159697 total=244148 min=154251 maxAlloc=151540
+   38.999 [SIMHEAP] low-water: free=150962 largest=143348 (device bytes)
+   38.999 [4] [DBG] [ACT] Render task started with 8192-byte stack
+   38.999 [4] [DBG] [MAIN] Deferring SD reader fonts for minimal network boot
+   38.999 [4] [DBG] [BOOTMEM] display and font resolver ready: free=149937 maxAlloc=143348
+   38.999 [4] [INF] [BOOT] Minimal network boot ready: target=4 free=149937 maxAlloc=143348
+   38.999 [4] [DBG] [ACT] Entering activity: KOReaderSync
+   38.999 [4] [INF] [KOSync] network entry free=148616 maxAlloc=143348 stack=0
+   38.999 [4] [INF] [WCS] load start
+   38.999 [SIMHEAP] low-water: free=145404 largest=143348 (device bytes)
+   38.999 [4] [INF] [WCS] load JSON complete
+   38.999 [4] [INF] [KOSync] Sync mode 2
+   38.999 [4] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   38.999 [4] [INF] [KOSync] local mapping before WiFi free=148551 maxAlloc=143348
+   38.999 [4] [INF] [CPRO] open: free=147922 max_block=143348
+   38.999 [SIMHEAP] low-water: free=137025 largest=135156 (device bytes)
+   38.999 [SIMHEAP] low-water: free=112746 largest=110580 (device bytes)
+   38.999 [9] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+   39.000 [SIMHEAP] low-water: free=109712 largest=108532 (device bytes)
+   39.000 [9] [DBG] [ZIP] Stream OEBPS/chapter2.xhtml: ok=1 lookup=9us read/inflate=18us write=56us bytes=713
+   39.000 [9] [DBG] [PM] -> KO: spine=1 page=1/2 33.53% /body/DocFragment[2]/body/p[3]/text()[1].95
+   39.000 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   39.000 [11] [INF] [KOSync] launch WiFi selection free=148438 maxAlloc=143348 stack=0
+   39.004 [21] [DBG] [ACT] Entering activity: WifiSelection
+   39.004 [21] [INF] [WIFI] selection enter free=145232 maxAlloc=143348 stack=0
+   39.004 [21] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   39.006 [21] [INF] [WIFI] event logging registered free=145232 maxAlloc=143348
+   39.007 [21] [INF] [WIFI] loading credentials free=145232 maxAlloc=143348
+   39.009 [21] [INF] [WIFI] credentials loaded count=1 free=145232 maxAlloc=143348 stack=0
+   39.010 [21] [INF] [WIFI] MAC/theme initialized free=147223 maxAlloc=143348
+   39.012 [21] [INF] [WIFI] starting auto-connect/scan free=147223 maxAlloc=143348
+   39.013 [21] [DBG] [WIFI] Attempting saved network: regression-wifi
+   39.015 [21] [INF] [WIFI] Connecting to ssid=regression-wifi auto=1 saved=1 encrypted=0 passProvided=0 heap=147223 maxAlloc=143348
+   39.016 [SIMHEAP] low-water: free=102382 largest=98292 (device bytes)
+   39.018 [SIMHEAP] low-water: free=95976 largest=92148 (device bytes)
+   39.105 [121] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+   39.105 [121] [DBG] [LOOP] New max loop duration: 100 ms (activity: 100 ms)
+   39.116 [132] [INF] [WIFI] Connection poll: elapsed=111ms status=3/CONNECTED rssi=-45
+   39.116 [132] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+   39.116 [132] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+   39.116 [132] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+   39.116 [132] [DBG] [ACT] Exiting activity: WifiSelection
+   39.116 [132] [DBG] [WIFI] Free heap at onExit end: 95887 bytes
+   39.116 [132] [DBG] [KOSync] WiFi sleep disabled for sync
+   39.117 [132] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   39.119 [133] [DBG] [Storyteller] Signing in: http://127.0.0.1:57179/api/v2/token
+   39.148 [SIMHEAP] low-water: free=90500 largest=64500 (device bytes)
+   39.148 [164] [INF] [Storyteller] Signed in
+   39.179 [196] [DBG] [Storyteller] Remote position 0.9000 from Pixel 9 (Storyteller): /body/DocFragment[6]/body/p[1]/text().0
+   39.181 [196] [DBG] [KOSync] Remote (filename): result=0 http=200 doc=3cc9a8f2aff685090bbeaa6d6bf2cf9b remote=0.900000 xpath=/body/DocFragment[6]/body/p[1]/text().0
+   39.181 [196] [INF] [CPRO] open: free=96219 max_block=64500
+   39.183 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   39.185 [SIMHEAP] low-water: free=85268 largest=64500 (device bytes)
+   39.185 [SIMHEAP] low-water: free=60989 largest=59380 (device bytes)
+   39.186 [201] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+   39.189 [SIMHEAP] low-water: free=57943 largest=57332 (device bytes)
+   39.189 [202] [DBG] [ZIP] Stream OEBPS/chapter6.xhtml: ok=1 lookup=2484us read/inflate=16us write=42us bytes=577
+   39.189 [202] [DBG] [PM] <- KO: 90.00% /body/DocFragment[6]/body/p[1]/text().0 -> spine=5 page=0/1
+   39.189 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/5.bin (flags=0x0 errno=2 No such file or directory)
+   39.189 [202] [DBG] [KOSync] Visible offset 30 is beyond the cached section watermark
+   39.189 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/5.bin (flags=0x0 errno=2 No such file or directory)
+   39.189 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/5.bin (flags=0x0 errno=2 No such file or directory)
+   39.190 [202] [DBG] [KOSync] Paragraph 1 not found in section LUT
+   39.190 [202] [DBG] [KOSync] Sync decision: doc=3cc9a8f2aff685090bbeaa6d6bf2cf9b local=0.335275 remote=0.900000 delta=-0.564725 remoteXpath=/body/DocFragment[6]/body/p[1]/text().0 mapped=5/0
+   39.190 [202] [INF] [KOSync] Another device moved on since the last sync; not sending this position
+   39.190 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   39.190 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/5.bin (flags=0x0 errno=2 No such file or directory)
+   39.190 [SCREEN] Sync Book | 100% | Progress found! | Ahead | Remote | Pixel 9 (Storyteller) | 90.0% | Page 1 | Chapter 6: br at start | This Device | 33.5% | Page 2 of 2 | Chapter 2: Classed br | Wrong one? Undo it in the reader menu, on the | bookmark tab. | Use server | Keep local and sync | Keep local | « Back | Select | Up | Down
+   40.014 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/storyteller-newer-place/close-asks.pgm
+   40.127 [1143] [DBG] [ACT] Exiting activity: KOReaderSync
+   40.327 [1344] [DBG] [MAIN] Silent restart (target=home)
+   40.327 [SCREEN] Sync Book | 100% | Progress found! | Ahead | Remote | Pixel 9 (Storyteller) | 90.0% | Page 1 | Chapter 6: br at start | This Device | 33.5% | Page 2 of 2 | Chapter 2: Classed br | Wrong one? Undo it in the reader menu, on the | bookmark tab. | Use server | Keep local and sync | Keep local | « Back | Select | Up | Down | Loading...
+   40.383 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   40.383 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   40.383 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   40.383 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   40.383 [0] [INF] [MAIN] Hardware detect: X4
+   40.383 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=0
+   40.383 [0] [INF] [BOOT] Wake route: Other
+   40.383 [0] [INF] [BOOT] Other wake route: continuing boot
+   40.383 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   40.383 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   40.383 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   40.383 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   40.383 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   40.383 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   40.383 [SIMHEAP] low-water: free=155834 largest=151540 (device bytes)
+   40.384 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   40.384 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+   40.384 [0] [DBG] [UI] Using Lyra theme
+   40.384 [0] [DBG] [BOOTMEM] boot state ready: free=159727 maxAlloc=151540
+   40.384 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   40.384 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   40.384 [0] [INF] [MEM] Boot: heap free=159727 total=244148 min=154251 maxAlloc=151540
+   40.387 [SIMHEAP] low-water: free=142808 largest=135156 (device bytes)
+   40.387 [4] [DBG] [ACT] Render task started with 16384-byte stack
+   40.387 [4] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+   40.387 [4] [DBG] [BOOTMEM] display and font resolver ready: free=141783 maxAlloc=135156
+   40.387 [4] [DBG] [ACT] Entering activity: Home
+   40.387 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+   40.387 [SIMHEAP] low-water: free=137167 largest=135156 (device bytes)
+   40.388 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+   40.390 [SIMHEAP] low-water: free=129048 largest=122868 (device bytes)
+   40.390 [SCREEN] 100% | Test: br Section | Break | 100% | Browse Files | Library | Reading Stats | File Transfer | Settings | Read | Select | Up | Down
+   40.570 [186] [DBG] [ACT] Exiting activity: Home
+   40.570 [186] [DBG] [ACT] Entering activity: Reader
+   40.570 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   40.570 [186] [INF] [CPRO] open: free=140640 max_block=135156
+   40.574 [191] [DBG] [OPEN] EPUB metadata and opener work: 5 ms
+   40.574 [191] [DBG] [ACT] Exiting activity: Reader
+   40.574 [191] [DBG] [ACT] Entering activity: EpubReader
+   40.574 [191] [INF] [EPS] reader enter: internal free=137831 max=135156; psram free=0 max=0 total=0
+   40.574 [191] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   40.575 [191] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=10 totalPagesTurned=3 avg=0 samples=0 cumulativeAvg=3
+   40.576 [192] [INF] [WCS] load start
+   40.576 [192] [INF] [WCS] load JSON complete
+   40.576 [193] [DBG] [ERS] Loading file: OEBPS/chapter6.xhtml, index: 5 (free=137410, maxAlloc=135156)
+   40.576 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/layout/0/5.bin (flags=0x0 errno=2 No such file or directory)
+   40.576 [193] [DBG] [ERS] Cache not found, building... (free=137410, maxAlloc=135156)
+   40.577 [SCREEN] Indexing
+   40.578 [194] [DBG] [SCT] Create section start: spine=5 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136734 maxAlloc=135156
+   40.578 [194] [INF] [EPS] section build start: internal free=136734 max=135156; psram free=0 max=0 total=0
+   40.578 [SIMHEAP] low-water: free=124355 largest=122868 (device bytes)
+   40.578 [194] [DBG] [ZIP] Stream OEBPS/chapter6.xhtml: ok=1 lookup=12us read/inflate=16us write=9us bytes=577
+   40.578 [194] [DBG] [CSS] Rule arena: bytes=1584 pool=internal psramReserve=131072; hydrated
+   40.580 [196] [DBG] [CSS] Loaded 5 indexed rules + 0 descendant rules from complete cache
+   40.580 [197] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=5 free=136562->135360 delta=-1202 maxAlloc=135156->131060 delta=-4096
+   40.580 [SIMHEAP] low-water: free=121161 largest=120820 (device bytes)
+   40.580 [SIMHEAP] low-water: free=115620 largest=114676 (device bytes)
+   40.581 [SIMHEAP] low-water: free=112562 largest=110580 (device bytes)
+   40.581 [197] [DBG] [EHP] Time to parse and build pages: 0 ms (free=115454, maxAlloc=110580)
+   40.585 [201] [DBG] [SCT] Parser done: spine=5 success=1 pages=1 free=130637 maxAlloc=114676
+   40.585 [202] [DBG] [ERS] primary section cache built: spine=5 font=-1389455107 mode=0 embedded=1 focus=0 guide=0 pages=1 free=136977 maxAlloc=135156 building=0
+   40.585 [202] [DBG] [ERS] Cache build complete: pages=1 font=-1389455107 mode=0 free=136977 maxAlloc=135156
+   40.585 [202] [DBG] [ERS] Resolved visible text offset 30 to page 0
+   40.588 [204] [DBG] [FDC] Prewarm: 35 glyphs in 2304 bytes from 2 groups (0 missed)
+   40.588 [205] [DBG] [FDC] Prewarm: 13 glyphs in 1166 bytes from 1 groups (0 missed)
+   40.589 [SCREEN] Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start
+   40.590 [207] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=124397 max=122868
+   40.590 [207] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   40.596 [212] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=7 total=8
+   40.596 [212] [DBG] [OPEN] Presented first EPUB page (5:0)
+   40.599 [215] [INF] [OPEN] Flushed deferred EPUB recents
+   40.600 [216] [INF] [KOSync] Sync on open: /Storyteller/F/Fixture Author - Br Section Break.epub
+   40.600 [SCREEN] Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | <br> | at | Start | heading | should | of | the | area | above | <br> | being | the | very | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | <br> | Chapter | Start | heading | the | top | of | the | large | blank | area | above | <br> | being | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | 6: | <br> | Chapter | This | heading | appear | near | the | top | large | blank | despite | the | <br> | being | element. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Ch | 6: | Chapter | PASS: | This | appear | near | with | no | large | blank | despite | the | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Ch | Chapter | PASS: | appear | near | with | no | despite | the | first | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | at | Start | should | page | area | above | it | the | very | amet, | elit, | sed | tempor | incididunt | ut | aliqua. | <br> | at | Start | heading | should | of | the | area | above | <br> | being | the | very | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | <br> | Chapter | Start | heading | the | top | of | the | large | blank | area | above | <br> | being | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | 6: | <br> | Chapter | This | heading | appear | near | the | top | large | blank | despite | the | <br> | being | element. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Ch | 6: | Chapter | PASS: | This | appear | near | with | no | large | blank | despite | the | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Ch | Chapter | PASS: | appear | near | with | no | despite | the | first | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | Syncing in 2 s. Back to skip
+   40.601 [217] [INF] [KOSync] Auto sync in 2000 ms unless Back is pressed
+   42.605 [2221] [DBG] [FDC] Prewarm: 35 glyphs in 2304 bytes from 2 groups (0 missed)
+   42.607 [2221] [DBG] [FDC] Prewarm: 13 glyphs in 1166 bytes from 1 groups (0 missed)
+   42.612 [2229] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=7 total=8
+   42.615 [2231] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   42.615 [2231] [INF] [EPS] reader exit after caches: internal free=135715 max=131060; psram free=0 max=0 total=0
+   42.615 [2231] [DBG] [ACT] Exiting activity: EpubReader
+   42.616 [2231] [DBG] [ACT] Entering activity: KOReaderSync
+   42.616 [2231] [DBG] [MAIN] Silent restart (target=network/4 payload=257)
+   42.618 [SCREEN] Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | <br> | at | Start | heading | should | of | the | area | above | <br> | being | the | very | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | <br> | Chapter | Start | heading | the | top | of | the | large | blank | area | above | <br> | being | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | 6: | <br> | Chapter | This | heading | appear | near | the | top | large | blank | despite | the | <br> | being | element. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Ch | 6: | Chapter | PASS: | This | appear | near | with | no | large | blank | despite | the | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Ch | Chapter | PASS: | appear | near | with | no | despite | the | first | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | at | Start | should | page | area | above | it | the | very | amet, | elit, | sed | tempor | incididunt | ut | aliqua. | <br> | at | Start | heading | should | of | the | area | above | <br> | being | the | very | dolor | sit | amet, | adipiscing | elit, | tempor | incididunt | dolore | magna | aliqua. | <br> | Chapter | Start | heading | the | top | of | the | large | blank | area | above | <br> | being | dolor | sit | adipiscing | tempor | incididunt | dolore | magna | 6: | <br> | Chapter | This | heading | appear | near | the | top | large | blank | despite | the | <br> | being | element. | Lorem | ipsum | consectetur | adipiscing | do | eiusmod | tempor | incididunt | dolore | magna | Ch | 6: | Chapter | PASS: | This | appear | near | with | no | large | blank | despite | the | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | dolore | magna | Ch | Chapter | PASS: | appear | near | with | no | despite | the | first | element. | Lorem | ipsum | consectetur | do | eiusmod | labore | et | Syncing progress...
+   42.671 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   42.671 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   42.671 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   42.673 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   42.673 [0] [INF] [MAIN] Hardware detect: X4
+   42.673 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=4
+   42.676 [0] [INF] [BOOT] Wake route: Other
+   42.678 [0] [INF] [BOOT] Other wake route: continuing boot
+   42.678 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   42.678 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   42.678 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   42.678 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   42.678 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   42.678 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   42.679 [SIMHEAP] low-water: free=155792 largest=151540 (device bytes)
+   42.679 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   42.679 [0] [DBG] [UI] Using Lyra theme
+   42.679 [0] [DBG] [BOOTMEM] boot state ready: free=159650 maxAlloc=151540
+   42.681 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   42.681 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   42.681 [0] [INF] [MEM] Boot: heap free=159650 total=244148 min=154222 maxAlloc=151540
+   42.683 [SIMHEAP] low-water: free=150915 largest=143348 (device bytes)
+   42.683 [5] [DBG] [ACT] Render task started with 8192-byte stack
+   42.683 [5] [DBG] [MAIN] Deferring SD reader fonts for minimal network boot
+   42.683 [5] [DBG] [BOOTMEM] display and font resolver ready: free=149890 maxAlloc=143348
+   42.683 [5] [INF] [BOOT] Minimal network boot ready: target=4 free=149890 maxAlloc=143348
+   42.683 [5] [DBG] [ACT] Entering activity: KOReaderSync
+   42.683 [5] [INF] [KOSync] network entry free=148568 maxAlloc=143348 stack=0
+   42.683 [5] [INF] [WCS] load start
+   42.684 [SIMHEAP] low-water: free=145357 largest=143348 (device bytes)
+   42.684 [5] [INF] [WCS] load JSON complete
+   42.684 [5] [INF] [KOSync] Sync mode 1
+   42.684 [5] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   42.684 [5] [INF] [KOSync] local mapping before WiFi free=148503 maxAlloc=143348
+   42.684 [5] [INF] [CPRO] open: free=147875 max_block=143348
+   42.686 [SIMHEAP] low-water: free=136977 largest=135156 (device bytes)
+   42.686 [SIMHEAP] low-water: free=112699 largest=110580 (device bytes)
+   42.686 [10] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+   42.686 [SIMHEAP] low-water: free=109659 largest=108532 (device bytes)
+   42.686 [10] [DBG] [ZIP] Stream OEBPS/chapter6.xhtml: ok=1 lookup=14us read/inflate=21us write=52us bytes=577
+   42.686 [10] [DBG] [PM] -> KO: spine=5 page=0/1 86.56% /body/DocFragment[6]/body/h1[1]/text()[1].0
+   42.686 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   42.686 [10] [INF] [KOSync] launch WiFi selection free=148379 maxAlloc=143348 stack=0
+   42.692 [20] [DBG] [ACT] Entering activity: WifiSelection
+   42.692 [20] [INF] [WIFI] selection enter free=145173 maxAlloc=143348 stack=0
+   42.692 [20] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   42.693 [20] [INF] [WIFI] event logging registered free=145173 maxAlloc=143348
+   42.695 [20] [INF] [WIFI] loading credentials free=145173 maxAlloc=143348
+   42.697 [20] [INF] [WIFI] credentials loaded count=1 free=145173 maxAlloc=143348 stack=0
+   42.698 [20] [INF] [WIFI] MAC/theme initialized free=147164 maxAlloc=143348
+   42.698 [20] [INF] [WIFI] starting auto-connect/scan free=147164 maxAlloc=143348
+   42.698 [20] [DBG] [WIFI] Attempting saved network: regression-wifi
+   42.698 [20] [INF] [WIFI] Connecting to ssid=regression-wifi auto=1 saved=1 encrypted=0 passProvided=0 heap=147164 maxAlloc=143348
+   42.698 [SIMHEAP] low-water: free=102322 largest=98292 (device bytes)
+   42.698 [SIMHEAP] low-water: free=95917 largest=92148 (device bytes)
+   42.792 [120] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+   42.792 [120] [DBG] [LOOP] New max loop duration: 100 ms (activity: 100 ms)
+   42.803 [131] [INF] [WIFI] Connection poll: elapsed=111ms status=3/CONNECTED rssi=-45
+   42.803 [131] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+   42.803 [131] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+   42.803 [131] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+   42.803 [131] [DBG] [ACT] Exiting activity: WifiSelection
+   42.803 [131] [DBG] [WIFI] Free heap at onExit end: 95845 bytes
+   42.803 [131] [DBG] [KOSync] WiFi sleep disabled for sync
+   42.803 [131] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   42.805 [134] [DBG] [Storyteller] Signing in: http://127.0.0.1:57179/api/v2/token
+   42.837 [SIMHEAP] low-water: free=90471 largest=64500 (device bytes)
+   42.837 [166] [INF] [Storyteller] Signed in
+   42.869 [197] [DBG] [Storyteller] Remote position 0.2000 from Pixel 9 (Storyteller): /body/DocFragment[2]/body/p[1]/text().0
+   42.871 [198] [DBG] [KOSync] Remote (filename): result=0 http=200 doc=3cc9a8f2aff685090bbeaa6d6bf2cf9b remote=0.200000 xpath=/body/DocFragment[2]/body/p[1]/text().0
+   42.871 [198] [INF] [CPRO] open: free=96189 max_block=64500
+   42.872 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   42.874 [SIMHEAP] low-water: free=85250 largest=64500 (device bytes)
+   42.874 [SIMHEAP] low-water: free=60971 largest=59380 (device bytes)
+   42.874 [202] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+   42.875 [SIMHEAP] low-water: free=57931 largest=57332 (device bytes)
+   42.877 [202] [DBG] [ZIP] Stream OEBPS/chapter2.xhtml: ok=1 lookup=2485us read/inflate=16us write=46us bytes=713
+   42.877 [202] [DBG] [PM] <- KO: 20.00% /body/DocFragment[2]/body/p[1]/text().0 -> spine=1 page=0/1
+   42.877 [202] [DBG] [KOSync] Visible offset 33 -> page 0 (was 0)
+   42.877 [202] [DBG] [KOSync] Sync decision: doc=3cc9a8f2aff685090bbeaa6d6bf2cf9b local=0.865564 remote=0.200000 delta=0.665564 remoteXpath=/body/DocFragment[2]/body/p[1]/text().0 mapped=1/0
+   42.877 [203] [INF] [KOSync] Another device moved back since the last sync; not sending this position
+   42.879 [203] [INF] [KOSync] Keeping this reader's position: /Storyteller/F/Fixture Author - Br Section Break.epub
+   42.886 [SCREEN] Progress synced
+   44.096 [1424] [DBG] [ACT] Exiting activity: KOReaderSync
+   44.296 [1624] [DBG] [MAIN] Silent restart (target=reader cleanImageBase=1 synced=0)
+   44.300 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+   44.300 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+   44.300 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+   44.300 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+   44.300 [0] [INF] [MAIN] Hardware detect: X4
+   44.300 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=1 silentTarget=1
+   44.300 [0] [INF] [BOOT] Wake route: Other
+   44.300 [0] [INF] [BOOT] Other wake route: continuing boot
+   44.300 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+   44.300 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+   44.300 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+   44.300 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+   44.300 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+   44.300 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+   44.300 [SIMHEAP] low-water: free=155792 largest=151540 (device bytes)
+   44.301 [0] [INF] [HYPH] Mapped 0 packs (0 bytes)
+   44.301 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+   44.301 [0] [DBG] [UI] Using Lyra theme
+   44.301 [0] [DBG] [BOOTMEM] boot state ready: free=159680 maxAlloc=151540
+   44.301 [0] [DBG] [LIGHT] Frontlight boot state: off (silent=1)
+   44.301 [0] [DBG] [MAIN] Starting CrossInk version 2.1.0
+   44.301 [0] [INF] [MEM] Boot: heap free=159680 total=244148 min=154222 maxAlloc=151540
+   44.304 [SIMHEAP] low-water: free=142761 largest=135156 (device bytes)
+   44.304 [4] [DBG] [ACT] Render task started with 16384-byte stack
+   44.304 [4] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+   44.304 [4] [DBG] [BOOTMEM] display and font resolver ready: free=141736 maxAlloc=135156
+   44.304 [4] [DBG] [ACT] Entering activity: Reader
+   44.304 [SIM] open failed: /tmp/crossink-reg-storyteller-newer-place-x4c1181e/sd/.crosspoint/epub_4154457812259609084/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   44.304 [4] [INF] [CPRO] open: free=140788 max_block=135156
+   44.307 [SIMHEAP] low-water: free=139656 largest=135156 (device bytes)
+   44.310 [9] [DBG] [OPEN] EPUB metadata and opener work: 5 ms
+   44.320 [19] [DBG] [ACT] Exiting activity: Reader
+   44.320 [19] [DBG] [ACT] Entering activity: EpubReader
+   44.320 [19] [INF] [EPS] reader enter: internal free=137985 max=135156; psram free=0 max=0 total=0
+   44.320 [19] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   44.320 [19] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=10 totalPagesTurned=3 avg=0 samples=0 cumulativeAvg=3
+   44.320 [SIMHEAP] low-water: free=134708 largest=131060 (device bytes)
+   44.321 [20] [INF] [WCS] load start
+   44.323 [22] [INF] [WCS] load JSON complete
+   44.323 [22] [DBG] [ERS] Loading file: OEBPS/chapter6.xhtml, index: 5 (free=137629, maxAlloc=135156)
+   44.323 [23] [DBG] [ERS] Cache found, skipping build... (pages=1, font=-1389455107 mode=0 free=137262, maxAlloc=135156)
+   44.323 [23] [DBG] [ERS] Resolved visible text offset 0 to page 0
+   44.324 [SIMHEAP] low-water: free=131644 largest=131060 (device bytes)
+   44.324 [SIMHEAP] low-water: free=126311 largest=124916 (device bytes)
+   44.324 [23] [DBG] [FDC] Prewarm: 35 glyphs in 2304 bytes from 2 groups (0 missed)
+   44.324 [23] [DBG] [FDC] Prewarm: 13 glyphs in 1166 bytes from 1 groups (0 missed)
+   44.325 [SCREEN] Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start | Ch | 6: | <br> | at | Chapter | Start | PASS: | This | heading | should | appear | near | the | top | of | the | page | with | no | large | blank | area | above | it | despite | the | <br> | being | the | very | first | element. | Lorem | ipsum | dolor | sit | amet, | consectetur | adipiscing | elit, | sed | do | eiusmod | tempor | incididunt | ut | labore | et | dolore | magna | aliqua. | 100% | 1/1 | 87% | Chapter 6: br at start
+   44.327 [26] [DBG] [EPS] Grayscale scratch: allocated default-heap strip bytes=8000 free=124717 max=122868
+   44.327 [26] [INF] [EPS] Grayscale strip scratch: bytes=8000 pool=default
+   44.332 [31] [DBG] [ERS] Page render ms: preview=0 fonts=0 draw=1 display=7 total=8
+   44.332 [31] [DBG] [OPEN] Presented first EPUB page (5:0)
+   44.334 [34] [INF] [OPEN] Flushed deferred EPUB recents
+   46.429 SIMRESOURCE final internal_current=1048576 internal_minimum=1048576 internal_largest=1048576 internal_live=0 psram_current=0 psram_minimum=0 psram_largest=0 psram_live=0
