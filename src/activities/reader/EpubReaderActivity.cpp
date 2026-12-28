@@ -5533,6 +5533,12 @@ bool EpubReaderActivity::autoSyncAvailable(const uint8_t trigger) const {
   return !Storage.exists((epub->getPath() + ".meta.json").c_str());
 }
 
+bool EpubReaderActivity::onUnreadableSavedPlace() const {
+  const int page = section ? section->currentPage : nextPageNumber;
+  return progressSaveDebouncer.preservesFallback((static_cast<uint32_t>(currentSpineIndex) << 16) |
+                                                 static_cast<uint16_t>(page));
+}
+
 bool EpubReaderActivity::startAutoSyncOnOpen() {
   // Powered on into this book: Sync on Wake checks it even if it was synced before sleeping.
   const bool wake = APP_STATE.autoSyncWakePending && autoSyncAvailable(KOReaderCredentialStore::AUTO_SYNC_WAKE) &&
@@ -5559,6 +5565,10 @@ bool EpubReaderActivity::startSyncOnSleep(const bool fromTimeout) {
   const int page = section ? section->currentPage : nextPageNumber;
   if (APP_STATE.autoSyncBookPath == path && APP_STATE.autoSyncSpine == spine && APP_STATE.autoSyncPage == page) {
     LOG_DBG("KOSync", "Sync on sleep skipped: position unchanged since last sync");
+    return false;
+  }
+  if (onUnreadableSavedPlace()) {
+    LOG_INF("KOSync", "Sync on sleep skipped: the saved place can't be read and nothing was read since");
     return false;
   }
   LOG_INF("KOSync", "Sync on sleep: %s", path.c_str());
@@ -5635,6 +5645,10 @@ void EpubReaderActivity::goHomeAfterReading() {
     APP_STATE.saveToFile();
     if (unchanged) {
       LOG_DBG("KOSync", "Sync on close skipped: position unchanged since last sync");
+    } else if (onUnreadableSavedPlace()) {
+      // The page shown is only where a book without a place opens. The server
+      // keeps the real one, and the next opening offers it.
+      LOG_INF("KOSync", "Sync on close skipped: the saved place can't be read and nothing was read since");
     } else {
       LOG_INF("KOSync", "Sync on close: %s", path.c_str());
       beginAutoSyncCountdown(static_cast<uint8_t>(KOReaderSyncActivity::AutoSyncMode::CLOSE));

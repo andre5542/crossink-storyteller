@@ -560,3 +560,47 @@ TEST(KOReaderXPathResolver, LegacyParagraphCharacterOffsetRetainsHistoricalBound
   ASSERT_TRUE(result.hasVisibleTextOffset);
   EXPECT_EQ(result.visibleTextOffset, 4u);
 }
+
+// Places as Storyteller names them for a crengine reader: a named text node and
+// a zero-based character. The synced place must be that very character, since
+// one short of the first character on a page is the page before.
+TEST(KOReaderXPathResolver, LandsOnTheCharacterStorytellerNames) {
+  const std::string text =
+      "One"
+      "Alpha bravo charlie."
+      "Dialogue: quite so, said she."
+      "First sentence. Second one goes on."
+      "Item two"
+      "Loose text."
+      "After the break."
+      "Last paragraph.";
+  const auto epub = epubWith(
+      "<html><body><div><h2>One</h2><p>Alpha bravo charlie.</p>"
+      "<p>Dialogue: <em>quite so</em>, said she.</p>"
+      "<p><span id='s1'>First sentence.</span> <span id='s2'>Second <i>one</i> goes on.</span></p>"
+      "<ul><li><p>Item two</p></li></ul>Loose text.<br/>After the break.</div>"
+      "<p>Last paragraph.</p></body></html>");
+  struct Place {
+    const char* xpath;
+    const char* textThere;
+  };
+  constexpr Place places[] = {
+      {"div/p[1]/text().0", "Alpha"},
+      {"div/p[1]/text().6", "bravo"},
+      {"div/p[2]/em/text().0", "quite so"},
+      {"div/p[2]/text()[2].2", "said she"},
+      {"div/p[3]/span[2]/text()[1].0", "Second"},
+      {"div/p[3]/span[2]/text()[2].1", "goes on"},
+      {"div/ul/li/p/text().5", "two"},
+      {"div/text()[1].6", "text."},
+      {"div/text()[2].6", "the break"},
+      // The body's own first paragraph, not the first one in the chapter.
+      {"p/text().5", "paragraph."},
+  };
+  for (const auto& place : places) {
+    const auto mapped =
+        ProgressMapper::toCrossPoint(epub, {std::string("/body/DocFragment[1]/body/") + place.xpath, 0.5f}, 0, 100);
+    ASSERT_TRUE(mapped.hasVisibleTextOffset) << place.xpath;
+    EXPECT_EQ(mapped.visibleTextOffset, text.find(place.textThere)) << place.xpath;
+  }
+}
