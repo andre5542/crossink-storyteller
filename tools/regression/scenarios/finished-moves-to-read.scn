@@ -24,7 +24,7 @@ key RIGHT
 sleep 3
 key RIGHT
 sleep 3
-shot end-of-book
+screen End of Book 10
 key BACK
 screen Browse Files.*Library 40
 sleep 3
@@ -32,7 +32,9 @@ sleep 3
 # finished.
 key DOWN
 key ENTER
-screen Read 20
+screen SD Card.*Books.*Read 20
+sleep 1
+key DOWN
 sleep 1
 key ENTER
 screen [Ll]egacy.footnotes 20
