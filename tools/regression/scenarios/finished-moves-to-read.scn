@@ -28,7 +28,17 @@ shot end-of-book
 key BACK
 screen Browse Files.*Library 40
 sleep 3
-shot home
-key ENTER 900
-sleep 3
+# The book's own menu, in the folder it was moved to, says whether it counts as
+# finished.
+key DOWN
+key ENTER
+screen Read 20
+sleep 1
+key ENTER
+screen [Ll]egacy.footnotes 20
+sleep 1
+key ENTER 1500
+screen Mark as (Unf|F)inished 15
+sleep 1
 shot book-menu
+screen Mark as Unfinished 5
