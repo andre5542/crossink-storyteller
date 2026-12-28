@@ -11,9 +11,11 @@ key ENTER
 screen Harbour.*Nothing 40
 sleep 2
 key DOWN
-screen Footnotes.*17 15
+# Two notes on the page: the first is marked, Down moves to the second.
+screen Select 15
 sleep 1
 key DOWN
+sleep 1
 key ENTER
 screen Quartz 20
 sleep 3
