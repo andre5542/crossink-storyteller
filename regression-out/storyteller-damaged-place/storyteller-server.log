@@ -1,0 +1,30 @@
+[mock-storyteller] book 7527504f-80f1-5332-8ebf-2bea0f4a4a16  Block Font Sizes - Fixture Author
+[mock-storyteller] book ad8f6a24-f26d-50ad-972c-24b06b9d8813  Br Section Break - Fixture Author
+[mock-storyteller] book 74c7d676-43ad-572e-a982-e5698c53bf3b  Display None - Fixture Author
+[mock-storyteller] book a84ac4d4-cd17-5012-885f-2588fd3b8075  Emoji Ranges - Fixture Author
+[mock-storyteller] book e63c82ad-b956-5963-b694-5ac13321b5e0  Force Paragraph Indents - Fixture Author
+[mock-storyteller] book 26a6c722-e13e-5e08-8a21-eb706283d9c8  Jpeg Images - Fixture Author
+[mock-storyteller] book 02dfc9af-f343-5a76-aaf6-e20765a1e85c  Virtual 00000 - Mock
+[mock-storyteller] book 2023fd23-bc2a-5fa0-8672-ba979edecd39  Virtual 00001 - Mock
+[mock-storyteller] book f13616eb-d7ee-55ba-be84-bd0d9b8395c8  Virtual 00002 - Mock
+[mock-storyteller] listening on http://127.0.0.1:50277 (user 'reader')
+[mock-storyteller] GET "GET /opds/v1/books?sort=title&order=asc HTTP/1.1" 401 -
+[mock-storyteller] GET "GET /opds/v1/books?sort=title&order=asc HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /api/v2/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/files?format=ebook HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /opds/v1/books?sort=title&order=asc HTTP/1.1" 200 -
+[mock-storyteller] POST "POST /api/v2/token HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 404 -
+[mock-storyteller] GET "GET /api/v2/books?limit=20&search=Test%3A%20br%20Section%20Break HTTP/1.1" 200 -
+[mock-storyteller] saved progress for 'Br Section Break': 0.0000 ['#crengine(/body/DocFragment[1]/body/h1[1]/text()[1].0)']
+[mock-storyteller] POST "POST /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 201 -
+[mock-storyteller] POST "POST /api/v2/token HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 200 -
+[mock-storyteller] saved progress for 'Br Section Break': 0.1692 ['#crengine(/body/DocFragment[2]/body/h1[1]/text()[1].0)']
+[mock-storyteller] POST "POST /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 201 -
+[mock-storyteller] GET "GET /mock/place HTTP/1.1" 200 -
+[mock-storyteller] POST "POST /api/v2/token HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 200 -
+[mock-storyteller] saved progress for 'Br Section Break': 0.0000 ['#crengine(/body/DocFragment[1]/body/h1[1]/text()[1].0)']
+[mock-storyteller] POST "POST /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 201 -
+[mock-storyteller] POST "POST /api/v2/token HTTP/1.1" 200 -
+[mock-storyteller] GET "GET /api/v3/books/ad8f6a24-f26d-50ad-972c-24b06b9d8813/progress?format=ebook HTTP/1.1" 200 -
