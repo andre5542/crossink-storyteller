@@ -1,0 +1,34 @@
+# With Move Finished to Read Folder on, a book read to its End of Book page is
+# moved to /Read and marked as finished.
+@tags gate
+@reader-book legacy-footnotes.epub
+@settings {"moveFinishedToReadFolder": 1}
+@timeout 200
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen Harbour.*Nothing 40
+sleep 2
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+key RIGHT
+sleep 3
+shot end-of-book
+key BACK
+screen Browse Files.*Library 40
+sleep 3
+shot home
+key ENTER 900
+sleep 3
+shot book-menu
