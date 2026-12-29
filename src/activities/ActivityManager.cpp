@@ -30,6 +30,7 @@
 #include "RecentBooksStore.h"
 #include "ReleaseNotes.h"
 #include "SilentRestart.h"
+#include "articles/ArticlesActivity.h"
 #include "boot_sleep/BootActivity.h"
 #include "boot_sleep/ChargingBookPreparation.h"
 #include "boot_sleep/SleepActivity.h"
@@ -1147,6 +1148,30 @@ bool ActivityManager::goToPlugins(const bool networkBootReady) {
   return true;
 }
 
+void ActivityManager::goToArticles(std::string selectPath) {
+  auto articles = makeUniqueNoThrow<ArticlesActivity>(renderer, mappedInput, std::move(selectPath));
+  if (!articles) {
+    LOG_ERR("ACT", "Cannot allocate Articles activity");
+    return;
+  }
+  replaceActivity(std::move(articles));
+}
+
+bool ActivityManager::goToArticleDownloads(const bool networkBootReady) {
+#ifndef SIMULATOR
+  if (!networkBootReady) return silentRestartToNetwork(NetworkBootTarget::ARTICLE_DOWNLOADS);
+#else
+  (void)networkBootReady;
+#endif
+  auto catalog = makeUniqueNoThrow<PluginCatalogActivity>(renderer, mappedInput, true, true);
+  if (!catalog) {
+    LOG_ERR("ACT", "Cannot allocate article downloads (free=%u maxAlloc=%u)", ESP.getFreeHeap(), ESP.getMaxAllocHeap());
+    return false;
+  }
+  replaceActivity(std::move(catalog));
+  return true;
+}
+
 void ActivityManager::goToBrowser() {
   const auto& servers = OPDS_STORE.getServers();
   // Skip the server picker when there's only one server configured
@@ -1330,6 +1355,8 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, const HalDisplay::Ref
       initialMenuItem = HomeMenuItem::FILE_BROWSER;
     } else if (activityName == "PluginCatalog") {
       initialMenuItem = HomeMenuItem::PLUGINS;
+    } else if (activityName == "Articles") {
+      initialMenuItem = HomeMenuItem::ARTICLES;
     } else if (activityName == "Library") {
       initialMenuItem = HomeMenuItem::LIBRARY;
     } else if (activityName == "OpdsBookBrowser") {

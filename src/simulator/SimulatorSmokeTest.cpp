@@ -3032,7 +3032,7 @@ struct ScreenCalibrationSmokeTest {
       }
       auto ui = makeUniqueNoThrow<CoverGridHomeUi>(renderer);
       if (!ui) return false;
-      ui->begin(books, true, !empty, 35);
+      ui->begin(books, false, true, !empty, 35);
       for (unsigned rotation = 0; rotation < 4; ++rotation) {
         renderer.setOrientation(static_cast<GfxRenderer::Orientation>(rotation));
         std::array<freeink::ui::Rect, CoverGridHomeUi::MAX_BOOKS + 5> baseline{};
