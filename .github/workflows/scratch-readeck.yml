@@ -1,0 +1,18 @@
+name: scratch readeck
+on:
+  push:
+    branches: ['claude/scratch-articles']
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          docker run -d --name readeck -p 8000:8000 codeberg.org/readeck/readeck:latest
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/api/info && break; sleep 1; done
+          docker exec readeck readeck user -config /readeck/config.toml -user reader -password 'made up & 100%+é' -email reader@example.com -group admin || docker logs readeck
+          python3 prove.py reader 'made up & 100%+é'
+          docker logs readeck | tail -20
