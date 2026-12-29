@@ -1,0 +1,21 @@
+{
+  "captured_at": "2026-12-22T08:59:04Z",
+  "user_agent": "CrossInk/2.1.0 (ESP32; https://github.com/andre5542/crossInk-storyteller)",
+  "url": "https://www.gutenberg.org/ebooks/1342.epub.noimages",
+  "hops": [
+    {
+      "url": "https://www.gutenberg.org/ebooks/1342.epub.noimages",
+      "status": 302,
+      "location": "https://www.gutenberg.org/cache/epub/1342/pg1342.epub"
+    }
+  ],
+  "final_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.epub",
+  "status": 206,
+  "content_type": "application/epub+zip",
+  "www_authenticate": null,
+  "server": "Apache",
+  "content_length": "64",
+  "content_range": "bytes 0-63/609131",
+  "truncated": true,
+  "body_bytes": 64
+}

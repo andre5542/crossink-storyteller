@@ -1,0 +1,29 @@
+# Check for Updates while the spare slot holds the chosen other firmware: the
+# confirmation says the update replaces it and that it is copied back from the
+# SD card next time it starts.
+@tags gate
+@ota-fixture
+@firmware /eenk-demo.bin eenk v0.4.0-demo
+@firmware /.crosspoint/sim-spare-slot.bin eenk v0.4.0-demo
+@sd-text /.crosspoint/other-firmware.txt /eenk-demo.bin
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates
+key DOWN x10
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen New Update Available.*Updating replaces your other 60
+shot note
+key BACK
+screen Browse Files.*Library 60

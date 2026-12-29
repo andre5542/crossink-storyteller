@@ -1,0 +1,61 @@
+# A reader that slept with a book open must not send its old position over a
+# newer one from the phone when the book is closed, and opening a book must not
+# undo a move back made on the phone. Auto Sync: Open and Close, the rest off.
+@tags gate
+@storyteller --virtual 3
+@auto-sync 3
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+key RIGHT
+key ENTER
+# The open sync: the server has no position yet, so it gets this one.
+log Sync on open 20
+sleep 10
+key RIGHT
+sleep 2
+key RIGHT
+sleep 2
+# Evening: the reader sleeps on chapter 2. Next day the phone plays on to chapter 6.
+deep-sleep
+wait (?i)sleep 30
+sleep 2
+phone-moves 0.9 /body/DocFragment[6]/body/p[1]/text().0
+key POWER 600
+sleep 6
+key RIGHT
+sleep 2
+key BACK
+# Closing asks, as opening does, instead of sending chapter 2 over it.
+screen Progress found!.*Pixel 9 30
+server-place ^Pixel 9 .*0\.9000
+shot close-asks
+key ENTER
+screen Browse Files.*Library 30
+server-place ^Pixel 9 .*0\.9000
+# The phone goes back to chapter 2 on purpose. Opening the book here does not
+# move (Server is behind: Never), and does not undo that either.
+phone-moves 0.2 /body/DocFragment[2]/body/p[1]/text().0
+key BACK
+wait moved back since the last sync 60
+sleep 3
+server-place ^Pixel 9 .*0\.2000

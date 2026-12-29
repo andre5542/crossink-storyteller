@@ -1,0 +1,22 @@
+# The certificate comes from another authority than the one on the card: the
+# Self-test names the certificate as the reason, not just "No answer".
+@tags gate https
+@storyteller
+@tls other-ca
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Check for Updates
+key DOWN x4
+key ENTER
+screen Advanced.*Battery Current \| Self-test 10
+key DOWN x5
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Report \| Saved to /crossink-selftest\.txt 60
+sd-file /crossink-selftest.txt ^\[FAIL\] Storyteller server: Refused: certificate does not match$

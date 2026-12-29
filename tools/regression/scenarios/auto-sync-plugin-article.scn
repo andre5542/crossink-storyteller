@@ -1,0 +1,23 @@
+# A book a plugin downloaded has a sidecar next to it. It belongs to the
+# plugin's own service, so Auto Sync doesn't even turn on Wi-Fi for it.
+# The plugin still hears that it was read.
+@tags gate
+@storyteller
+@auto-sync 3
+@reader-book font-prewarm-benchmark.epub
+@sd-text /Books/font-prewarm-benchmark.epub.meta.json {"readeck_id":"made-up"}
+@plugin-events reader.exit?readeck_id
+@timeout 120
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen Font.*prewarm.*benchmark 40
+sleep 6
+key RIGHT
+sleep 2
+key BACK
+screen Browse Files.*Library 20
+sleep 3
+sd-file /plugins/regression-events/events.jsonl "e":"reader.exit".*font-prewarm-benchmark
+expect-no Sync on (open|close)

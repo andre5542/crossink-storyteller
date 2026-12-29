@@ -1,0 +1,32 @@
+# The arXiv article with its 60 pictures, from a real Readeck.
+@tags live
+@storyteller
+@readeck
+@timeout 420
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sign in to Readeck 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen http://127\.0\.0\.1:8000.*reader.*Same as Storyteller.*Sign In.*Use a code instead 40
+key ENTER
+screen Unread.*Favorites.*Archive 60
+key ENTER
+screen How LLMs Distort 40
+shot unread
+key ENTER
+sleep 4000
+shot downloading
+screen Download Complete.*Open 240
+shot downloaded
+key BACK
+screen Downloaded
+key BACK
+screen Unread.*Favorites
+key BACK
+screen Download articles.*How LLMs 30
+shot after

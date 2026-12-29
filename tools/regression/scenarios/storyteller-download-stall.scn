@@ -1,0 +1,29 @@
+# A server that hangs mid-download ends with a clear error within about three
+# read timeouts, instead of reconnecting for many minutes (open list item 5).
+# The mock sends half of every reply and then goes quiet. Slow (about 3
+# minutes), but a gate: the owner chose the limit of 3 on Dec 21.
+@tags gate slow
+@storyteller --virtual 5 --stall-download 600
+@timeout 540
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Error:.*connection dropped partway 360
+log Server stopped sending 3 times in a row

@@ -1,0 +1,61 @@
+name: Capture catalog responses
+
+# Run by hand. Saves a short browse of each public catalog, as the X3 asks
+# for it and as the Storyteller server asks for it, so the parsers can be
+# tested against real answers (test/opds_recorded). The responses go to the
+# catalog-captures branch, to read through before any becomes a fixture.
+on:
+  workflow_dispatch:
+    inputs:
+      catalog:
+        description: Which catalog to ask
+        type: choice
+        options: [all, gutenberg, standard-ebooks, gallica]
+        default: all
+
+permissions:
+  contents: write  # only to push the catalog-captures branch
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CATALOG: ${{ inputs.catalog }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Capture Project Gutenberg as the X3 and as the Storyteller server
+        if: contains(fromJSON('["all", "gutenberg"]'), env.CATALOG)
+        run: |
+          python3 scripts/capture_opds_fixtures.py gutenberg https://www.gutenberg.org/ebooks.opds/ --search dickens \
+            --extra "search-query=https://www.gutenberg.org/ebooks/search.opds/?query=dickens" --out captures/crossink
+          python3 scripts/capture_opds_fixtures.py gutenberg \
+            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads" --out captures/storyteller \
+            --user-agent Storyteller --accept "application/atom+xml, application/xml;q=0.9, */*;q=0.1"
+
+      - name: Capture Standard Ebooks as the X3
+        if: contains(fromJSON('["all", "standard-ebooks"]'), env.CATALOG)
+        run: |
+          python3 scripts/capture_opds_fixtures.py standard-ebooks https://standardebooks.org/feeds/opds --search austen \
+            --extra new-releases=https://standardebooks.org/feeds/atom/new-releases --out captures/crossink
+
+      - name: Capture Gallica as the X3
+        if: contains(fromJSON('["all", "gallica"]'), env.CATALOG)
+        run: python3 scripts/capture_opds_fixtures.py gallica https://gallica.bnf.fr/opds --search hugo --out captures/crossink
+
+      # Kept apart from the code: an orphan branch that holds only the latest
+      # captures. Nothing reads it but the person who picks fixtures from it.
+      - name: Save to the catalog-captures branch
+        run: |
+          set -euo pipefail
+          cd captures
+          git init -q -b catalog-captures
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Catalog responses captured from $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            push -q --force "https://github.com/$GITHUB_REPOSITORY" catalog-captures
+        env:
+          GH_TOKEN: ${{ github.token }}

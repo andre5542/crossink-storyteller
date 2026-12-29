@@ -1,0 +1,93 @@
+# Picking the wrong place in the sync question can be undone from the reader
+# menu, and the next sync sends the place you went back to. Auto Sync: Open and
+# Close, the rest off.
+@tags gate
+@storyteller --virtual 3
+@auto-sync 3
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+key RIGHT
+key ENTER
+log Sync on open 20
+sleep 10
+key RIGHT
+sleep 2
+key RIGHT
+sleep 2
+# The phone plays on to chapter 6. Closing the book asks, and the answer is wrong.
+phone-moves 0.866 /body/DocFragment[6]/body/p[1]/text().0
+key BACK
+screen Progress found!.*Pixel 9.*Undo it in the reader menu 40
+shot question
+key ENTER
+screen Browse Files.*Library 30
+key BACK
+screen Chapter 6: br at start 40
+sleep 12
+key ENTER
+sleep 2
+key RIGHT
+screen Undo Sync Choice.*Fetch Progress 10
+shot menu
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+log Sync choice undone: spine=5 page=0 to spine=1 page=0 10
+sleep 2
+# Closing the book sends it, without asking again.
+key BACK
+screen Browse Files.*Library 40
+sleep 3
+server-place ^.*0\.169
+# The other way round: this reader's place was sent over the phone's by mistake.
+key BACK
+screen Chapter 2: Classed br 40
+sleep 12
+shot my-place
+phone-moves 0.866 /body/DocFragment[6]/body/p[1]/text().0
+key RIGHT
+sleep 2
+key BACK
+screen Progress found!.*Pixel 9 40
+key DOWN
+key ENTER
+screen Browse Files.*Library 40
+server-place ^.*0\.3
+key BACK
+screen Chapter 2: Classed br 40
+sleep 12
+key ENTER
+sleep 2
+key RIGHT
+screen Undo Sync Choice.*Fetch Progress 10
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+log Sync choice undone: spine=1 .* to spine=5 page=0 10
+sleep 2
+key BACK
+screen Browse Files.*Library 40
+sleep 3
+server-place ^.*0\.86

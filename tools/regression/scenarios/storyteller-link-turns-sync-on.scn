@@ -1,0 +1,35 @@
+# Link with code ends by asking whether to sync by itself. "Turn on" switches
+# on Auto Sync, reading stats and clippings; linking again doesn't ask.
+@tags gate
+@storyteller
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Sync Server
+key DOWN x7
+key ENTER
+screen Sync Server.*Link with code 10
+key DOWN x6
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Linked as reader\. Sync your.*Not now.*Turn on 40
+key DOWN
+key ENTER
+screen Linked as reader.*Auto Sync is on 10
+screen-not ready to use
+sd-file /.crosspoint/koreader.json "autoSyncTriggers": ?3
+sd-file /.crosspoint/koreader.json "syncStats": ?true
+sd-file /.crosspoint/koreader.json "syncClippings": ?true
+key BACK
+screen Sync Server.*Link with code 30
+key DOWN x6
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Linked as reader.*Auto Sync is on 40
+screen-not Turn on

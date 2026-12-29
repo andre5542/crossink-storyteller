@@ -1,0 +1,30 @@
+# 10,000 books in All books: the first page, a jump far into the list, and
+# memory that stays flat (the 700-book crash read the whole list).
+@tags gate
+@storyteller --virtual 10000 --page-size 50
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Storyteller  1-25 of 10006.*Go to page \(1 of 401\) 60
+shot page1
+key DOWN 4000
+key DOWN
+# Page 2 is the second half of the server's first 50-book page: it starts at
+# book 26 (6 fixture books + Virtual 00019) and its header reads 26-50.
+screen Storyteller  26-50 of 10006.*Go to page \(2 of 401\) \| Virtual 000(19|2[0-4]) 60
+shot page2
+heap-min-free 40000
+heap-min-block 30000
+key BACK
+screen Currently Reading.*All books 20

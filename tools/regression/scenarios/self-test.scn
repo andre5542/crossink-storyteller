@@ -1,0 +1,52 @@
+# System > Advanced > Self-test with a linked Storyteller server (the mock) and
+# no Wi-Fi yet: the screen asks for Wi-Fi first, then runs every check, shows
+# a result per row and saves the report to the card. Rerun repeats it
+# without asking for Wi-Fi. storyteller.local does not resolve in CI, so that
+# row only has to finish (pass or fail), not pass.
+@tags gate
+@storyteller
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Check for Updates
+key DOWN x4
+key ENTER
+screen Advanced.*Battery Current \| Self-test 10
+shot advanced
+key DOWN x5
+key ENTER
+log Wi-Fi is off; asking for a network first 10
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+log Self-test started 30
+screen Report \| Saved to /crossink-selftest\.txt 60
+screen Wi-Fi \| Pass: regression-wifi, -?[0-9]+ dBm
+screen SD card \| Pass: Write [0-9]+ KB/s, read [0-9]+ KB/s
+screen Storyteller server \| Pass: Answered HTTP [0-9]+ in [0-9]+ ms
+screen storyteller\.local \(port 8001\) \| (Pass|Warning|Fail):
+screen Free memory \| Pass: [0-9]+ KB free, largest block [0-9]+ KB
+screen Battery \| Pass: [0-9]+%
+screen « Back \| Rerun \| Up \| Down
+sd-file /crossink-selftest.txt ^CrossInk self-test$
+sd-file /crossink-selftest.txt ^Firmware: \S+
+sd-file /crossink-selftest.txt ^\[PASS\] Wi-Fi: regression-wifi
+sd-file /crossink-selftest.txt ^\[PASS\] SD card: Write [0-9]+ KB/s, read [0-9]+ KB/s$
+sd-file /crossink-selftest.txt ^\[PASS\] Storyteller server: Answered HTTP [0-9]+
+sd-file /crossink-selftest.txt ^\[(PASS|WARN|FAIL)\] storyteller\.local \(port 8001\): 
+sd-file /crossink-selftest.txt ^\[PASS\] Free memory: 
+sd-file /crossink-selftest.txt ^\[PASS\] Battery: 
+sd-file /crossink-selftest.txt ^Storyteller server: http://127\.0\.0\.1:[0-9]+$
+sd-file /crossink-selftest.txt ^Summary: [0-9]+ pass, 0 warning, [01] fail, 0 skipped$
+expect-no Could not create /\.crosspoint/selftest\.tmp
+# Rerun: Wi-Fi is up now, so the checks start straight away (a Wi-Fi
+# prompt would hold the run and the report would not be saved again).
+key ENTER
+wait Self-test started 10
+wait Report saved to /crossink-selftest\.txt 60
+key BACK
+screen Advanced.*Battery Current \| Self-test 10
+heap-min-free 30000

@@ -1,0 +1,40 @@
+# A book listened to on the phone and opened here for the first time goes to
+# the phone's place without asking: there is no place here to lose.
+@tags gate
+@storyteller --virtual 3
+@auto-sync 3
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+phone-moves 0.5 /body/DocFragment[4]/body/p[1]/text().0
+key RIGHT
+key ENTER
+log Sync on open 20
+wait Nothing read here yet 30
+sleep 8
+expect-no Showing result|Progress found
+# Really there, and closing sends that page, not the first one.
+key RIGHT
+sleep 2
+key BACK
+screen Browse Files.*Library 40
+server-place 0\.[5-9]\d+ .*DocFragment\[[45]\]

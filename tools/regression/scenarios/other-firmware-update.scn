@@ -1,0 +1,50 @@
+# Other Firmware: an older CrossPet is on the card. Update replaces it with the
+# new release; cancelling a download keeps what was there; a release too large
+# for the spare slot is refused before any download.
+@tags gate
+@wifi
+@firmware-releases typewriter=too-large
+@firmware /firmware/crosspet.bin arduino-lib-builder v1.8.3
+@sd-text /firmware/crosspet.txt v1.8.3\n0000000000000000000000000000000000000000000000000000000000000000\n
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Sleep Screen
+key RIGHT
+key RIGHT
+key RIGHT
+screen Check for Updates.*Other Firmware
+key DOWN x12
+key ENTER
+screen On SD card.*CrossPet.*v1\.8\.3.*Typewriter 20
+key DOWN
+key ENTER
+screen v1\.8\.3 on the SD card.*Start.*Update 20
+key LEFT
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Downloading CrossPet.*v1\.8\.4 60
+key BACK
+screen v1\.8\.3 on the SD card.*Start.*Update 30
+sd-file /firmware/crosspet.txt ^v1\.8\.3$
+key LEFT
+screen v1\.8\.4 on the SD card.*5\.0.*MB.*Start.*Update 120
+sd-file /firmware/crosspet.txt ^v1\.8\.4$
+key BACK
+screen eenk.*CrossPet.*v1\.8\.4 20
+shot list
+key DOWN
+key ENTER
+screen Text editor for a Bluetooth keyboard 20
+key ENTER
+screen Download failed.*too large for 60
+screen-not Retry
+shot too-large
+key BACK
+screen Not downloaded.*Typewriter 20
+heap-min-free 40000
