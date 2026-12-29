@@ -1,9 +1,10 @@
 # A 12 MB article from a Readeck that never says how big it is and answers a
-# Range request with the whole file: the amount received is on the screen, and
-# after two dropped lines the download goes on from the saved part instead of
-# from zero, which would never get there on a line or a card with hiccups.
+# Range request with the whole file. The amount received is on the screen. The
+# card refuses a write every 4 MB and the line drops once: each time the download
+# goes on from the saved part instead of from zero.
 @tags gate
-@readeck --signed-in --big 12 --drop-at 5,7
+@readeck --signed-in --big 12 --drop-at 99,5
+@env CROSSINK_SIM_FAIL_DOWNLOAD_WRITES_EVERY=4194304
 @timeout 400
 screen What's New 30
 key BACK
@@ -21,9 +22,10 @@ screen Why paper still wins 40
 key ENTER
 screen Downloading.*Why paper still wins.*[1-9]\.[0-9] MB 60
 shot downloading
-wait skipping the 5[0-9]+ saved bytes 120
-wait skipping the 7[0-9]+ saved bytes 120
+wait skipping the [34][0-9]{6} saved bytes 120
+wait skipping the 5[0-9]{6} saved bytes 120
+wait skipping the [78][0-9]{6} saved bytes 120
 screen Download Complete.*Why paper still wins 200
 key BACK
 screen Downloaded.*Why paper still wins 20
-sd-file /Readeck/Why paper still wins.epub.meta.json Ab3dEfGh1jkLmN
+sd-file "/Readeck/Why paper still wins.epub.meta.json" Ab3dEfGh1jkLmN

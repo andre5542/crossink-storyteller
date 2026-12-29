@@ -28,12 +28,12 @@ answer from request N+1 on, as when Wi-Fi goes away partway. --delay S answers a
 --tags NAME[,NAME...] puts the first tag on every article and the others on the first one only.
 --archived N has the first N unread articles archived in Readeck itself. --big MB adds that many
 megabytes of pictures to each article. --drop-at MB[,MB...] ends the line there in the first,
-second, ... answer for an article. --read-only refuses every change to an article.
+second, ... answer for an article. --same-title gives every article the first one's. --read-only refuses every change to an article.
 
 Usage:
   python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]
       [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N] [--delay S]
-      [--tags NAMES] [--archived N] [--big MB] [--drop-at MBS] [--read-only]
+      [--tags NAMES] [--archived N] [--big MB] [--drop-at MBS] [--same-title] [--read-only]
 """
 
 import argparse
@@ -268,6 +268,7 @@ def main() -> int:
     parser.add_argument("--revoked", action="store_true")
     parser.add_argument("--quiet-after", type=int, default=0)
     parser.add_argument("--delay", type=float, default=0)
+    parser.add_argument("--same-title", action="store_true")
     parser.add_argument("--tags", default="")
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--archived", type=int, default=0)
@@ -281,6 +282,8 @@ def main() -> int:
                          "is_archived": False} for i in range(ARGS.articles)]
     tags = [tag for tag in ARGS.tags.split(",") if tag]
     for i, bookmark in enumerate(BOOKMARKS):
+        if ARGS.same_title:
+            bookmark["title"] = BOOKMARKS[0]["title"]
         bookmark["labels"] = tags if i == 0 else tags[:1]
         bookmark["is_archived"] = bookmark["is_archived"] or i < ARGS.archived
     server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)

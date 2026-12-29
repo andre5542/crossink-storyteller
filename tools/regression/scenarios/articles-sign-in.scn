@@ -43,7 +43,6 @@ key ENTER 1200
 screen Archive "Why.*wins"\? 10
 key ENTER
 screen 1 waiting for Wi-Fi 15
-key UP
 key ENTER
 wait Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 60
 screen Unread.*Favorites 40

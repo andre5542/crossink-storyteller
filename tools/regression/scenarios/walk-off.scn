@@ -1,0 +1,28 @@
+@readeck --signed-in --tags x3 --quiet-after 1
+@sd-text /.crosspoint/article-sync.json {"remove_archived":true}
+@tags live
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync|Sign in 20
+shot a-articles
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Sync now|Error 60
+shot b
+key UP
+key UP
+key ENTER
+screen Error|Synced|Not every 90
+shot c-result
+key ENTER
+sleep 4
+shot d-retry
+screen Error 60
+key BACK
+screen Download articles 30
+shot e

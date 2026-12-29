@@ -217,7 +217,7 @@ void PluginCatalogActivity::syncReadeckNow() {
     }
   }
   const auto options = articles::loadSyncOptions();
-  if (!syncOptionsDone && (visit == articles::Visit::SyncOptions || !options.chosen)) {
+  if (!syncOptionsDone && (visit == articles::Visit::SyncOptions || !options.chosen || options.empty())) {
     chooseSyncOptions();
     return;
   }
@@ -257,7 +257,7 @@ void PluginCatalogActivity::syncReadeckNow() {
   say(StrId::STR_ARTICLES_SYNC_REMOVED_FORMAT, removed.removed);
   say(StrId::STR_ARTICLES_SYNC_KEPT_FORMAT, removed.highlighted);
   say(StrId::STR_ARTICLES_SYNC_UNSENT_FORMAT, removed.unsent);
-  say(StrId::STR_ARTICLES_WAITING_FORMAT, waiting);
+  say(StrId::STR_ARTICLES_SYNC_WAITING_FORMAT, waiting);
   say(StrId::STR_ARTICLES_SYNC_FAILED_FORMAT, wanted.size() - downloaded);
   if (!failure.empty()) syncSummary.push_back(std::move(failure));
   if (more) syncSummary.emplace_back(tr(STR_ARTICLES_SYNC_MORE));

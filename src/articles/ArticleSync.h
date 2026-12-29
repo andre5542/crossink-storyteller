@@ -22,6 +22,8 @@ struct SyncOptions {
   bool removeArchived = false;
   // The owner has been through the options once.
   bool chosen = false;
+  // Nothing to do until something is turned on.
+  bool empty() const { return tags.empty() && !removeArchived; }
 };
 SyncOptions loadSyncOptions();
 bool saveSyncOptions(const SyncOptions& options);

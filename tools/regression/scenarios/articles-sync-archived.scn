@@ -38,5 +38,5 @@ sd-no-file /plugins/readeck/events.jsonl
 sd-no-file /Readeck/Why paper still wins.epub
 sd-no-file /Readeck/Why paper still wins.epub.meta.json
 key BACK
-screen Sync.*Choose which tags.*A short history of the bicycle bell 30
+screen Sync.*Removes archived articles.*A short history of the bicycle bell 30
 screen-not paper still wins

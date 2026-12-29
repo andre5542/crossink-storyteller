@@ -28,9 +28,9 @@ key UP x2
 key ENTER
 screen WiFi Networks.*regression-wifi 30
 key ENTER
-screen Not everything synced.*Kept until Readeck has your place: 1.*1 waiting for Wi-Fi to be archived 60
+screen Not everything synced.*Kept until Readeck has your place: 1.*Still to archive in Readeck: 1 60
 shot kept
-sd-file /Readeck/Why paper still wins.epub.meta.json Ab3dEfGh1jkLmN
-sd-file /Readeck/A short history of the bicycle bell.epub.meta.json Bc4eFgHi2klMnO
+sd-file "/Readeck/Why paper still wins.epub.meta.json" Ab3dEfGh1jkLmN
+sd-file "/Readeck/A short history of the bicycle bell.epub.meta.json" Bc4eFgHi2klMnO
 key BACK
 screen 1 waiting for Wi-Fi.*Why paper still wins 30

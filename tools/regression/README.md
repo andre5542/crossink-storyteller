@@ -56,7 +56,8 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `articles-sync-archived` | Sync sends the waiting reading position, then removes the article that was archived in Readeck itself, and keeps the other |
 | `articles-sync-refused` | When Readeck takes no changes, Sync removes nothing: the archive made here and the unsent reading position both keep their article |
 | `articles-sync-cancel` | Back ends a sync that waits for a slow Readeck |
-| `articles-large` | A 12 MB article of unknown size over a line that drops twice: the amount received shows, and the download goes on from the saved part |
+| `articles-same-title` | Two articles with the same title keep a file each, and both count as downloaded |
+| `articles-large` | A 12 MB article of unknown size with an SD card and a line that fail now and then: the amount received shows, and the download goes on from the saved part |
 | `articles-download-fails` | A download that cannot finish says why and leaves no half-made article |
 | `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
