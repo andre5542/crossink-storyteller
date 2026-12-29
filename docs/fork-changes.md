@@ -77,7 +77,7 @@ Collections, Reading status, Series and Authors. (2.0.0.52)
   Storyteller address, username and password. See
   [the Readeck example](sd-plugins.md#example-articles-saved-in-readeck).
 
-<img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far each was read" />
+<img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far one was read" />
 <img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
 
 - **Other Firmware** in `Settings > System`: download eenk (interactive

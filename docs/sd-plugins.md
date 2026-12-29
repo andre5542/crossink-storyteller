@@ -102,6 +102,9 @@ address later, use the plugin's settings page, or delete `token.json` in
 article to save it to the `Readeck` folder on the SD card. Back returns to
 Articles.
 
+<img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
+<img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far one was read" />
+
 <img src="./images/plugins/readeck-browse.png" width="700" alt="The Readeck plugin: lists and tags, unread articles, and a finished download" />
 
 **Read.** Articles open without Wi-Fi, and closing one returns to the list. When

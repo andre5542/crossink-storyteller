@@ -7,13 +7,13 @@
 screen What's New 30
 key BACK
 sleep 3
-shot home
-key DOWN x2
+key BACK
 sleep 1
-shot down2
+shot menu
 key DOWN
+key ENTER
 sleep 1
-shot down3
-key DOWN
+shot chosen
+key BACK
 sleep 1
-shot down4
+shot back
