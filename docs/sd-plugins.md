@@ -98,10 +98,30 @@ crosses your network unencrypted, as it does with any browser. To change the
 address later, use the plugin's settings page, or delete `token.json` in
 `/plugins/readeck` and sign in again.
 
+**Sync.** `Sync`, at the top of Articles, does everything in one press:
+
+- downloads the unread articles that have one of your chosen tags, up to 50 at a
+  time;
+- sends Readeck the archives and reading positions that were waiting for Wi-Fi;
+- with `Remove archived articles` on, removes the articles you archived in Readeck
+  itself. It keeps those whose archiving or reading position Readeck does not have
+  yet, and those with clippings, which the plugin can send only while the article
+  is on the card.
+
+The reader asks for the tags after you sign in, or on the first Sync. To change them
+later, hold Select on `Sync` for a second. The plugin's web page has the same tags
+under its own settings. Tags with a comma in their name cannot be chosen.
+
+<img src="./images/articles/sync-options.png" height="400" alt="Sync options: Sync now, Remove archived articles, and Readeck's tags, one of them on" />
+<img src="./images/articles/synced.png" height="400" alt="Synced: two articles downloaded" />
+
 **Download.** `Download articles` opens Readeck's lists and tags; select an
 article to save it to the `Readeck` folder on the SD card, then `Open` to read it.
 Articles marked `Downloaded` are on the reader already and open. Back returns to
-Articles, and also ends a wait when Readeck is slow.
+Articles, and also ends a wait when Readeck is slow. Readeck builds the file while
+it sends it and does not say how big it will be, so the screen shows how much has
+arrived without a total. If the line or the SD card has a hiccup, the download goes
+on from what is saved; if it fails in the end, the screen says why.
 
 <img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
 <img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far one was read" />

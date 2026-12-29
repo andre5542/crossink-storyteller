@@ -1,0 +1,34 @@
+# Two articles with the same title keep a file each, and Readeck's lists know
+# both are here. The next Sync finds nothing new.
+@tags gate
+@readeck --signed-in --tags x3 --same-title
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync.*Choose which tags 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Sync now.*OFF \| Tag: x3 40
+key ENTER
+key UP x2
+key ENTER
+screen Synced.*Downloaded: 2 60
+sd-file "/Readeck/Why paper still wins.epub.meta.json" Bc4eFgHi2klMnO
+sd-file "/Readeck/Why paper still wins (1jkLmN).epub.meta.json" Ab3dEfGh1jkLmN
+key BACK
+screen Downloads x3.*Why paper still wins.*Why paper still wins 30
+shot list
+key UP x2
+key ENTER
+screen Synced.*Nothing new 60
+key BACK
+screen Downloads x3 30
+key UP
+key ENTER
+screen Unread.*Archive 60
+key ENTER
+screen Downloaded.*Why paper still wins.*Downloaded.*Why paper still wins 40

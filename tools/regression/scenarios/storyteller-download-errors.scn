@@ -24,5 +24,5 @@ key DOWN
 key ENTER
 screen « Back \| Download \|.*Fixture Author 20
 key ENTER
-screen Error:.*doesn't have this book's file any 60
+screen Error:.*doesn't have this file any 60
 shot not-found

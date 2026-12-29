@@ -52,6 +52,13 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `articles-downloaded` | Readeck's lists mark and open the articles already on the reader; leaving the Wi-Fi list returns to Articles; the reader menu has no Storyteller sync for an article |
 | `articles-signed-out` | A token Readeck no longer accepts leads to the sign-in, and a Readeck that stops answering is named in the error |
 | `articles-wrong-address` | A wrong Readeck address: the form tells nothing answering from something else answering, and no password is sent |
+| `articles-sync` | The first Sync asks which tags to download, then fetches those articles; the next one takes one press and says nothing is new |
+| `articles-sync-archived` | Sync sends the waiting reading position, then removes the article that was archived in Readeck itself, and keeps the other |
+| `articles-sync-refused` | When Readeck takes no changes, Sync removes nothing: the archive made here and the unsent reading position both keep their article |
+| `articles-sync-cancel` | Back ends a sync that waits for a slow Readeck |
+| `articles-same-title` | Two articles with the same title keep a file each, and both count as downloaded |
+| `articles-large` | A 12 MB article of unknown size with an SD card and a line that fail now and then: the amount received shows, and the download goes on from the saved part |
+| `articles-download-fails` | A download that cannot finish says why and leaves no half-made article |
 | `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
@@ -61,7 +68,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `library-grid-buttons` | Library grid of 11 recent books: front Left and Right move one book, holding Right jumps a page, the side buttons open Sort and the menu |
 | `sleep-wake` | Sleep from Home, wake with Power, back on Home |
 | `storyteller-big-download` | A 16 MB book downloads whole, with free memory staying above 100 KB the whole way |
-| `storyteller-card-write-fail` | The SD card refuses every write past 10 MB of a 16 MB book: three retries from the last saved byte (after 0.5, 1.5 and 3 seconds), then `The SD card stopped saving the book at 10.0 of 16.0 MB.` Leaving the library deletes the saved part. |
+| `storyteller-card-write-fail` | The SD card refuses every write past 10 MB of a 16 MB book: three retries from the last saved byte (after 0.5, 1.5 and 3 seconds), then `The SD card stopped saving the file at 10.0 of 16.0 MB.` Leaving the library deletes the saved part. |
 | `storyteller-card-flaky` | The card fails one write every 3 MB of a 16 MB book and recovers each time: the reader carries on after all five failures and saves the book. The download screen shows how much has arrived (`x of 16.0 MB`). |
 | `storyteller-card-flaky-download-all` | Download all of seven books, one of them 16 MB, with the card failing a write every 2 MB: all seven are saved, the big one after eight failures |
 | `storyteller-description-cover` | The X3/X4 list has no cover column; a book's description page shows its cover beside the title, Next Book shows the next one, and memory stays above the floors |

@@ -36,6 +36,8 @@ class CatalogActivity : public UiListActivity {
   std::string errorMessage, statusMessage;
   size_t downloadProgress = 0, downloadTotal = 0;
   bool cancelDownload = false;
+  std::string downloadHeading;  // replaces "Downloading..." when set
+  std::string failureText;      // why the last downloadFile() failed; empty when not known
 
   virtual void startBrowse() = 0;
   virtual void retryBrowse() { startBrowse(); }
@@ -67,7 +69,7 @@ class CatalogActivity : public UiListActivity {
                                              HttpDownloader::Transport transport = HttpDownloader::Transport::WOLFSSL);
   void onDownloadProgress(size_t downloaded, size_t total);
   void screenHeader(UiScreen& screen, const char* title);
-  bool buildStatusScreen(UiScreen& screen, bool boldError = true, bool showDownloadTotal = false);
+  bool buildStatusScreen(UiScreen& screen, bool boldError = true);
 
  private:
   static void onSearchEvent(const freeink::ui::ActionEvent&, void* user);

@@ -920,6 +920,13 @@ Readeck articles archived on the reader and not yet confirmed by the server
 answers that the bookmark is archived, or is no longer there, together with the
 article and its `.meta.json` sidecar. The file is deleted with its last line.
 
+## `/.crosspoint/article-sync.json`
+
+What Sync does in Home > Articles, besides the tags (`src/articles/ArticleSync.cpp`):
+`{"remove_archived": false}`. Its presence means the owner has seen the options.
+The tags are `auto_labels` in the Readeck plugin's `config.json`, separated by
+commas, as the plugin's web page writes them.
+
 ## `/.crosspoint/clippings/<bookType>_<crc32(path)>.bin`
 
 ### Versions 1-7

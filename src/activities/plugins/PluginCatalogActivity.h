@@ -10,6 +10,8 @@
 
 #include "PluginCatalogPaging.h"
 #include "activities/CatalogActivity.h"
+#include "articles/ArticleSync.h"
+#include "articles/Articles.h"
 #include "articles/StopOnBack.h"
 #include "components/OptionPopup.h"
 #include "network/HttpDownloader.h"
@@ -37,10 +39,10 @@ struct PluginRef {
 class PluginCatalogActivity final : public CatalogActivity {
  public:
   // Out-of-line construction/destruction needs the complete SecureHttpClient type.
-  // `forArticles`: opened from Home > Articles. Goes straight to the Readeck
-  // catalog and returns to Articles instead of the plugin list.
-  explicit PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome = false,
-                                 bool forArticles = false);
+  explicit PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome = false);
+  // Opened from Home > Articles: goes straight to the Readeck catalog, or to
+  // syncing with it, and returns to Articles instead of the plugin list.
+  PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, articles::Visit visit);
   ~PluginCatalogActivity() override;
 
   void onEnter() override;
@@ -52,7 +54,7 @@ class PluginCatalogActivity final : public CatalogActivity {
   friend struct PluginCatalogSmokeTest;
 #endif
   const bool fromHome;
-  const bool forArticles;
+  const bool forArticles = false;
   // Defined in src/articles/PluginCatalogArticles.cpp.
   bool readeckSignInDone = false;
   bool isReadeck() const;
@@ -62,8 +64,25 @@ class PluginCatalogActivity final : public CatalogActivity {
   void wifiSelectionCancelled() override;
   void openArticle(const std::string& path);
   std::string downloadedArticle;  // what State::DONE offers to open
+  // Sync: archives and reading positions out, tagged articles in, archived ones off the card.
+  const articles::Visit visit = articles::Visit::Browse;
+  std::vector<std::string> syncSummary;  // what State::DONE says after a sync
+  bool syncedAll = true;
+  bool syncOptionsDone = false;
+  void syncReadeckNow();
+  void chooseSyncOptions();
+  // The same options after the first sign-in, before the lists. False when
+  // something else is on the screen now.
+  bool offerSyncOptions();
+  void showSyncStep(StrId message);
+  void buildSyncSummary(UiScreen& screen);
+  // Ends the sync for an answer other than Ok. True when it did.
+  bool syncEnded(articles::Answer answer);
+  // How many arrived, or more than were wanted when another screen took over.
+  // `failure` names the first article that did not, and why.
+  size_t downloadTagged(const std::vector<articles::Wanted>& wanted, std::string& failure);
   std::string previousPageLabel, nextPageLabel;
-  enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download };
+  enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download, Sync };
   Work pendingWork = Work::None;
   int pendingArgument = 0;
   void startBrowseNow();
