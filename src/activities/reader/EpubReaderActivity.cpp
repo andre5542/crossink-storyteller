@@ -97,6 +97,7 @@
 #include "activities/settings/StatusBarSettingsActivity.h"
 #include "activities/util/ConfirmationActivity.h"
 #include "activities/util/IntervalSelectionActivity.h"
+#include "articles/Articles.h"
 #include "clippings/ClippingHighlightGeometry.h"
 #include "clippings/ClippingMatchTracker.h"
 #include "clippings/ClippingTextMatcher.h"
@@ -1705,7 +1706,9 @@ constexpr char READ_FOLDER[] = "/Read";
 
 // True if path is inside READ_FOLDER (starts with "<READ_FOLDER>/"). Non-allocating so
 // it is cheap to call from loop(), and avoids reintroducing a separate "/Read/" literal.
+// Books that finishing must not move. An article stays next to its sidecar.
 bool isInReadFolder(const std::string& path) {
+  if (articles::isArticlePath(path)) return true;
   constexpr size_t n = sizeof(READ_FOLDER) - 1;  // excludes NUL
   return path.size() > n && path.compare(0, n, READ_FOLDER) == 0 && path[n] == '/';
 }
@@ -2883,6 +2886,7 @@ bool EpubReaderActivity::removeRecentBookEntry() {
 }
 
 void EpubReaderActivity::updateRecentBookEntry() const {
+  if (articles::isArticlePath(epub->getPath())) return;  // listed under Articles instead
   const RecentBook::CoverState coverState =
       epub->hasCoverImage() ? RecentBook::CoverState::Unknown : RecentBook::CoverState::Missing;
   RECENT_BOOKS.addOrUpdateBook(epub->getPath(), epub->getTitle(), epub->getAuthor(),
@@ -4070,6 +4074,9 @@ void EpubReaderActivity::loop() {
       case EndOfBookOptions::Action::GoHome:
         goHomeAfterReading();
         return;
+      case EndOfBookOptions::Action::Archive:
+        askToArchiveArticle(false);
+        return;
       case EndOfBookOptions::Action::LastPage:
         currentSpineIndex = std::max(epub->getSpineItemsCount() - 1, 0);
         nextPageNumber = 0;
@@ -5133,6 +5140,9 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuAction action, const 
     case EpubReaderMenuAction::UNDO_SYNC_CHOICE:
       undoSyncChoice();
       break;
+    case EpubReaderMenuAction::ARCHIVE_ARTICLE:
+      askToArchiveArticle(returnToReaderMenu);
+      break;
     case EpubReaderMenuAction::NEARBY_POSITION_SYNC: {
       const int currentPage = section ? section->currentPage : nextPageNumber;
       const int totalPages = section ? section->estimatedTotalPages() : std::max(1, cachedChapterTotalPageCount);
@@ -5655,7 +5665,10 @@ void EpubReaderActivity::goHomeAfterReading() {
       return;
     }
   }
-  onGoHome();
+  if (epub && articles::isArticlePath(epub->getPath()))
+    activityManager.goToArticles(epub->getPath());
+  else
+    onGoHome();
 }
 
 bool EpubReaderActivity::handleExternalReaderMenuAction(const uint8_t action) {

@@ -36,7 +36,7 @@ void ConfirmationActivity::onEnter() {
   } else {
     const char* options[] = {customCancelLabel.empty() ? I18N.get(cancelLabel) : customCancelLabel.c_str(),
                              confirmText};
-    confirmPopup.show(popupTitle.c_str(), options, 2, 0, [this](int idx) {
+    confirmPopup.show(popupTitle.c_str(), options, 2, startOption, [this](int idx) {
       ActivityResult res;
       res.isCancelled = (idx != 1);
       setResult(std::move(res));

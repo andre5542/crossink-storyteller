@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 class GfxRenderer;
@@ -72,6 +73,10 @@ void refreshSubscriptions(const std::vector<PluginLocations::Entry>& entries);
 
 // Main-loop, throttled online delivery; caller holds RenderLock.
 void pollOnline();
+// Something else that waits for Wi-Fi like the queued events do. `pending`
+// makes the sleep path connect for it; `send` runs after the events.
+using CompanionSend = void (*)(size_t maxRequests, const std::function<bool()>& shouldStop, uint32_t timeoutMs);
+void setCompanion(bool (*pending)(), CompanionSend send);
 // Capture reader context before exit. Delivery may wait for a saved Wi-Fi network.
 void queueSleep(const char* book, int percent, int endPercent);
 // Returns true if this call attempted to join saved Wi-Fi.

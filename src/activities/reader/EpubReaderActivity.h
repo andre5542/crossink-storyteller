@@ -222,6 +222,7 @@ class EpubReaderActivity final : public Activity {
   void applyKeptPosition(const KeptPosition::Offer& offer);
   // Opens the place the last sync choice left behind (SyncUndo).
   void undoSyncChoice();
+  void askToArchiveArticle(bool returnToReaderMenu);  // src/articles/EpubReaderArticles.cpp
   // Shows a saved position. Holds no lock itself: the caller has the RenderLock.
   void reopenAt(int spineIndex, int pageNumber, int pageCount, std::optional<uint32_t> visibleTextOffset,
                 const char* reason);

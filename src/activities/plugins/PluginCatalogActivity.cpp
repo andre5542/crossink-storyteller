@@ -35,6 +35,7 @@
 #include "activities/settings/PluginHubInstallActivity.h"
 #include "activities/util/ConfirmationActivity.h"
 #include "activities/util/DetailsActivity.h"
+#include "articles/Articles.h"
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
@@ -365,7 +366,7 @@ bool PluginCatalogActivity::loadBrowseListIndex(int& status) {
   const auto run = [&] {
     url = substituted(manifest.browseListsUrl, nullptr);
     return pluginhttp::request(session.get(), url, "GET", "", substitutedHeaders(manifest.listsHeaders, nullptr),
-                               response, MAX_BROWSE_LIST_INDEX_RESPONSE);
+                               response, MAX_BROWSE_LIST_INDEX_RESPONSE, nullptr, readeckStop());
   };
   status = run();
   if ((status == 401 || status == 403) && manifest.hasPasswordGrant()) {
@@ -498,8 +499,9 @@ std::string PluginCatalogActivity::downloadDir() const {
   return manifest.destDir;
 }
 
-PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome)
-    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome) {}
+PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome,
+                                             bool forArticles)
+    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome), forArticles(forArticles) {}
 
 PluginCatalogActivity::~PluginCatalogActivity() = default;
 
@@ -512,6 +514,7 @@ void PluginCatalogActivity::onEnter() {
   CatalogActivity::onEnter();
   sdFontSystem.releaseForNetwork(renderer);
   enterPluginPicker();
+  if (forArticles) openReadeckCatalog();
 }
 
 // Input and view state share RenderLock. Network work is queued by input
@@ -685,6 +688,7 @@ void PluginCatalogActivity::confirmUninstallPlugin(const int pickerIndex) {
 void PluginCatalogActivity::enterCatalog() {
   state = State::CHECK_WIFI;
   resetBrowse();
+  readeckArchivesTried = false;
   errorMessage.clear();
   statusMessage = tr(STR_CHECKING_WIFI);
   session = makeUniqueNoThrow<freeink::SecureHttpClient>();
@@ -702,13 +706,19 @@ void PluginCatalogActivity::enterCatalog() {
 // Leaving the open catalog (Back at its root, or Back out of an error /
 // sign-in screen): return to the plugin picker. Wi-Fi stays up so the next
 // pick connects instantly; onExit tears it down when the activity ends.
-void PluginCatalogActivity::exitCatalog() { enterPluginPicker(); }
+void PluginCatalogActivity::exitCatalog() {
+  if (forArticles)
+    leaveToArticles();
+  else
+    enterPluginPicker();
+}
 
 void PluginCatalogActivity::resetBrowse() {
   clearItems();
   page = 1;
   hasMore = false;
   currentList = -1;
+  pickerSelection = 0;
   searchActive = false;
   searchQuery.clear();
   releaseRows();
@@ -718,6 +728,7 @@ void PluginCatalogActivity::resetBrowse() {
 // Shows the list's notice first when it has one. Declining stays on the
 // picker, or leaves the catalog when this list is the only one.
 void PluginCatalogActivity::openList(const int index) {
+  pickerSelection = index;
   const auto& list = manifest.browseLists[index];
   if (!list.hasNotice()) {
     currentList = index;
@@ -765,6 +776,8 @@ void PluginCatalogActivity::onExit() {
 }
 
 void PluginCatalogActivity::startBrowseNow() {
+  // First, so the lists that follow no longer offer them.
+  if (isReadeck() && !sendReadeckArchives()) return;
   const bool needsListIndex = !manifest.browseListsUrl.empty() && !manifest.listIndexLoaded;
   const bool needsListAuth = needsListIndex || wantsListPicker();
   if (needsListAuth) {
@@ -775,8 +788,7 @@ void PluginCatalogActivity::startBrowseNow() {
       if (manifest.hasDeviceCode()) {
         beginAuth();  // straight to the QR/code sign-in, no interstitial
       } else {
-        state = State::NO_TOKEN;
-        requestUpdate();
+        showNotSignedIn();
       }
       return;
     }
@@ -785,12 +797,11 @@ void PluginCatalogActivity::startBrowseNow() {
     int status = 0;
     if (!loadBrowseListIndex(status)) {
       if (status == 401 || status == 403) {
-        state = State::NO_TOKEN;
-        requestUpdate();
+        showNotSignedIn();
         return;
       }
       if (manifest.fixedListCount == 0) {
-        fail(StrId::STR_FETCH_FEED_FAILED);
+        failBrowse();
         return;
       }
     }
@@ -808,7 +819,7 @@ void PluginCatalogActivity::startBrowseNow() {
     releaseRows();
     nav.reset();
     state = State::LIST_PICKER;
-    requestUpdate();
+    moveSelectionTo(pickerSelection);  // back from a list: stay on it
     return;
   }
   beginLoading();
@@ -846,8 +857,7 @@ bool PluginCatalogActivity::refreshCredentialToken() {
 bool PluginCatalogActivity::fetchBrowseResponse() {
   loadConfig();
   if (!loadToken() && !(manifest.hasPasswordGrant() && refreshCredentialToken())) {
-    state = State::NO_TOKEN;
-    requestUpdate();
+    showNotSignedIn();
     return false;
   }
   if (manifest.isXmlList()) {
@@ -872,7 +882,7 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
         substituted(manifest.isXmlList() ? manifest.browseReq.body : activeBrowseBody(), nullptr),
         substitutedHeaders(manifest.browseReq.headers, nullptr)};
     return pluginhttp::requestToFile(session.get(), req.url, req.method, req.body, req.headers, BROWSE_TMP_PATH,
-                                     MAX_BROWSE_RESPONSE);
+                                     MAX_BROWSE_RESPONSE, readeckStop());
   };
   int status = run();
   // Rebuild templates with the refreshed token; retry only once.
@@ -880,10 +890,9 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
   if (status >= 200 && status < 300) return true;  // includes WebDAV's 207 Multi-Status
   Storage.remove(BROWSE_TMP_PATH);
   if (status == 401 || status == 403) {
-    state = State::NO_TOKEN;
-    requestUpdate();
+    showNotSignedIn();
   } else {
-    fail(StrId::STR_FETCH_FEED_FAILED);
+    failBrowse();
   }
   return false;
 }
@@ -1087,6 +1096,7 @@ bool PluginCatalogActivity::parseBrowseResponse() {
 // catalog version is an update, so an older catalog never offers a downgrade.
 // Runs once per page.
 void PluginCatalogActivity::computeInstallStatus() {
+  if (isReadeck()) markArticlesOnReader();
   if (!manifest.tracksInstalls()) return;
   JsonDocument filter;
   filter["version"] = true;
@@ -1190,6 +1200,7 @@ void PluginCatalogActivity::pollAuthNow() {
 }
 
 void PluginCatalogActivity::downloadItemNow(const int itemIndex) {
+  downloadedArticle.clear();
   // Own only the selected item's metadata while TLS needs the catalog's heap.
   Item item;
   {
@@ -1353,6 +1364,8 @@ HttpDownloader::DownloadError PluginCatalogActivity::downloadBook(const Item& it
   }
   if (result != HttpDownloader::OK) return result;
   clearBookCache(dest);
+  articles::cancelArchive(dest);  // wanted again
+  if (isReadeck() && articles::isArticlePath(dest)) downloadedArticle = dest;
   if (library::fileTypeFor(dest)) library::invalidateLibraryIndex();
 
   // Optional per-book sidecar (e.g. a service book id keyed by the file's
@@ -1453,6 +1466,10 @@ bool PluginCatalogActivity::handleCustomInput() {
   if (state == State::DONE) {
     int tx = 0;
     int ty = 0;
+    if (!downloadedArticle.empty() && mappedInput.wasReleased(MappedInputManager::Button::Confirm)) {
+      openArticle(downloadedArticle);
+      return true;
+    }
     if (mappedInput.wasReleased(MappedInputManager::Button::Confirm) ||
         mappedInput.wasReleased(MappedInputManager::Button::Back) || mappedInput.wasScreenTapped(tx, ty)) {
       // The just-finished download may have installed/updated a plugin; refresh
@@ -1575,6 +1592,13 @@ void PluginCatalogActivity::activateIndex(const int index) {
 void PluginCatalogActivity::activateItem(const int itemIndex) {
   if (itemIndex < 0 || itemIndex >= static_cast<int>(itemCount)) return;
   const Item& item = items[itemIndex];
+  if (isReadeck()) {
+    const std::string path = articleOnReader(item);
+    if (!path.empty()) {
+      openArticle(path);
+      return;
+    }
+  }
   if (manifest.isXmlList() && item.isDir) {
     browseHistory.push_back(browseCurrentUrl);
     browseCurrentUrl = item.url;
@@ -1730,10 +1754,11 @@ void PluginCatalogActivity::drawFooter() {
       if (state != State::BROWSING) {
         confirmLabel = count > 0 ? tr(STR_OPEN) : "";
       } else {
-        // Folders open; items and the pager rows both fetch from the server.
-        const bool onDir =
-            manifest.isXmlList() && itemSel >= 0 && itemSel < static_cast<int>(itemCount) && items[itemSel].isDir;
-        confirmLabel = count == 0 ? "" : (onDir ? tr(STR_OPEN) : tr(STR_DOWNLOAD));
+        // Folders, the pager rows and articles already on the reader open.
+        const bool onItem = itemSel >= 0 && itemSel < static_cast<int>(itemCount);
+        const bool opens = !onItem || (manifest.isXmlList() && items[itemSel].isDir) ||
+                           (isReadeck() && !items[itemSel].status.empty());
+        confirmLabel = count == 0 ? "" : (opens ? tr(STR_OPEN) : tr(STR_DOWNLOAD));
       }
       // On the top row of a searchable catalog the previous-nav slot becomes
       // Search (front Left), mirroring the OPDS browser's side-button search.
@@ -1752,7 +1777,10 @@ void PluginCatalogActivity::drawFooter() {
     case State::DOWNLOADING:
       labels = mappedInput.mapLabels(tr(STR_CANCEL), "", "", "");
       break;
-    default:  // CHECK_WIFI / LOADING / AUTH / DONE (and child-activity handoffs)
+    case State::DONE:
+      labels = mappedInput.mapLabels(tr(STR_BACK), downloadedArticle.empty() ? "" : tr(STR_OPEN), "", "");
+      break;
+    default:  // CHECK_WIFI / LOADING / AUTH (and child-activity handoffs)
       labels = mappedInput.mapLabels(tr(STR_BACK), "", "", "");
       break;
   }
@@ -1835,7 +1863,9 @@ void PluginCatalogActivity::buildBrowsingScreen(UiScreen& screen) {
   }
 
   if (rowItems.empty()) {
-    screen.centeredText(state == State::PLUGIN_PICKER ? tr(STR_NO_PLUGINS_INSTALLED) : tr(STR_NO_ENTRIES),
+    screen.centeredText(state == State::PLUGIN_PICKER ? tr(STR_NO_PLUGINS_INSTALLED)
+                        : isReadeck()                 ? tr(STR_READECK_LIST_EMPTY)
+                                                      : tr(STR_NO_ENTRIES),
                         screen.theme().bodyText);
     return;
   }
@@ -1862,6 +1892,10 @@ void PluginCatalogActivity::buildBrowsingScreen(UiScreen& screen) {
     // Keep catalog descriptions readable before downloading.
     props.subtitleText = screen.theme().smallText;
     props.subtitleText.maxLines = 3;
+    if (isReadeck()) {  // article titles are long, and "Downloaded" takes some of the line
+      props.labelText = screen.theme().bodyText;
+      props.labelText.maxLines = 2;
+    }
   }
   syncListViewport(screen, props);
   if (state == State::PLUGIN_PICKER) fitPluginSubtitleToViewport(screen.target(), screen.body().height, props);
