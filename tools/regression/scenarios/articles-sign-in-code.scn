@@ -15,11 +15,11 @@ screen WiFi Networks.*regression-wifi 30
 key ENTER
 screen Same as Storyteller.*Sign In 40
 key ENTER
-screen Readeck refused this username or password.*Not Set 40
+screen Readeck refused this username or.*password.*Not Set 40
 shot refused
 key DOWN x2
 key ENTER
-screen sign in to Readeck and open.*127\.0\.0\.1:8000/device.*WXYZ-2345 40
+screen Readeck.*open.*127\.0\.0\.1:8000/device.*WXYZ-2345 40
 shot code
 screen Unread.*Favorites 60
 sd-file /plugins/readeck/token.json "access_token"

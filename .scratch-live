@@ -1,0 +1,39 @@
+set -e
+docker run -d --name readeck -p 8000:8000 codeberg.org/readeck/readeck:latest >/dev/null
+for i in $(seq 40); do curl -sf http://127.0.0.1:8000/api/info && break; sleep 1; done; echo
+docker exec readeck readeck user -config /readeck/config.toml -user reader -password secret -email reader@example.com -group admin
+cp .scratch-prove.py /tmp/prove.py
+cat > /tmp/seed.py <<'PY'
+import sys, json, time, urllib.parse, http.client, uuid
+sys.argv = ["x", "reader", "secret"]
+src = open("/tmp/prove.py").read().split('A = {"Authorization"')[0]
+exec(src)
+A = {"Authorization": "Bearer " + t["access_token"], "Accept": "application/json"}
+def add(url, title, paras):
+    html = f"<!doctype html><html lang=en><head><title>{title}</title><meta property=og:title content=\"{title}\"></head><body><article><h1>{title}</h1>" + "".join(f"<p>{p}</p>" for p in paras) + "</article></body></html>"
+    b = uuid.uuid4().hex
+    body = "".join(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n" for k, v in {"url": url, "title": title}.items())
+    body += f"--{b}\r\nContent-Disposition: form-data; name=\"html\"; filename=\"a.html\"\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{html}\r\n--{b}--\r\n"
+    s, h, d = req("POST", "/api/bookmarks", body.encode(), {**A, "Content-Type": f"multipart/form-data; boundary={b}"})
+    print("add", s, h.get("bookmark-id"), d[:200])
+P1 = ["A bicycle bell is a small machine with one job: to say that somebody is coming, kindly.", "The first ones were borrowed from shop counters and screwed to the handlebar, where they rattled over every cobble."] + ["Riders soon learned that one short ring means hello and two mean please, and that a bell which is never oiled says neither."] * 14
+P2 = ["Paper needs no battery, keeps its place when you drop it, and never asks whether you are still there."] + ["That is most of what a reader wants, and it explains why screens have spent twenty years learning to look like it."] * 14
+add("https://example.com/paper", "Why paper still wins", P2); time.sleep(3)
+add("https://example.org/bell", "A short history of the bicycle bell", P1)
+for i in range(30):
+    s, h, d = req("GET", "/api/bookmarks?limit=5", None, A); l = json.loads(d)
+    if len(l) == 2 and all(b["state"] == 0 and b.get("has_article") for b in l): break
+    time.sleep(1)
+print([(b["title"], b["state"], b.get("has_article"), b["is_archived"]) for b in l])
+json.dump(A, open("/tmp/auth.json", "w"))
+PY
+python3 /tmp/seed.py
+cp .scratch-articles-live.scn tools/regression/scenarios/articles-live.scn
+st=0; python3 tools/regression/run.py --update-references --out live-out articles-live || st=1
+python3 - <<'PY'
+import json, http.client
+A = json.load(open("/tmp/auth.json")); c = http.client.HTTPConnection("127.0.0.1", 8000); c.request("GET", "/api/bookmarks?limit=5", None, A)
+for b in json.loads(c.getresponse().read()): print("AFTER", b["title"], "archived", b["is_archived"], "progress", b.get("read_progress"))
+PY
+docker logs readeck 2>&1 | tail -40
+exit $st

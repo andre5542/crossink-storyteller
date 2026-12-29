@@ -17,6 +17,7 @@
 #include "LibrarySort.h"
 #include "LibraryText.h"
 #include "Memory.h"
+#include "articles/Articles.h"
 
 using namespace library;
 
@@ -1778,6 +1779,17 @@ TEST_F(LibraryBuilderTest, PreviousResourceScanPolicyReconcilesWithoutDeletingSo
   EXPECT_EQ(index.bookCount(), 2u);
   EXPECT_TRUE(fake::files.count("/fonts/license.txt"));
   EXPECT_TRUE(preservedCacheClears.empty());
+}
+
+TEST(ArticlePath, OnlyEpubsInTheReadeckFolderAreArticles) {
+  EXPECT_TRUE(articles::isArticlePath("/Readeck/Reading at sea.epub"));
+  EXPECT_TRUE(articles::isArticlePath("//readeck/deeper/Reading at sea.EPUB"));
+  EXPECT_FALSE(articles::isArticlePath("/Readeck/Reading at sea.epub.meta.json"));
+  EXPECT_FALSE(articles::isArticlePath("/Readeck/.epub"));
+  EXPECT_FALSE(articles::isArticlePath("/Readeck.epub"));
+  EXPECT_FALSE(articles::isArticlePath("/Readeck books/Emma.epub"));
+  EXPECT_FALSE(articles::isArticlePath("/Books/Readeck/Emma.epub"));
+  EXPECT_FALSE(articles::isArticlePath(""));
 }
 
 TEST_F(LibraryBuilderTest, ResourcePolicyHandlesRootAliasesAndExplicitSubroots) {

@@ -1,5 +1,6 @@
 #include "Articles.h"
 
+#include <ArduinoJson.h>
 #include <FilePublication.h>
 #include <HalStorage.h>
 #include <Logging.h>
@@ -99,6 +100,13 @@ bool removeFromCard(const std::string& path) {
   return !Storage.exists(sidecar.c_str()) || Storage.remove(sidecar.c_str());
 }
 
+// Readeck's own "no such bookmark". Any other web server answers 404 too, and
+// that must not delete an article.
+bool saysNotFound(const String& response) {
+  JsonDocument answer;
+  return deserializeJson(answer, response) == DeserializationError::Ok && answer["status"] == 404;
+}
+
 struct Account {
   std::string server, token;
 };
@@ -143,6 +151,7 @@ std::vector<Entry> list() {
     return found;
   }
   const auto queue = loadQueue();
+  found.reserve(16);
   folder.rewindDirectory();
   for (HalFile file = folder.openNextFile(); file; file = folder.openNextFile()) {
     const bool regular = !file.isDirectory() && file.getName(name.get(), NAME_BUFFER_SIZE) > 0 && name[0] != '.';
@@ -159,7 +168,6 @@ std::vector<Entry> list() {
     const auto place = std::upper_bound(found.begin(), found.end(), entry,
                                         [](const Entry& a, const Entry& b) { return a.added >= b.added; });
     if (found.size() == MAX_LISTED && place == found.end()) continue;
-    if (found.capacity() == 0) found.reserve(16);
     found.insert(place, std::move(entry));
     if (found.size() > MAX_LISTED) found.pop_back();
   }
@@ -233,8 +241,9 @@ void sendArchives(const size_t maxRequests, const std::function<bool()>& shouldS
     const int status =
         pluginhttp::request(nullptr, account.server + "/api/bookmarks/" + entry->id, "PATCH", R"({"is_archived":true})",
                             headers, response, MAX_ARCHIVE_RESPONSE, nullptr, shouldStop, timeoutMs);
-    // 404: deleted in Readeck meanwhile, so there is nothing left to keep it for.
-    if (status != 404 && (status < 200 || status >= 300)) {
+    // Deleted in Readeck meanwhile: there is nothing left to keep it for.
+    const bool gone = status == 404 && saysNotFound(response);
+    if (!gone && (status < 200 || status >= 300)) {
       LOG_ERR("ART", "Archive not accepted (%d); trying again at the next connection", status);
       break;
     }

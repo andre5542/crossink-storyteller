@@ -71,9 +71,10 @@ bool savePluginConfig(const std::string& dir, const std::string& server) {
   const std::string path = dir + "/config.json";
   JsonDocument config;
   std::string raw;
-  if (Storage.exists(path.c_str()) && Storage.readFileToString("RDK", path, MAX_CONFIG_BYTES, raw) &&
-      (deserializeJson(config, raw) != DeserializationError::Ok || !config.is<JsonObject>()))
-    config.clear();
+  if (Storage.exists(path.c_str())) {
+    if (!Storage.readFileToString("RDK", path, MAX_CONFIG_BYTES, raw)) return false;  // its settings would be lost
+    if (deserializeJson(config, raw) != DeserializationError::Ok || !config.is<JsonObject>()) config.clear();
+  }
   config["server"] = server;
   for (const char* key : {"auto_labels", "ignore_labels", "exclude_labels"})
     if (config[key].isNull()) config[key] = "";
