@@ -31,7 +31,7 @@ TEST(LibraryFormat, StructSizesAreFrozen) {
   EXPECT_EQ(sizeof(ClixRecord), 128u);
   EXPECT_EQ(sizeof(ClixFolderHeader), 1u);
   // Version 10 excludes generated reports without changing the layout.
-  EXPECT_EQ(CLIX_FORMAT_VERSION, 10u);
+  EXPECT_EQ(CLIX_FORMAT_VERSION, 11u);
 }
 
 TEST(LibraryFormat, RecordsTileSectorsExactly) {

@@ -24,9 +24,10 @@ constexpr int16_t COVER_CELL_INSET = 6;
 CoverGridHomeUi::CoverGridHomeUi(GfxRenderer& renderer)
     : UiAppHost(renderer), coverCache(renderer), renderer(renderer) {}
 
-void CoverGridHomeUi::begin(const std::vector<RecentBook>& recent, bool plugins, bool continuing,
+void CoverGridHomeUi::begin(const std::vector<RecentBook>& recent, bool articles, bool plugins, bool continuing,
                             float featuredProgress) {
   books = &recent;
+  hasArticles = articles;
   hasPlugins = plugins;
   if (!recent.empty()) coverCache.begin();
   reset();
@@ -251,16 +252,15 @@ void CoverGridHomeUi::drawGrid(UiScreen& screen) {
 }
 
 void CoverGridHomeUi::drawTabs(UiScreen& screen, fui::Rect rect) {
-  static constexpr const freeink::Icon* ICONS[] = {&icon_folder_32, &icon_landmark_32, &icon_puzzle_32,
-                                                   &icon_lyra_transfer_32, &icon_lyra_settings_32};
-  int count = 0;
-  for (int i = 0; i < 5; ++i) {
-    if (i == 2 && !hasPlugins) continue;
-    auto& tab = tabItems[count];
-    tab.value = books->size() + count;
+  static constexpr const freeink::Icon* ICONS[] = {&icon_folder_32, &icon_landmark_32,      &icon_file_text_32,
+                                                   &icon_puzzle_32, &icon_lyra_transfer_32, &icon_lyra_settings_32};
+  static_assert(sizeof(ICONS) / sizeof(ICONS[0]) == static_cast<size_t>(Tab::Count));
+  const int count = tabCount(hasArticles, hasPlugins);
+  for (int i = 0; i < count; ++i) {
+    auto& tab = tabItems[i];
+    tab.value = books->size() + i;
     tab.selected = selected == tab.value;
     tab.label = nullptr;
-    ++count;
   }
   tabs.tabs = tabItems.data();
   tabs.count = count;
@@ -272,7 +272,8 @@ void CoverGridHomeUi::drawTabs(UiScreen& screen, fui::Rect rect) {
   tabs.iconPainter = [](fui::DrawTarget&, fui::Rect iconRect, const fui::TabItem& tab, uint8_t, void* user) {
     const auto& self = *static_cast<CoverGridHomeUi*>(user);
     const int index = tab.value - static_cast<int>(self.books->size());
-    const int icon = !self.hasPlugins && index >= 2 ? index + 1 : index;
+    const auto icon = static_cast<size_t>(tabAt(index, self.hasArticles, self.hasPlugins));
+    if (icon >= static_cast<size_t>(Tab::Count)) return false;
     drawLucideIcon(self.renderer, *ICONS[icon], iconRect.x, iconRect.y);
     return true;
   };

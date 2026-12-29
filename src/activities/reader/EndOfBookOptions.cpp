@@ -9,6 +9,7 @@
 
 #include "CrossPointSettings.h"
 #include "ReaderUtils.h"
+#include "articles/Articles.h"
 #include "components/UITheme.h"
 #include "components/UIThemeTokens.h"
 #include "components/UiAppHelpers.h"
@@ -36,12 +37,15 @@ void EndOfBookOptions::loadOnce(const std::string& currentBookPath) {
     return;
   }
   folder = FsHelpers::extractFolderPath(currentBookPath);
-  names = NextBookFinder::findNextBooks(currentBookPath, MAX_SUGGESTIONS);
+  isArticle = articles::isArticlePath(currentBookPath);
+  names = isArticle ? articles::namesAfter(currentBookPath, MAX_SUGGESTIONS)
+                    : NextBookFinder::findNextBooks(currentBookPath, MAX_SUGGESTIONS);
   selector.store(0, std::memory_order_relaxed);
-  if (!names.empty()) {
-    rowLabels.reserve(names.size() + 1);
+  if (!names.empty() || isArticle) {
+    rowLabels.reserve(names.size() + 2);
+    if (isArticle) rowLabels.emplace_back(tr(STR_ARTICLE_ARCHIVE_ACTION));
     std::transform(names.begin(), names.end(), std::back_inserter(rowLabels), displayName);
-    rowLabels.emplace_back(tr(STR_HOME));
+    rowLabels.emplace_back(isArticle ? tr(STR_ARTICLES) : tr(STR_HOME));
     rowCount = static_cast<uint16_t>(rowLabels.size());
     for (uint16_t index = 0; index < rowCount; ++index) {
       rowItems[index].label = rowLabels[index].c_str();
@@ -60,7 +64,14 @@ void EndOfBookOptions::loadOnce(const std::string& currentBookPath) {
 
 bool EndOfBookOptions::loaded() const { return isLoaded.load(std::memory_order_acquire); }
 
-bool EndOfBookOptions::menuActive() const { return loaded() && !names.empty(); }
+bool EndOfBookOptions::menuActive() const { return loaded() && (isArticle || !names.empty()); }
+
+EndOfBookOptions::Action EndOfBookOptions::actionFor(int row, std::string* openPath) const {
+  if (isArticle && row-- == 0) return Action::Archive;
+  if (row >= static_cast<int>(names.size())) return Action::GoHome;  // the last row
+  if (openPath) *openPath = fullPath(static_cast<size_t>(row));
+  return Action::OpenBook;
+}
 
 std::string EndOfBookOptions::fullPath(const size_t index) const {
   if (index >= names.size()) {
@@ -71,7 +82,7 @@ std::string EndOfBookOptions::fullPath(const size_t index) const {
 
 void EndOfBookOptions::onRowEvent(const fui::ActionEvent& event, void* user) {
   auto* self = static_cast<EndOfBookOptions*>(user);
-  if (event.value < 0 || event.value > static_cast<int16_t>(self->names.size())) return;
+  if (event.value < 0 || event.value >= static_cast<int16_t>(self->rowCount)) return;
   self->selector.store(event.value, std::memory_order_relaxed);
   // The tapped row leaves this screen (open book or home); a lingering flash
   // would gray an unrelated element on the next render.
@@ -85,15 +96,8 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
     const fui::InputSnapshot snap = touchSnapshotFrom(input);
     if (snap.touchPressed || snap.touchReleased) {
       const auto event = app.route(snap);
-      if (event.action == ACTION_ROW && event.value >= 0 && event.value <= static_cast<int16_t>(names.size())) {
-        const auto tappedRow = static_cast<size_t>(event.value);
-        if (tappedRow < names.size()) {
-          if (openPath) {
-            *openPath = fullPath(tappedRow);
-          }
-          return Action::OpenBook;
-        }
-        return Action::GoHome;  // "Home" row tapped
+      if (event.action == ACTION_ROW && event.value >= 0 && event.value < static_cast<int16_t>(rowCount)) {
+        return actionFor(event.value, openPath);
       }
       if (app.invalidated()) {
         return Action::Redraw;
@@ -103,13 +107,7 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
 
   const int selectedIndex = selector.load(std::memory_order_relaxed);
   if (input.wasReleased(MappedInputManager::Button::Confirm)) {
-    if (selectedIndex < static_cast<int>(names.size())) {
-      if (openPath) {
-        *openPath = fullPath(selectedIndex);
-      }
-      return Action::OpenBook;
-    }
-    return Action::GoHome;  // "Home" entry selected
+    return actionFor(selectedIndex, openPath);
   }
 
   // Short-press Back returns to the last page; a long press falls through to the
@@ -119,7 +117,7 @@ EndOfBookOptions::Action EndOfBookOptions::handleMenuInput(const MappedInputMana
   }
 
   // Suggestions are a menu: use spatial directions rather than reader page-turn actions.
-  const int itemCount = static_cast<int>(names.size()) + 1;  // + "Home" entry
+  const int itemCount = rowCount;
   if (input.wasReleased(MappedInputManager::Button::Up) || input.wasReleased(MappedInputManager::Button::Left)) {
     selector.store(ButtonNavigator::previousIndex(selectedIndex, itemCount),
                    std::memory_order_relaxed);  // wraps to the bottom
@@ -181,8 +179,9 @@ void EndOfBookOptions::render(GfxRenderer& renderer, const MappedInputManager& i
   const int titleY = safe.y + safe.height / 8;
   const int subtitleY = titleY + renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing;
 
-  UITheme::drawCenteredText(renderer, safe, UI_12_FONT_ID, titleY, tr(STR_END_OF_BOOK), true, EpdFontFamily::BOLD);
-  UITheme::drawCenteredText(renderer, safe, UI_10_FONT_ID, subtitleY, tr(STR_EOB_CONTINUE_WITH));
+  UITheme::drawCenteredText(renderer, safe, UI_12_FONT_ID, titleY,
+                            isArticle ? tr(STR_ARTICLE_END) : tr(STR_END_OF_BOOK), true, EpdFontFamily::BOLD);
+  if (!isArticle) UITheme::drawCenteredText(renderer, safe, UI_10_FONT_ID, subtitleY, tr(STR_EOB_CONTINUE_WITH));
 
   // The list renders through the FreeInkApp so its rows register touch hit rects. The
   // orientation can have changed since construction (reader menu rotate), so re-derive

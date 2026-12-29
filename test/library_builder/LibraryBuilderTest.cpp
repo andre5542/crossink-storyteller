@@ -1783,6 +1783,7 @@ TEST_F(LibraryBuilderTest, PreviousResourceScanPolicyReconcilesWithoutDeletingSo
 TEST_F(LibraryBuilderTest, ResourcePolicyHandlesRootAliasesAndExplicitSubroots) {
   for (const char* prefix : {"/", "", "./", "/./", "//", "././"}) {
     EXPECT_TRUE(isLibraryResourceDirectory(std::string(prefix) + "FoNtS/nested"));
+    EXPECT_TRUE(isLibraryResourceDirectory(std::string(prefix) + "Readeck/Saved article.epub"));
     EXPECT_FALSE(isLibraryResourceDirectory(std::string(prefix) + "Books/fonts"));
     EXPECT_FALSE(isLibraryResourceDirectory(std::string(prefix) + "fonts-archive"));
   }
