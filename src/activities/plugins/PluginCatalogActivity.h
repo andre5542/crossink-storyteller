@@ -56,6 +56,12 @@ class PluginCatalogActivity final : public CatalogActivity {
   void openReadeckCatalog();
   void leaveToArticles();
   void showNotSignedIn();
+  void wifiSelectionCancelled() override;
+  // Readeck's lists tell which articles are on the reader, and open those.
+  void markArticlesOnReader();
+  std::string articleOnReader(const Item& item) const;
+  void openArticle(const std::string& path);
+  std::string downloadedArticle;  // what State::DONE offers to open
   std::string previousPageLabel, nextPageLabel;
   enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download };
   Work pendingWork = Work::None;

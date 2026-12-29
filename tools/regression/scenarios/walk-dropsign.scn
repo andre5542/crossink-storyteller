@@ -15,18 +15,21 @@ shot 02-E
 key ENTER
 sleep 0.6
 shot 03-E
+key ENTER
+sleep 0.6
+shot 04-E
 screen Sign In 40
-shot 04-wSign_In
+shot 05-wSign_In
 key ENTER
 sleep 0.6
-shot 05-E
+shot 06-E
 sleep 6
-shot 06-s6
+shot 07-s6
 key ENTER
 sleep 0.6
-shot 07-E
+shot 08-E
 sleep 6
-shot 08-s6
+shot 09-s6
 key BACK
 sleep 0.6
-shot 09-B
+shot 10-B

@@ -7,10 +7,12 @@
 #include <algorithm>
 
 #include "Articles.h"
+#include "CrossPointState.h"
 #include "SilentRestart.h"
 #include "activities/ActivityManager.h"
 #include "activities/articles/ReadeckSignInActivity.h"
 #include "activities/plugins/PluginCatalogActivity.h"
+#include "util/StringUtils.h"
 
 bool PluginCatalogActivity::isReadeck() const { return !manifestPath.empty() && pickerReturnName == articles::PLUGIN; }
 
@@ -53,4 +55,36 @@ void PluginCatalogActivity::showNotSignedIn() {
   }
   state = State::NO_TOKEN;
   requestUpdate();
+}
+
+// Backing out of the network list is a choice, not a failure to report.
+void PluginCatalogActivity::wifiSelectionCancelled() {
+  if (forArticles)
+    leaveToArticles();
+  else
+    CatalogActivity::wifiSelectionCancelled();
+}
+
+// Where this article would be saved, when that very article is there already.
+std::string PluginCatalogActivity::articleOnReader(const Item& item) const {
+  std::string path = downloadDir() + '/' + StringUtils::sanitizeFilename(substituted(manifest.filenameTpl, &item));
+  if (!articles::isOnReader(path, item.id)) path.clear();
+  return path;
+}
+
+void PluginCatalogActivity::markArticlesOnReader() {
+  for (size_t i = 0; i < itemCount; ++i) items[i].status = articleOnReader(items[i]).empty() ? "" : tr(STR_DOWNLOADED);
+}
+
+// Leaves the network boot straight into the reader, as a Storyteller book does.
+void PluginCatalogActivity::openArticle(const std::string& path) {
+#ifdef SIMULATOR
+  activityManager.goToReader(path, true);
+#else
+  APP_STATE.openEpubPath = path;
+  if (!APP_STATE.saveToFile() || !silentRestartToReader()) {
+    LOG_ERR("PCAT", "Cannot reopen into %s", path.c_str());
+    leaveToArticles();
+  }
+#endif
 }
