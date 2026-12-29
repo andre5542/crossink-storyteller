@@ -20,7 +20,9 @@ sleep 1
 key BACK
 screen Check these.*Sign In 6
 key ENTER
-screen Unread.*Favorites 60
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key BACK
+screen Unread.*Favorites 40
 key ENTER
 screen Loading 10
 sleep 1

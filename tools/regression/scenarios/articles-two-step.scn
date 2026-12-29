@@ -16,5 +16,7 @@ key ENTER
 screen Same as Storyteller.*Sign In 40
 key ENTER
 screen WXYZ-2345 40
-screen Unread.*Favorites 60
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key BACK
+screen Unread.*Favorites 40
 sd-file /plugins/readeck/token.json "access_token"

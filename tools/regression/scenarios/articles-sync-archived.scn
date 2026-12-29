@@ -1,0 +1,42 @@
+# With "Remove archived articles" on, Sync first sends what waits here (how far
+# the article just closed was read), then removes the one that was archived in
+# Readeck itself. The other one stays.
+@tags gate
+@readeck --signed-in --tags x3 --archived 1
+@article Ab3dEfGh1jkLmN Why paper still wins
+@article Bc4eFgHi2klMnO A short history of the bicycle bell
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync.*Download articles.*A short history of the bicycle bell.*Why paper still wins 20
+key DOWN
+key ENTER
+screen It.*starts.*with.*a.*small.*habit 40
+sleep 2
+key DOWN
+sleep 3
+key BACK
+screen Download articles.*bicycle bell.*% \| Why paper still wins 30
+sd-file /plugins/readeck/events.jsonl reader\.exit.*Why paper still wins
+key UP x3
+screen Hold Select to change what Sync does
+key ENTER 1200
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Sync now.*OFF \| Remove archived articles.*OFF \| Tag: x3 40
+key UP
+key ENTER
+screen ON \| Remove archived articles
+key UP
+key ENTER
+screen Synced.*Removed from this reader: 1 60
+shot removed
+sd-no-file /plugins/readeck/events.jsonl
+sd-no-file /Readeck/Why paper still wins.epub
+sd-no-file /Readeck/Why paper still wins.epub.meta.json
+key BACK
+screen Sync.*Choose which tags.*A short history of the bicycle bell 30
+screen-not paper still wins

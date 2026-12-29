@@ -227,6 +227,29 @@ static std::string eventBook(const Var* vars, const size_t varCount) {
   return {};
 }
 
+bool hasQueuedFor(const std::string& book) {
+  std::lock_guard<std::mutex> guard(outboxMutex);
+  for (const auto& sub : subscribers) {
+    if (sub.name[0] == '\0') continue;
+    const std::string outbox = outboxPath(sub);
+    if (!Storage.exists(outbox.c_str())) continue;
+    std::string raw;
+    // Unreadable now: something may wait in it.
+    if (!Storage.readFileToString("PEVT", outbox, MAX_OUTBOX_BYTES + MAX_EVENT_LINE, raw)) return true;
+    for (size_t start = 0; start < raw.size();) {
+      size_t end = raw.find('\n', start);
+      if (end == std::string::npos) end = raw.size();
+      JsonDocument line;
+      if (deserializeJson(line, raw.data() + start, end - start) == DeserializationError::Ok) {
+        const JsonVariantConst vars = line["vars"];
+        if (vars["book"] == book || vars["path"] == book) return true;
+      }
+      start = end + 1;
+    }
+  }
+  return false;
+}
+
 void emit(const Event e, const Var* vars, const size_t varCount) {
   if (!anySubscriber(e)) return;
 

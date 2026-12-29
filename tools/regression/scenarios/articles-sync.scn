@@ -1,0 +1,37 @@
+# Home > Articles > Sync, the first time: it asks which tags to download, then
+# fetches the unread articles that have one, naming each and counting them. The
+# choice is the plugin's own setting. Next time, one press does it all.
+@tags gate
+@readeck --signed-in --tags x3,recipes
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files.*Library.*Articles.*Plugins
+key DOWN x2
+key ENTER
+screen Hold Select to change what Sync does.*Sync.*Choose which tags to download.*Download articles.*No articles on this reader 20
+shot first-visit
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Sync downloads the.*tags you turn on.*Sync now.*OFF \| Remove archived articles.*OFF \| Tag: recipes.*OFF \| Tag: x3 40
+key DOWN
+key ENTER
+screen OFF \| Tag: recipes.*ON \| Tag: x3
+shot options
+key UP x3
+key ENTER
+screen Synced.*Downloaded: 2 60
+shot synced
+sd-file /plugins/readeck/config.json "auto_labels": ?"x3"
+sd-file /.crosspoint/article-sync.json "remove_archived": ?false
+sd-file /Readeck/Why paper still wins.epub.meta.json Ab3dEfGh1jkLmN
+key BACK
+screen Sync.*Downloads x3.*Download articles.*Why paper still wins|Sync.*Downloads x3.*Download articles.*bicycle bell 30
+screen-not No articles on this reader
+shot list
+key UP x2
+key ENTER
+screen Synced.*Nothing new 60
+key ENTER
+screen Hold Select to archive 20

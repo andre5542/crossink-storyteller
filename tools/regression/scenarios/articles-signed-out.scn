@@ -2,7 +2,7 @@
 # again goes on to the lists. When Readeck stops answering, the error says that.
 @tags gate
 @storyteller
-@readeck --signed-in --revoked --quiet-after 9
+@readeck --signed-in --revoked --quiet-after 10
 @article Ab3dEfGh1jkLmN Why paper still wins
 @timeout 160
 screen What's New 30
@@ -18,7 +18,9 @@ key ENTER
 screen no longer accepts.*Sign in again.*Same as Storyteller.*Sign In 40
 shot sign-in-again
 key ENTER
-screen Unread.*Favorites 60
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key BACK
+screen Unread.*Favorites 40
 key ENTER
 key BACK
 key ENTER

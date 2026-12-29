@@ -46,6 +46,9 @@
 // reader can be looked at afterwards without a serial cable.
 void appendDownloadLog(const char* format, ...) __attribute__((format(printf, 1, 2)));
 
+// Reads the archive's directory, at its end, so a file cut short fails.
+bool isEpubArchive(const std::string& path);
+
 class OpdsDownloadQueue {
  public:
   // Heap stack of the worker, allocated for each run.

@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <FontCacheManager.h>
 #include <FreeInkUIIcon.h>
+#include <FsHelpers.h>
 #include <Logging.h>
 #include <Memory.h>
 #include <WiFi.h>
@@ -14,6 +15,8 @@
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/icons/listIcons.h"
+#include "network/DownloadFailureText.h"
+#include "storyteller/OpdsDownloadQueue.h"
 
 void CatalogActivity::onEnter() {
   UiListActivity::onEnter();
@@ -161,6 +164,7 @@ void CatalogActivity::beginDownload(const std::string& title) {
   statusMessage = title;
   downloadProgress = downloadTotal = 0;
   cancelDownload = goHomeAfterCancel = false;
+  failureText.clear();
   requestUpdate(true);
 }
 
@@ -211,6 +215,7 @@ HttpDownloader::DownloadError CatalogActivity::downloadFile(const std::string& u
   const uint32_t minMaxAlloc = transport == HttpDownloader::Transport::WOLFSSL ? 20000 : 32 * 1024;
   if (ESP.getFreeHeap() < minFreeHeap || ESP.getMaxAllocHeap() < minMaxAlloc) {
     LOG_ERR("CAT", "Low heap for download (%u free, %u max block)", ESP.getFreeHeap(), ESP.getMaxAllocHeap());
+    failureText = tr(STR_DOWNLOAD_FAILED_MEMORY);
     return HttpDownloader::HTTP_ERROR;
   }
   HttpDownloader::DownloadOptions options;
@@ -218,13 +223,31 @@ HttpDownloader::DownloadError CatalogActivity::downloadFile(const std::string& u
   options.stageAsPart = true;
   options.checkFreeSpace = true;
   options.headers = &headers;
+  HttpDownloader::FailureInfo failure;
+  options.failure = &failure;
+  if (FsHelpers::hasEpubExtension(dest)) {
+    options.validate = isEpubArchive;
+    options.replayIgnoredRange = true;
+  }
   options.shouldCancel = [this] {
     onDownloadProgress(downloadProgress, downloadTotal);
     return cancelDownload;
   };
-  return HttpDownloader::downloadToFile(
+  const auto result = HttpDownloader::downloadToFile(
       url, dest, [this](size_t downloaded, size_t total) { onDownloadProgress(downloaded, total); }, &cancelDownload,
       user, password, options);
+  failureText.clear();
+  if (result != HttpDownloader::OK && result != HttpDownloader::ABORTED && result != HttpDownloader::UNAUTHORIZED) {
+    failureText = downloadFailureText(result, failure);
+    // Kept on the card for a look afterwards, with the book downloads.
+    appendDownloadLog("catalog %s: error %d, HTTP %d, %s at %u of %u B, card fails %u (err 0x%02X), rssi %d, free %u",
+                      statusMessage.c_str(), static_cast<int>(result), failure.status,
+                      result == HttpDownloader::FILE_ERROR ? HttpDownloader::lastFileErrorStep() : "transfer",
+                      static_cast<unsigned>(failure.received), static_cast<unsigned>(failure.total),
+                      static_cast<unsigned>(failure.cardWriteFailures), static_cast<unsigned>(failure.cardErrorCode),
+                      WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0, static_cast<unsigned>(ESP.getFreeHeap()));
+  }
+  return result;
 }
 
 void CatalogActivity::finishDownload(const HttpDownloader::DownloadError result) {
@@ -235,6 +258,7 @@ void CatalogActivity::finishDownload(const HttpDownloader::DownloadError result)
   } else {
     LOG_ERR("CAT", "Download failed: %d", static_cast<int>(result));
     fail(StrId::STR_DOWNLOAD_FAILED);
+    if (!failureText.empty()) errorMessage = failureText;
   }
 }
 
@@ -245,11 +269,12 @@ void CatalogActivity::screenHeader(UiScreen& screen, const char* title) {
                       search ? ACTION_SEARCH : freeink::ui::NO_ACTION);
 }
 
-bool CatalogActivity::buildStatusScreen(UiScreen& screen, const bool boldError, const bool showDownloadTotal) {
+bool CatalogActivity::buildStatusScreen(UiScreen& screen, const bool boldError) {
   switch (state) {
     case State::DOWNLOADING:
-      catalogDownloadScreen(screen, statusMessage.c_str(), downloadProgress, showDownloadTotal ? downloadTotal : 0,
-                            mappedInput.hasTouch() ? ACTION_CANCEL : freeink::ui::NO_ACTION);
+      catalogDownloadScreen(screen, statusMessage.c_str(), downloadProgress, downloadTotal,
+                            mappedInput.hasTouch() ? ACTION_CANCEL : freeink::ui::NO_ACTION,
+                            downloadHeading.empty() ? nullptr : downloadHeading.c_str());
       break;
     case State::ERROR:
       if (mappedInput.hasTouch()) {

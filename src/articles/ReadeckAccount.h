@@ -38,6 +38,10 @@ struct DeviceCode {
   uint32_t lifetimeMs = 300000;
 };
 
+// The plugin's "download these tags" setting, comma-separated. Its web page
+// shows and changes the same one.
+bool saveAutoLabels(const std::string& labels);
+
 // Overwrites a password's memory before letting it go.
 void wipe(std::string& secret);
 
