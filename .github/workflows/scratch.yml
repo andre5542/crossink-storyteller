@@ -126,7 +126,7 @@ jobs:
           cache-scope: native-tests
       - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
   cppcheck:
-    if: false
+    if: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
