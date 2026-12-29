@@ -688,6 +688,7 @@ void PluginCatalogActivity::confirmUninstallPlugin(const int pickerIndex) {
 void PluginCatalogActivity::enterCatalog() {
   state = State::CHECK_WIFI;
   resetBrowse();
+  readeckArchivesTried = false;
   errorMessage.clear();
   statusMessage = tr(STR_CHECKING_WIFI);
   session = makeUniqueNoThrow<freeink::SecureHttpClient>();
@@ -1199,6 +1200,7 @@ void PluginCatalogActivity::pollAuthNow() {
 }
 
 void PluginCatalogActivity::downloadItemNow(const int itemIndex) {
+  downloadedArticle.clear();
   // Own only the selected item's metadata while TLS needs the catalog's heap.
   Item item;
   {
