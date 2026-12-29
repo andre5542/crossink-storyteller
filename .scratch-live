@@ -30,9 +30,10 @@ for i in range(120):
     if json.loads(d)["state"] != 2: break
     time.sleep(1)
 r = []
-for i in range(2):
+time.sleep(6)
+for i in range(3):
     s, h, d = req("GET", "/api/bookmarks/" + big + "/article.epub", None, A); r.append((h.get("etag"), h.get("last-modified"), d if isinstance(d, bytes) else d.encode("latin1"))); time.sleep(3)
-print("TWICE", [(a, b, len(c)) for a, b, c in r], "bytes that differ", sum(x != y for x, y in zip(r[0][2], r[1][2])))
+print("TWICE", [(a, b, len(c)) for a, b, c in r], "bytes that differ", sum(x != y for x, y in zip(r[1][2], r[2][2])))
 print([(b["title"], b["state"], b.get("has_article"), b["is_archived"]) for b in l])
 json.dump(A, open("/tmp/auth.json", "w"))
 PY

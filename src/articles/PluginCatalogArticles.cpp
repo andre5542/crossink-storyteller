@@ -3,6 +3,7 @@
 
 #include <Logging.h>
 #include <Memory.h>
+#include <SecureHttpClient.h>
 
 #include <algorithm>
 
