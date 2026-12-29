@@ -63,8 +63,10 @@ void ArticlesActivity::reload() {
     std::string note = std::move(waitingNote);
     if (note.empty()) {
       const auto options = articles::loadSyncOptions();
-      if (options.tags.empty()) {
+      if (options.empty() || !options.chosen) {
         note = tr(STR_ARTICLES_SYNC_CHOOSE_NOTE);
+      } else if (options.tags.empty()) {
+        note = tr(STR_ARTICLES_SYNC_REMOVES_NOTE);
       } else {
         std::string tags;
         for (const auto& tag : options.tags) tags += (tags.empty() ? "" : ", ") + tag;

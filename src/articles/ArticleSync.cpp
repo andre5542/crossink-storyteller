@@ -175,6 +175,8 @@ Answer findDownloads(const SyncRequests& requests, const SyncOptions& options, s
   more = false;
   Account account;
   if (!loadAccount(account)) return Answer::SignedOut;
+  if (options.tags.empty())  // nothing to look for, but does Readeck answer?
+    return fetchList(requests, account, "/api/bookmarks?limit=1", "title", [](JsonListParser::Row&) {});
   const auto onCard = articlesOnCard();
   // Tags the plugin's page says to leave out, ready for the address.
   const std::string leaveOut = pluginSetting("exclude_labels");
