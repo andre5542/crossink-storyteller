@@ -1,0 +1,47 @@
+# A wrong Readeck address: the form says whether nothing answers there or
+# something else does, and goes back to the address. No password is sent.
+@tags gate
+@storyteller
+@readeck
+@timeout 160
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sign in to Readeck.*To download 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Same as Storyteller.*Sign In 40
+key UP x3
+key ENTER
+screen Readeck address.*OK 10
+key DOWN x4
+key RIGHT x2
+key ENTER
+key RIGHT
+key ENTER
+key RIGHT x2
+key ENTER
+screen http://127\.0\.0\.1:8000/\. .*Sign In 10
+key ENTER
+screen is not a.*Readeck that can sign in 20
+shot not-readeck
+key ENTER
+screen Readeck address.*OK 10
+key DOWN x3
+key LEFT
+key ENTER
+sleep 0.5
+key ENTER
+sleep 0.5
+key ENTER
+sleep 0.5
+key DOWN
+key ENTER
+screen http://127\.0\.0\.1:800 .*Sign In 10
+key ENTER
+screen Nothing answers 40
+shot nothing-answers
+expect-no secret

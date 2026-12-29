@@ -670,9 +670,6 @@ def seed_event_plugin(sd: Path, events: list) -> None:
         for name, _, key in (event.partition("?") for event in events)}}))
 
 
-ARTICLE_EPUB = FIXTURE_BOOKS / "test_mixed_images.epub"
-
-
 def seed_readeck_plugin(sd: Path, signed_in: bool) -> None:
     plugin = sd / "plugins" / "readeck"
     shutil.copytree(HERE / "fixtures" / "readeck-plugin", plugin)
@@ -684,15 +681,19 @@ def seed_readeck_plugin(sd: Path, signed_in: bool) -> None:
 def seed_articles(sd: Path, articles: list) -> None:
     folder = sd / "Readeck"
     folder.mkdir()
-    for bookmark, title in articles:
-        shutil.copyfile(ARTICLE_EPUB, folder / f"{title}.epub")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from mock_readeck_server import article_epub
+
+    for hours_ago, (bookmark, title) in enumerate(reversed(articles), 1):
+        path = folder / f"{title}.epub"
+        path.write_bytes(article_epub(title, "Example Weekly"))
         (folder / f"{title}.epub.meta.json").write_text(json.dumps({"readeck_id": bookmark}))
-        time.sleep(2.1)  # FAT dates count in steps of two seconds
+        os.utime(path, (time.time() - hours_ago * 3600,) * 2)
 
 
 def start_readeck(args: list, out: Path):
     proc = subprocess.Popen(
-        [sys.executable, str(ROOT / "scripts" / "mock_readeck_server.py"), "--epub", str(ARTICLE_EPUB), *args],
+        [sys.executable, str(ROOT / "scripts" / "mock_readeck_server.py"), *args],
         stdout=(out / "readeck-server.log").open("w"), stderr=subprocess.STDOUT)
     for _ in range(75):
         if proc.poll() is not None:

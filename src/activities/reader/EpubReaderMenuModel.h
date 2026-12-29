@@ -245,8 +245,11 @@ constexpr ReaderDrawerCatalog makeReaderDrawerCatalog(const ReaderDrawerAvailabi
   if (available.hasClippings) location.add(ReaderDrawerCatalogItem::ViewClippings);
   if (available.canUndoSync) location.add(ReaderDrawerCatalogItem::UndoSyncChoice);
   if (available.buttonDevice) {
-    location.add(ReaderDrawerCatalogItem::FetchProgress);
-    location.add(ReaderDrawerCatalogItem::PushProgress);
+    // The sync server has books, not articles: Readeck gets those by itself.
+    if (!available.isArticle) {
+      location.add(ReaderDrawerCatalogItem::FetchProgress);
+      location.add(ReaderDrawerCatalogItem::PushProgress);
+    }
     location.add(ReaderDrawerCatalogItem::NearbyPositionSync);
     location.add(ReaderDrawerCatalogItem::SendNearbyBook);
   }

@@ -1,13 +1,16 @@
 #pragma once
 #include <I18n.h>
 
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "PluginCatalogPaging.h"
 #include "activities/CatalogActivity.h"
+#include "articles/StopOnBack.h"
 #include "components/OptionPopup.h"
 #include "network/HttpDownloader.h"
 #include "util/PluginHttp.h"
@@ -56,6 +59,9 @@ class PluginCatalogActivity final : public CatalogActivity {
   void openReadeckCatalog();
   void leaveToArticles();
   void showNotSignedIn();
+  void wifiSelectionCancelled() override;
+  void openArticle(const std::string& path);
+  std::string downloadedArticle;  // what State::DONE offers to open
   std::string previousPageLabel, nextPageLabel;
   enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download };
   Work pendingWork = Work::None;
@@ -170,7 +176,8 @@ class PluginCatalogActivity final : public CatalogActivity {
   pluginhttp::Headers config;  // {cfg.KEY} values
   int page = 1;
   bool hasMore = false;
-  int currentList = -1;  // index into manifest.browseLists; -1 = none/default
+  int currentList = -1;     // index into manifest.browseLists; -1 = none/default
+  int pickerSelection = 0;  // the list opened last
   std::string searchQuery;
   bool searchActive = false;
   // Reuse browse TLS; release in the picker and before a single-file download.
@@ -238,6 +245,17 @@ class PluginCatalogActivity final : public CatalogActivity {
   // Copies `headers` with `substituted()` applied to each value.
   pluginhttp::Headers substitutedHeaders(const pluginhttp::Headers& headers, const Item* item) const;
   void fetchPage(int newPage);
+  // Readeck's lists tell which articles are on the reader, and open those.
+  void markArticlesOnReader();
+  std::string articleOnReader(const Item& item) const;
+  // Tells Readeck about queued archives, once a visit. False when Back ended it.
+  bool sendReadeckArchives();
+  bool readeckArchivesTried = false;
+  // Back ends a wait for Readeck; null for the other plugins.
+  std::optional<articles::StopOnBack> readeckWait;
+  std::function<bool()> readeckStop();
+  // Nothing came back: says so, or leaves when Back ended the wait.
+  void failBrowse();
   // Read installed versions once per page, outside the render path.
   void computeInstallStatus();
   bool parseXmlList();

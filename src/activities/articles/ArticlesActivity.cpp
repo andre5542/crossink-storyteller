@@ -62,9 +62,9 @@ void ArticlesActivity::reload() {
     headNote = text;
   } else if (setup == articles::Setup::NoPlugin) {
     headNote = tr(STR_ARTICLES_NEED_PLUGIN_HINT);
-  } else if (!rows.empty()) {
-    headNote = tr(STR_ARTICLES_HOLD_HINT);
-  } else if (setup == articles::Setup::Ready) {
+  } else if (setup == articles::Setup::NotSignedIn) {
+    headNote = tr(STR_ARTICLES_SIGN_IN_NOTE);
+  } else if (rows.empty()) {
     headNote = tr(STR_ARTICLES_NONE);
   }
 }
@@ -97,12 +97,20 @@ void ArticlesActivity::provideRow(void* user, const uint16_t index, fui::ListIte
   item.label = row.title.c_str();
   if (row.progress != PROGRESS_UNREAD) {
     snprintf(self.progressText, sizeof(self.progressText), "%d%%", row.progress);
-    item.value = self.progressText;
+    item.value = row.progress >= 100 ? tr(STR_ARTICLES_FINISHED) : self.progressText;
   }
 }
 
 void ArticlesActivity::buildScreen(UiScreen& screen) {
   catalogScreenHeader(screen, renderer, mappedInput, target, tr(STR_ARTICLES));
+  if (!rows.empty()) {
+    fui::TextStyle hint = screen.theme().smallText;
+    hint.align = fui::TextAlign::Center;
+    const int16_t gap = screen.theme().spaceMd;  // clear of the button hints
+    const auto line = static_cast<int16_t>(screen.target().lineHeight(hint.font) + gap);
+    screen.target().text(screen.takeBottom(line, screen.theme().spaceSm).inset(fui::Insets{0, 0, gap, 0}),
+                         tr(STR_ARTICLES_HOLD_HINT), hint);
+  }
   fui::ListProps props;
   props.rowProvider = &ArticlesActivity::provideRow;
   props.rowProviderCtx = this;

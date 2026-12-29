@@ -8,6 +8,8 @@
 
 #include "MappedInputManager.h"
 #include "activities/util/KeyboardEntryActivity.h"
+#include "articles/Articles.h"
+#include "articles/StopOnBack.h"
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
@@ -27,10 +29,11 @@ void ReadeckSignInActivity::onEnter() {
   username = readeck::storytellerUsername();
   useStorytellerPassword = !readeck::storytellerPassword().empty();
   // Everything is filled in: one press confirms it.
-  showForm(StrId::STR_READECK_SIGN_IN_HINT, server.empty()           ? Row::Address
-                                            : username.empty()       ? Row::Username
-                                            : useStorytellerPassword ? Row::SignIn
-                                                                     : Row::Password);
+  const StrId message = articles::setup() == articles::Setup::Ready ? StrId::STR_READECK_SIGN_IN_AGAIN : hint();
+  showForm(message, server.empty()           ? Row::Address
+                    : username.empty()       ? Row::Username
+                    : useStorytellerPassword ? Row::SignIn
+                                             : Row::Password);
 }
 
 void ReadeckSignInActivity::onExit() {
@@ -40,6 +43,11 @@ void ReadeckSignInActivity::onExit() {
 
 const std::string& ReadeckSignInActivity::password() const {
   return useStorytellerPassword ? readeck::storytellerPassword() : typedPassword;
+}
+
+StrId ReadeckSignInActivity::hint() const {
+  const bool complete = !server.empty() && !username.empty() && !password().empty();
+  return complete ? StrId::STR_READECK_SIGN_IN_HINT : StrId::STR_READECK_SIGN_IN_FILL;
 }
 
 void ReadeckSignInActivity::showForm(const StrId message, const Row selected) {
@@ -69,12 +77,12 @@ void ReadeckSignInActivity::begin(const Work work) {
     return;
   }
   if (work == Work::SignIn && username.empty()) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::Username);
+    showForm(hint(), Row::Username);
     edit(Row::Username);
     return;
   }
   if (work == Work::SignIn && password().empty()) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::Password);
+    showForm(hint(), Row::Password);
     edit(Row::Password);
     return;
   }
@@ -87,17 +95,24 @@ void ReadeckSignInActivity::begin(const Work work) {
 void ReadeckSignInActivity::run(const Work work) {
   using readeck::Result;
   if (work != Work::CollectToken) requestUpdateAndWait();
+  articles::StopOnBack stop(mappedInput, renderer);
+  const auto shouldStop = [&stop] { return stop.check(); };
   Result result;
   if (work == Work::SignIn) {
-    result = readeck::signIn(server, username, password(), code);
+    result = readeck::signIn(server, username, password(), code, shouldStop);
   } else if (work == Work::RequestCode) {
-    result = readeck::requestCode(server, code);
+    result = readeck::requestCode(server, code, shouldStop);
     if (result == Result::Waiting) result = Result::NeedsCode;
   } else {
-    result = readeck::collectToken(server, code);
+    result = readeck::collectToken(server, code, shouldStop);
   }
 
   RenderLock lock(*this);
+  if (stop.finish() && result != Result::SignedIn) {
+    showForm(hint(), work == Work::SignIn ? Row::SignIn : Row::UseCode);
+    requestUpdate();
+    return;
+  }
   if (work == Work::CollectToken && result == Result::Waiting && millis() - codeStartedMs >= code.lifetimeMs)
     result = Result::Expired;
   switch (result) {
@@ -182,7 +197,7 @@ void ReadeckSignInActivity::edit(const Row row) {
                        : username.empty()   ? Row::Username
                        : password().empty() ? Row::Password
                                             : Row::SignIn;
-      showForm(StrId::STR_READECK_SIGN_IN_HINT, next);
+      showForm(hint(), next);
     }
     requestUpdate();
   });
@@ -217,7 +232,7 @@ bool ReadeckSignInActivity::handleCustomInput() {
 
 void ReadeckSignInActivity::onBackButton() {
   if (state == State::Code) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::SignIn);
+    showForm(hint(), Row::SignIn);
     return;
   }
   ActivityResult cancelled;
@@ -316,7 +331,8 @@ void ReadeckSignInActivity::drawFooter() {
   if (state == State::Code && qrRect.width > 0)
     QrUtils::drawQrCode(renderer, Rect{qrRect.x, qrRect.y, qrRect.width, qrRect.height}, code.addressWithCode);
   const bool form = state == State::Form;
-  const auto labels = mappedInput.mapLabels(state == State::Working ? "" : tr(STR_BACK), form ? tr(STR_SELECT) : "",
-                                            form ? tr(STR_DIR_UP) : "", form ? tr(STR_DIR_DOWN) : "");
+  const auto labels =
+      mappedInput.mapLabels(state == State::Working ? tr(STR_CANCEL) : tr(STR_BACK), form ? tr(STR_SELECT) : "",
+                            form ? tr(STR_DIR_UP) : "", form ? tr(STR_DIR_DOWN) : "");
   GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
 }

@@ -1,7 +1,7 @@
 # First use: the sign-in offers the Storyteller address on Readeck's port, name
 # and password, and one press signs in. Then Readeck's lists open, an article
-# downloads, and Back returns to Articles, where it is on top. Archived and
-# confirmed by Readeck, it leaves the card.
+# downloads and opens, and closing it returns to Articles, where it is on top.
+# Archived and confirmed by Readeck, it leaves the card.
 @tags gate
 @storyteller
 @readeck
@@ -27,19 +27,18 @@ key ENTER
 screen Why paper still wins 40
 shot unread
 key ENTER
-screen Download Complete 60
-key BACK
-screen Why paper still wins
-key BACK
-screen Unread.*Favorites
+screen Download Complete.*Open 60
+shot downloaded
+key ENTER
+screen It.*starts.*with.*a.*small.*habit 40
+sleep 2
 key BACK
 screen Download articles.*Why paper still wins 30
 shot after-download
 key ENTER 1200
-screen Archive this article\? 10
-key DOWN
+screen Archive "Why.*wins"\? 10
 key ENTER
-screen 1 to archive in Readeck 15
+screen 1 waiting for Wi-Fi 15
 key UP
 key ENTER
 wait Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 60

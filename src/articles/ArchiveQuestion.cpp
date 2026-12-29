@@ -11,29 +11,48 @@
 #include "activities/util/ConfirmationActivity.h"
 
 namespace articles {
+namespace {
+
+// Enough to recognise the article; the whole of a long title fills the dialog.
+std::string shortTitle(std::string title) {
+  constexpr size_t MAX_CHARS = 60;
+  size_t chars = 0;
+  for (size_t i = 0; i < title.size(); ++i) {
+    if ((static_cast<unsigned char>(title[i]) & 0xC0) == 0x80) continue;  // inside a character
+    if (++chars > MAX_CHARS) {
+      title.resize(i);
+      while (!title.empty() && title.back() == ' ') title.pop_back();
+      return title + "...";
+    }
+  }
+  return title;
+}
+
+}  // namespace
 
 std::unique_ptr<ConfirmationActivity> makeArchiveQuestion(GfxRenderer& renderer, MappedInputManager& mappedInput,
                                                           const std::string& path,
                                                           const bool ignoreInitialConfirmRelease, bool& canArchive) {
   canArchive = hasBookmark(path);
-  std::string body;
+  std::string heading, body;
   if (!canArchive) {
     body = tr(STR_ARTICLE_NOT_FROM_READECK);
   } else {
-    body = '"' + titleOf(path) + "\". ";
-    body += tr(STR_ARTICLE_ARCHIVE_EXPLANATION);
+    heading = tr(STR_ARTICLE_ARCHIVE);
+    heading += " \"" + shortTitle(titleOf(path)) + "\"?";
+    body = tr(STR_ARTICLE_ARCHIVE_EXPLANATION);
     if (ClippingStore::hasStoredStateForFilePath(path, "epub")) {
       body += ' ';
       body += tr(STR_ARTICLE_ARCHIVE_CLIPPINGS);
     }
   }
-  auto question = makeUniqueNoThrow<ConfirmationActivity>(renderer, mappedInput,
-                                                          canArchive ? tr(STR_ARTICLE_ARCHIVE_QUESTION) : std::string{},
-                                                          body, ignoreInitialConfirmRelease, true);
+  auto question =
+      makeUniqueNoThrow<ConfirmationActivity>(renderer, mappedInput, heading, body, ignoreInitialConfirmRelease, true);
   if (!question) {
     LOG_ERR("ART", "OOM: archive question");
   } else if (canArchive) {
     question->setOptionLabels(StrId::STR_CANCEL, StrId::STR_ARTICLE_ARCHIVE);
+    question->startOnConfirm();  // undone in Readeck, or by downloading it again
   } else {
     question->setSingleOption();
   }

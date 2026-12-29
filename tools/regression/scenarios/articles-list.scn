@@ -19,10 +19,10 @@ key BACK
 screen Browse Files.*Articles
 key DOWN
 key ENTER
-screen Download articles.*A short history of the bicycle bell.*Why paper still wins 20
+screen Hold Select to archive.*Download articles.*A short history of the bicycle bell.*Why paper still wins 20
 shot list
 key ENTER
-screen Mixed \| Image \| Format 40
+screen It.*starts.*with.*a.*small.*habit 40
 sleep 2
 key DOWN
 sleep 3
@@ -31,11 +31,10 @@ screen Download articles.*[1-9][0-9]?% \| A short history of the bicycle bell.*W
 shot list-after-reading
 expect-no "path":"/Readeck
 key ENTER 1200
-screen Archive this article\?.*bicycle.*bell.*Cancel \| Archive 10
+screen Archive "A short.*bicycle.*bell"\?.*Cancel \| Archive 10
 shot archive-question
-key DOWN
 key ENTER
-screen 1 to archive in Readeck.*Why paper still wins 15
+screen 1 waiting for Wi-Fi.*Why paper still wins 15
 screen-not bicycle bell
 shot list-waiting
 sd-file /.crosspoint/article-archive.txt ^Bc4eFgHi2klMnO\t/Readeck/A short history of the bicycle bell\.epub$
