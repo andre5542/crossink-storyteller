@@ -70,7 +70,7 @@ struct LiveLightSwipeState {
 #endif
 
 enum class RequestUpdateResult { Rendered, Rejected };
-enum class HomeMenuItem { NONE, FILE_BROWSER, LIBRARY, FILE_TRANSFER, SETTINGS_MENU, PLUGINS };
+enum class HomeMenuItem { NONE, FILE_BROWSER, LIBRARY, FILE_TRANSFER, SETTINGS_MENU, PLUGINS, ARTICLES };
 
 /**
  * ActivityManager
@@ -202,6 +202,10 @@ class ActivityManager {
   void goToLibrary();
   void goToBrowser();
   bool goToPlugins(bool networkBootReady = false);
+  // `selectPath`: the article to land on.
+  void goToArticles(std::string selectPath = {});
+  // The Readeck plugin's catalog, which returns to Articles when it closes.
+  bool goToArticleDownloads(bool networkBootReady = false);
   // OPDS_STORYTELLER_LIBRARY opens the Storyteller library of the sync account
   // instead of a configured OPDS server.
   static constexpr uint32_t OPDS_STORYTELLER_LIBRARY = 0xFFFFFFFFu;
