@@ -1,4 +1,4 @@
-@readeck --signed-in --tags x3 --articles 5 --quiet-after 5
+@readeck --signed-in --tags x3 --articles 5 --quiet-after 4
 @tags live
 @timeout 240
 screen What's New 30
@@ -12,7 +12,6 @@ key ENTER
 screen WiFi Networks.*regression-wifi 30
 key ENTER
 screen Sync now 40
-key DOWN
 key ENTER
 key UP x2
 key ENTER

@@ -218,6 +218,7 @@ void ArticlesActivity::onBackButton() { onGoHome(HomeMenuItem::ARTICLES); }
 void ArticlesActivity::drawFooter() {
   const bool several = listCount() > 1;
   const auto labels =
-      mappedInput.mapLabels(tr(STR_BACK), tr(STR_OPEN), several ? tr(STR_DIR_UP) : "", several ? tr(STR_DIR_DOWN) : "");
+      mappedInput.mapLabels(tr(STR_BACK), onSync(activeNav().selected) ? tr(STR_ARTICLES_SYNC) : tr(STR_OPEN),
+                            several ? tr(STR_DIR_UP) : "", several ? tr(STR_DIR_DOWN) : "");
   GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
 }

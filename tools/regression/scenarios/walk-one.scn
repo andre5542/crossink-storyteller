@@ -12,10 +12,15 @@ key ENTER
 screen WiFi Networks.*regression-wifi 30
 key ENTER
 screen Sync now 40
+key UP x2
 key ENTER
-key DOWN
+screen No tag is turned on 60
+shot b0
+key BACK
+screen Download articles 20
 key ENTER
-shot b-toggled
+screen Sync now 40
+key ENTER
 key UP x2
 key ENTER
 screen Synced 60

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <iterator>
 #include <utility>
 
 #include "MappedInputManager.h"
@@ -20,15 +21,18 @@ ReadeckSyncOptionsActivity::ReadeckSyncOptionsActivity(GfxRenderer& renderer, Ma
     : UiListActivity("ReadeckSyncOptions", renderer, mappedInput), next(next) {
   const auto options = articles::loadSyncOptions();
   removeArchived = options.removeArchived;
-  // A chosen tag that no article has any more stays, so it can be turned off.
-  for (const auto& tag : options.tags)
-    if (std::find(readeckTags.begin(), readeckTags.end(), tag) == readeckTags.end()) readeckTags.push_back(tag);
-  tags.reserve(readeckTags.size());
-  for (auto& name : readeckTags) {
+  // The chosen ones first, where a long list does not hide them, and also when
+  // no article has them any more, so they can be turned off.
+  std::vector<std::string> names = options.tags;
+  std::copy_if(std::make_move_iterator(readeckTags.begin()), std::make_move_iterator(readeckTags.end()),
+               std::back_inserter(names), [&options](const std::string& name) {
+                 return std::find(options.tags.begin(), options.tags.end(), name) == options.tags.end();
+               });
+  tags.reserve(names.size());
+  for (size_t i = 0; i < names.size(); ++i) {
     char label[96];
-    snprintf(label, sizeof(label), tr(STR_ARTICLES_SYNC_TAG_FORMAT), name.c_str());
-    const bool on = std::find(options.tags.begin(), options.tags.end(), name) != options.tags.end();
-    tags.push_back({std::move(name), label, on});
+    snprintf(label, sizeof(label), tr(STR_ARTICLES_SYNC_TAG_FORMAT), names[i].c_str());
+    tags.push_back({std::move(names[i]), label, i < options.tags.size()});
   }
 }
 

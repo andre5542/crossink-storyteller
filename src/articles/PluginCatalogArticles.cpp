@@ -261,6 +261,7 @@ void PluginCatalogActivity::syncReadeckNow() {
   say(StrId::STR_ARTICLES_SYNC_FAILED_FORMAT, wanted.size() - downloaded);
   if (!failure.empty()) syncSummary.push_back(std::move(failure));
   if (more) syncSummary.emplace_back(tr(STR_ARTICLES_SYNC_MORE));
+  if (options.empty()) syncSummary.emplace_back(tr(STR_ARTICLES_SYNC_NO_TAG_ON));
   if (syncSummary.empty()) syncSummary.emplace_back(tr(STR_ARTICLES_SYNC_NOTHING));
   state = State::DONE;
   requestUpdate();
