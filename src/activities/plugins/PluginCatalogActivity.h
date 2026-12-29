@@ -56,6 +56,9 @@ class PluginCatalogActivity final : public CatalogActivity {
   void openReadeckCatalog();
   void leaveToArticles();
   void showNotSignedIn();
+  void wifiSelectionCancelled() override;
+  void openArticle(const std::string& path);
+  std::string downloadedArticle;  // what State::DONE offers to open
   std::string previousPageLabel, nextPageLabel;
   enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download };
   Work pendingWork = Work::None;
@@ -238,6 +241,9 @@ class PluginCatalogActivity final : public CatalogActivity {
   // Copies `headers` with `substituted()` applied to each value.
   pluginhttp::Headers substitutedHeaders(const pluginhttp::Headers& headers, const Item* item) const;
   void fetchPage(int newPage);
+  // Readeck's lists tell which articles are on the reader, and open those.
+  void markArticlesOnReader();
+  std::string articleOnReader(const Item& item) const;
   // Read installed versions once per page, outside the render path.
   void computeInstallStatus();
   bool parseXmlList();

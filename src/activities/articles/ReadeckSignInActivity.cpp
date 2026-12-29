@@ -8,6 +8,7 @@
 
 #include "MappedInputManager.h"
 #include "activities/util/KeyboardEntryActivity.h"
+#include "articles/Articles.h"
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
@@ -27,10 +28,11 @@ void ReadeckSignInActivity::onEnter() {
   username = readeck::storytellerUsername();
   useStorytellerPassword = !readeck::storytellerPassword().empty();
   // Everything is filled in: one press confirms it.
-  showForm(StrId::STR_READECK_SIGN_IN_HINT, server.empty()           ? Row::Address
-                                            : username.empty()       ? Row::Username
-                                            : useStorytellerPassword ? Row::SignIn
-                                                                     : Row::Password);
+  const StrId message = articles::setup() == articles::Setup::Ready ? StrId::STR_READECK_SIGN_IN_AGAIN : hint();
+  showForm(message, server.empty()           ? Row::Address
+                    : username.empty()       ? Row::Username
+                    : useStorytellerPassword ? Row::SignIn
+                                             : Row::Password);
 }
 
 void ReadeckSignInActivity::onExit() {
@@ -40,6 +42,11 @@ void ReadeckSignInActivity::onExit() {
 
 const std::string& ReadeckSignInActivity::password() const {
   return useStorytellerPassword ? readeck::storytellerPassword() : typedPassword;
+}
+
+StrId ReadeckSignInActivity::hint() const {
+  const bool complete = !server.empty() && !username.empty() && !password().empty();
+  return complete ? StrId::STR_READECK_SIGN_IN_HINT : StrId::STR_READECK_SIGN_IN_FILL;
 }
 
 void ReadeckSignInActivity::showForm(const StrId message, const Row selected) {
@@ -69,12 +76,12 @@ void ReadeckSignInActivity::begin(const Work work) {
     return;
   }
   if (work == Work::SignIn && username.empty()) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::Username);
+    showForm(hint(), Row::Username);
     edit(Row::Username);
     return;
   }
   if (work == Work::SignIn && password().empty()) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::Password);
+    showForm(hint(), Row::Password);
     edit(Row::Password);
     return;
   }
@@ -182,7 +189,7 @@ void ReadeckSignInActivity::edit(const Row row) {
                        : username.empty()   ? Row::Username
                        : password().empty() ? Row::Password
                                             : Row::SignIn;
-      showForm(StrId::STR_READECK_SIGN_IN_HINT, next);
+      showForm(hint(), next);
     }
     requestUpdate();
   });
@@ -217,7 +224,7 @@ bool ReadeckSignInActivity::handleCustomInput() {
 
 void ReadeckSignInActivity::onBackButton() {
   if (state == State::Code) {
-    showForm(StrId::STR_READECK_SIGN_IN_HINT, Row::SignIn);
+    showForm(hint(), Row::SignIn);
     return;
   }
   ActivityResult cancelled;

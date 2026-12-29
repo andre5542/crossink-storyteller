@@ -249,7 +249,7 @@ bool CatalogActivity::buildStatusScreen(UiScreen& screen, const bool boldError, 
   switch (state) {
     case State::DOWNLOADING:
       catalogDownloadScreen(screen, statusMessage.c_str(), downloadProgress, showDownloadTotal ? downloadTotal : 0,
-                            ACTION_CANCEL);
+                            mappedInput.hasTouch() ? ACTION_CANCEL : freeink::ui::NO_ACTION);
       break;
     case State::ERROR:
       if (mappedInput.hasTouch()) {
