@@ -30,7 +30,7 @@ key ENTER
 screen Download Complete.*Open 60
 shot downloaded
 key BACK
-screen Downloaded.*A short history of the bicycle bell
+screen Downloaded.*A short history of the.*bicycle bell
 key BACK
 screen Unread.*Favorites
 key BACK

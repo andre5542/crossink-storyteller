@@ -106,9 +106,10 @@ void ArticlesActivity::buildScreen(UiScreen& screen) {
   if (!rows.empty()) {
     fui::TextStyle hint = screen.theme().smallText;
     hint.align = fui::TextAlign::Center;
-    screen.target().text(
-        screen.takeBottom(screen.target().lineHeight(hint.font) + screen.theme().spaceSm, screen.theme().spaceSm),
-        tr(STR_ARTICLES_HOLD_HINT), hint);
+    const int16_t gap = screen.theme().spaceMd;  // clear of the button hints
+    const auto line = static_cast<int16_t>(screen.target().lineHeight(hint.font) + gap);
+    screen.target().text(screen.takeBottom(line, screen.theme().spaceSm).inset(fui::Insets{0, 0, gap, 0}),
+                         tr(STR_ARTICLES_HOLD_HINT), hint);
   }
   fui::ListProps props;
   props.rowProvider = &ArticlesActivity::provideRow;
