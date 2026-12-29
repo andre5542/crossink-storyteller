@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "Articles.h"
+#include "ReadeckAddress.h"
 #include "network/HttpRedirectPolicy.h"
 #include "util/PluginHttp.h"
 #include "util/PluginLocations.h"
@@ -17,7 +18,6 @@
 namespace readeck {
 namespace {
 
-constexpr char DEFAULT_PORT[] = ":8000";
 constexpr char DEVICE_GRANT[] = "urn:ietf:params:oauth:grant-type:device_code";
 constexpr char SCOPES[] = "bookmarks:read bookmarks:write profile:read";
 constexpr size_t MAX_JSON_RESPONSE = 4 * 1024;
@@ -109,10 +109,7 @@ std::string proposedServer() {
     for (const auto& entry : config)
       if (entry.first == "server" && !entry.second.empty()) return entry.second;
   }
-  HttpRedirectPolicy::Url storyteller;
-  if (!KOREADER_STORE.isStoryteller() || !HttpRedirectPolicy::parseUrl(KOREADER_STORE.getBaseUrl(), storyteller))
-    return {};
-  return "http://" + storyteller.host + DEFAULT_PORT;
+  return KOREADER_STORE.isStoryteller() ? addressBeside(KOREADER_STORE.getBaseUrl()) : std::string{};
 }
 
 std::string cleanServer(const std::string& typed) {

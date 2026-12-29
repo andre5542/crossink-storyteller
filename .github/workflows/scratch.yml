@@ -23,6 +23,11 @@ jobs:
           for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
           sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
           uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
+      - uses: actions/cache@v4
+        with:
+          path: .pio
+          key: scratch-sim-${{ github.run_id }}
+          restore-keys: scratch-sim-
       - name: Build simulator
         env:
           CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
