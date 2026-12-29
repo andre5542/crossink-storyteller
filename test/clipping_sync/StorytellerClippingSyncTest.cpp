@@ -499,8 +499,7 @@ TEST_F(StorytellerClippingSync, LosingTheBookmarkFileIsNotDeletingEveryBookmark)
   addBookmark(2, 0.25f, "Call me Ishmael.");
   ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
   // For example the folder was cleaned up on a computer.
-  std::erase_if(Storage.files,
-                [](const auto& file) { return file.first.starts_with("/.crosspoint/bookmarks/"); });
+  std::erase_if(Storage.files, [](const auto& file) { return file.first.starts_with("/.crosspoint/bookmarks/"); });
   ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
   ASSERT_EQ(bookmarkRows().size(), 1U);
   EXPECT_TRUE(remote(bookmarkRows()[0])["deleted"].isNull());
@@ -537,8 +536,7 @@ TEST_F(StorytellerClippingSync, MovingTheBookDoesNotSendItsBookmarksAgain) {
 
   // Rename in the file browser.
   BookmarkStore::RenameMigration migration;
-  ASSERT_TRUE(
-      BookmarkStore::beginRenameMigration(moved, renamed, "Moby-Dick", "Herman Melville", "epub", migration));
+  ASSERT_TRUE(BookmarkStore::beginRenameMigration(moved, renamed, "Moby-Dick", "Herman Melville", "epub", migration));
   ASSERT_TRUE(BookmarkStore::commitRenameMigration(migration));
   EXPECT_EQ(StorytellerClippings::sync(renamed, DOCUMENT), Result::Skipped);
   EXPECT_EQ(server.puts, puts);
