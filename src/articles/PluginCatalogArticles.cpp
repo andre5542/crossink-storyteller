@@ -46,6 +46,7 @@ void PluginCatalogActivity::showNotSignedIn() {
           return;
         }
         readeckSignInDone = true;
+        readeckArchivesTried = false;
         manifest.listIndexLoaded = false;
         startBrowse();
       });
@@ -63,6 +64,38 @@ void PluginCatalogActivity::wifiSelectionCancelled() {
     leaveToArticles();
   else
     CatalogActivity::wifiSelectionCancelled();
+}
+
+std::function<bool()> PluginCatalogActivity::readeckStop() {
+  if (!isReadeck()) return nullptr;
+  readeckWait.emplace(mappedInput, renderer);
+  return [this] { return readeckWait->check(); };
+}
+
+bool PluginCatalogActivity::sendReadeckArchives() {
+  if (readeckArchivesTried) return true;
+  readeckArchivesTried = true;
+  articles::sendArchives(SIZE_MAX, readeckStop());
+  if (!readeckWait->finish()) return true;
+  exitCatalog();
+  return false;
+}
+
+void PluginCatalogActivity::failBrowse() {
+  if (!isReadeck()) {
+    fail(StrId::STR_FETCH_FEED_FAILED);
+    return;
+  }
+  readeckArchivesTried = false;  // Retry sends them again
+  if (!readeckWait || !readeckWait->finish()) {
+    fail(StrId::STR_READECK_OFFLINE);
+  } else if (currentList >= 0 && manifest.browseLists.size() > 1) {
+    readeckArchivesTried = true;
+    currentList = -1;  // back to the lists, which are there already
+    startBrowse();
+  } else {
+    exitCatalog();
+  }
 }
 
 // Where this article would be saved, when that very article is there already.

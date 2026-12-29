@@ -28,26 +28,27 @@ constexpr uint32_t TIMEOUT_MS = 15000;
 
 const std::string EMPTY;
 
-int post(const std::string& url, const JsonDocument& body, JsonDocument& answer) {
+int post(const std::string& url, const JsonDocument& body, JsonDocument& answer, const ShouldStop& shouldStop) {
   std::string text;
   serializeJson(body, text);
   String response;
   const int status = pluginhttp::request(nullptr, url, "POST", text,
                                          {{"Content-Type", "application/json"}, {"Accept", "application/json"}},
-                                         response, MAX_JSON_RESPONSE, nullptr, nullptr, TIMEOUT_MS);
+                                         response, MAX_JSON_RESPONSE, nullptr, shouldStop, TIMEOUT_MS);
   if (status > 0 && deserializeJson(answer, response) != DeserializationError::Ok) answer.clear();
   return status;
 }
 
 // Posts a login-page form. `cookie` is sent when set and otherwise receives the
 // session cookie; `location` receives where the answer redirects to.
-int postForm(const std::string& url, const std::string& form, std::string& cookie, std::string& location) {
+int postForm(const std::string& url, const std::string& form, std::string& cookie, std::string& location,
+             const ShouldStop& shouldStop) {
   pluginhttp::Headers headers = {{"Content-Type", "application/x-www-form-urlencoded"}};
   if (!cookie.empty()) headers.emplace_back("Cookie", cookie);
   String page;
   pluginhttp::Headers answer;
-  const int status =
-      pluginhttp::request(nullptr, url, "POST", form, headers, page, MAX_PAGE_RESPONSE, &answer, nullptr, TIMEOUT_MS);
+  const int status = pluginhttp::request(nullptr, url, "POST", form, headers, page, MAX_PAGE_RESPONSE, &answer,
+                                         shouldStop, TIMEOUT_MS);
   location.clear();
   for (const auto& header : answer) {
     if (HttpRedirectPolicy::equalsIgnoreCase(header.first, "location")) location = header.second;
@@ -125,13 +126,13 @@ std::string cleanServer(const std::string& typed) {
              : std::string{};
 }
 
-Result requestCode(const std::string& server, DeviceCode& code) {
+Result requestCode(const std::string& server, DeviceCode& code, const ShouldStop& shouldStop) {
   code = DeviceCode{};
   {
     // Before a password goes anywhere: is this a Readeck that signs apps in?
     String info;
     const int status = pluginhttp::request(nullptr, server + "/api/info", "GET", "", {{"Accept", "application/json"}},
-                                           info, MAX_JSON_RESPONSE, nullptr, nullptr, TIMEOUT_MS);
+                                           info, MAX_JSON_RESPONSE, nullptr, shouldStop, TIMEOUT_MS);
     if (status < 0) return Result::NoAnswer;
     JsonDocument doc;
     bool signsAppsIn = false;
@@ -146,7 +147,7 @@ Result requestCode(const std::string& server, DeviceCode& code) {
     app["software_id"] = "crossink-articles";
     app["software_version"] = "1";
     app["grant_types"].add(DEVICE_GRANT);
-    const int status = post(server + "/api/oauth/client", app, client);
+    const int status = post(server + "/api/oauth/client", app, client, shouldStop);
     code.clientId = client["client_id"] | "";
     if (status < 0) return Result::NoAnswer;
     if (status != 201 || code.clientId.empty()) {
@@ -157,7 +158,7 @@ Result requestCode(const std::string& server, DeviceCode& code) {
   JsonDocument ask, device;
   ask["client_id"] = code.clientId;
   ask["scope"] = SCOPES;
-  const int status = post(server + "/api/oauth/device", ask, device);
+  const int status = post(server + "/api/oauth/device", ask, device, shouldStop);
   if (status < 0) return Result::NoAnswer;
   code.deviceCode = device["device_code"] | "";
   code.userCode = device["user_code"] | "";
@@ -172,14 +173,15 @@ Result requestCode(const std::string& server, DeviceCode& code) {
   return Result::Waiting;
 }
 
-Result signIn(const std::string& server, const std::string& username, const std::string& password, DeviceCode& code) {
-  const Result requested = requestCode(server, code);
+Result signIn(const std::string& server, const std::string& username, const std::string& password, DeviceCode& code,
+              const ShouldStop& shouldStop) {
+  const Result requested = requestCode(server, code, shouldStop);
   if (requested != Result::Waiting) return requested;
 
   std::string cookie, location;
   std::string form =
       "username=" + pluginhttp::urlEncodeQuery(username) + "&password=" + pluginhttp::urlEncodeQuery(password);
-  int status = postForm(server + "/login", form, cookie, location);
+  int status = postForm(server + "/login", form, cookie, location, shouldStop);
   wipe(form);
   if (status == 401 || status == 403 || status == 422) return Result::Refused;
   if (status < 0) return Result::NoAnswer;
@@ -193,22 +195,22 @@ Result signIn(const std::string& server, const std::string& username, const std:
   }
 
   const std::string approval = "user_code=" + pluginhttp::urlEncodeQuery(code.userCode) + "&granted=true";
-  status = postForm(server + "/device", approval, cookie, location);
+  status = postForm(server + "/device", approval, cookie, location, shouldStop);
   wipe(cookie);
   if (status != 303 || leadsToLogin(location)) {
     LOG_ERR("RDK", "Code approval answered %d", status);
     return Result::NeedsCode;
   }
-  const Result collected = collectToken(server, code);
+  const Result collected = collectToken(server, code, shouldStop);
   return collected == Result::Waiting ? Result::NeedsCode : collected;
 }
 
-Result collectToken(const std::string& server, const DeviceCode& code) {
+Result collectToken(const std::string& server, const DeviceCode& code, const ShouldStop& shouldStop) {
   JsonDocument ask, answer;
   ask["grant_type"] = DEVICE_GRANT;
   ask["client_id"] = code.clientId;
   ask["device_code"] = code.deviceCode;
-  const int status = post(server + "/api/oauth/token", ask, answer);
+  const int status = post(server + "/api/oauth/token", ask, answer, shouldStop);
   // A dropped answer is not a refusal, and Readeck hands out the same token again.
   if (status < 0 || status >= 500) return Result::Waiting;
   if (status < 200 || status >= 300) {

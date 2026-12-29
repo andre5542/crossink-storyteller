@@ -13,10 +13,9 @@ key DOWN x2
 key ENTER
 screen Why paper still wins 20
 key ENTER 1200
-screen Archive this article\? 10
-key DOWN
+screen Archive "Why.*wins"\? 10
 key ENTER
-screen 1 to archive in Readeck 15
+screen 1 waiting for Wi-Fi 15
 sd-file "/Readeck/Why paper still wins.epub" .
 deep-sleep
 log Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 40

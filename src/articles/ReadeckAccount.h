@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <string>
 
 // Signs this reader in to Readeck and leaves the result where the Readeck
@@ -51,11 +52,15 @@ const std::string& storytellerPassword();
 // Empty when it is not an address.
 std::string cleanServer(const std::string& typed);
 
+// Ends the wait for an answer as soon as it returns true.
+using ShouldStop = std::function<bool()>;
+
 // Checks that `server` is a Readeck and asks it for a code.
-Result requestCode(const std::string& server, DeviceCode& code);
+Result requestCode(const std::string& server, DeviceCode& code, const ShouldStop& shouldStop);
 // requestCode(), then signs in with the password and approves the code.
-Result signIn(const std::string& server, const std::string& username, const std::string& password, DeviceCode& code);
+Result signIn(const std::string& server, const std::string& username, const std::string& password, DeviceCode& code,
+              const ShouldStop& shouldStop);
 // Collects the token of an approved code and saves the plugin's files.
-Result collectToken(const std::string& server, const DeviceCode& code);
+Result collectToken(const std::string& server, const DeviceCode& code, const ShouldStop& shouldStop);
 
 }  // namespace readeck
