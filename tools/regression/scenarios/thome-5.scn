@@ -1,0 +1,19 @@
+@tags scratch
+@readeck --signed-in
+@reader-book test_mixed_images.epub
+@article Ab3dEfGh1jkLmN Why paper still wins
+@settings {"uiTheme": 5}
+@timeout 60
+screen What's New 30
+key BACK
+sleep 3
+shot home
+key DOWN x2
+sleep 1
+shot down2
+key DOWN
+sleep 1
+shot down3
+key DOWN
+sleep 1
+shot down4
