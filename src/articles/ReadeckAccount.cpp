@@ -28,12 +28,6 @@ constexpr uint32_t TIMEOUT_MS = 15000;
 
 const std::string EMPTY;
 
-void wipe(std::string& secret) {
-  volatile char* bytes = secret.data();
-  for (size_t i = 0; i < secret.size(); ++i) bytes[i] = 0;
-  secret.clear();
-}
-
 int post(const std::string& url, const JsonDocument& body, JsonDocument& answer) {
   std::string text;
   serializeJson(body, text);
@@ -93,6 +87,12 @@ bool savePluginConfig(const std::string& dir, const std::string& server) {
 }
 
 }  // namespace
+
+void wipe(std::string& secret) {
+  volatile char* bytes = secret.data();
+  for (size_t i = 0; i < secret.size(); ++i) bytes[i] = 0;
+  secret.clear();
+}
 
 const std::string& storytellerUsername() {
   return KOREADER_STORE.isStoryteller() ? KOREADER_STORE.getUsername() : EMPTY;
