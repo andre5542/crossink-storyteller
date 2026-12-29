@@ -13,7 +13,7 @@ key DOWN x2
 key ENTER
 screen bicycle bell.*Why paper still wins 20
 key ENTER
-screen Mixed \| Image \| Format 40
+screen It.*starts.*with.*a.*small.*habit 40
 sleep 2
 key DOWN
 sleep 2
@@ -30,7 +30,7 @@ screen End of article.*Archive article.*Why paper still wins.*Articles 20
 shot end
 key DOWN
 key ENTER
-screen Mixed \| Image \| Format 40
+screen It.*starts.*with.*a.*small.*habit 40
 sleep 2
 key ENTER
 screen Select Chapter|Go to 20
@@ -38,10 +38,9 @@ key UP
 sleep 1
 shot reader-menu
 key ENTER
-screen Archive this article\?.*Why.*paper.*still.*wins.*Cancel 10
-key DOWN
+screen Archive "Why.*paper.*still.*wins"\?.*Cancel 10
 key ENTER
-screen 1 to archive in Readeck.*bicycle bell 20
+screen 1 waiting for Wi-Fi.*bicycle bell 20
 screen-not Why paper still wins
 sd-no-file /Read
 sd-file /.crosspoint/article-archive.txt Why paper still wins

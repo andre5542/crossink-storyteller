@@ -1,8 +1,6 @@
 @tags scratch
 @storyteller
 @readeck --signed-in --quiet-after 2
-@article Ab3dEfGh1jkLmN Why paper still wins
-@article Bc4eFgHi2klMnO A short history of the bicycle bell
 @timeout 170
 screen What's New 30
 key BACK
@@ -14,38 +12,35 @@ shot 01-D2
 key ENTER
 sleep 0.6
 shot 02-E
-key UP
+key ENTER
 sleep 0.6
-shot 03-U
+shot 03-E
 key ENTER
 sleep 0.6
 shot 04-E
-key ENTER
-sleep 0.6
-shot 05-E
 sleep 5
-shot 06-s5
+shot 05-s5
 key ENTER
 sleep 0.6
-shot 07-E
+shot 06-E
 sleep 5
-shot 08-s5
+shot 07-s5
 key ENTER
 sleep 0.6
-shot 09-E
+shot 08-E
 sleep 8
-shot 10-s8
+shot 09-s8
 key ENTER
 sleep 0.6
-shot 11-E
+shot 10-E
 sleep 5
-shot 12-s5
+shot 11-s5
+key BACK
+sleep 0.6
+shot 12-B
 key BACK
 sleep 0.6
 shot 13-B
 key BACK
 sleep 0.6
 shot 14-B
-key BACK
-sleep 0.6
-shot 15-B

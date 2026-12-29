@@ -1,13 +1,16 @@
 #pragma once
 #include <I18n.h>
 
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "PluginCatalogPaging.h"
 #include "activities/CatalogActivity.h"
+#include "articles/StopOnBack.h"
 #include "components/OptionPopup.h"
 #include "network/HttpDownloader.h"
 #include "util/PluginHttp.h"
@@ -244,6 +247,14 @@ class PluginCatalogActivity final : public CatalogActivity {
   // Readeck's lists tell which articles are on the reader, and open those.
   void markArticlesOnReader();
   std::string articleOnReader(const Item& item) const;
+  // Tells Readeck about queued archives, once a visit. False when Back ended it.
+  bool sendReadeckArchives();
+  bool readeckArchivesTried = false;
+  // Back ends a wait for Readeck; null for the other plugins.
+  std::optional<articles::StopOnBack> readeckWait;
+  std::function<bool()> readeckStop();
+  // Nothing came back: says so, or leaves when Back ended the wait.
+  void failBrowse();
   // Read installed versions once per page, outside the render path.
   void computeInstallStatus();
   bool parseXmlList();

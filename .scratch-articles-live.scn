@@ -39,7 +39,7 @@ key ENTER 1200
 screen Archive this article\? 10
 key DOWN
 key ENTER
-screen 1 to archive in Readeck 15
+screen 1 waiting for Wi-Fi 15
 key UP
 key ENTER
 wait Archived in Readeck and removed: /Readeck/A short history of the bicycle bell\.epub 60

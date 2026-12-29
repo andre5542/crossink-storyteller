@@ -366,7 +366,7 @@ bool PluginCatalogActivity::loadBrowseListIndex(int& status) {
   const auto run = [&] {
     url = substituted(manifest.browseListsUrl, nullptr);
     return pluginhttp::request(session.get(), url, "GET", "", substitutedHeaders(manifest.listsHeaders, nullptr),
-                               response, MAX_BROWSE_LIST_INDEX_RESPONSE);
+                               response, MAX_BROWSE_LIST_INDEX_RESPONSE, nullptr, readeckStop());
   };
   status = run();
   if ((status == 401 || status == 403) && manifest.hasPasswordGrant()) {
@@ -774,7 +774,7 @@ void PluginCatalogActivity::onExit() {
 
 void PluginCatalogActivity::startBrowseNow() {
   // First, so the lists that follow no longer offer them.
-  if (isReadeck()) articles::sendArchives(SIZE_MAX);
+  if (isReadeck() && !sendReadeckArchives()) return;
   const bool needsListIndex = !manifest.browseListsUrl.empty() && !manifest.listIndexLoaded;
   const bool needsListAuth = needsListIndex || wantsListPicker();
   if (needsListAuth) {
@@ -798,7 +798,7 @@ void PluginCatalogActivity::startBrowseNow() {
         return;
       }
       if (manifest.fixedListCount == 0) {
-        fail(isReadeck() ? StrId::STR_READECK_OFFLINE : StrId::STR_FETCH_FEED_FAILED);
+        failBrowse();
         return;
       }
     }
@@ -879,7 +879,7 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
         substituted(manifest.isXmlList() ? manifest.browseReq.body : activeBrowseBody(), nullptr),
         substitutedHeaders(manifest.browseReq.headers, nullptr)};
     return pluginhttp::requestToFile(session.get(), req.url, req.method, req.body, req.headers, BROWSE_TMP_PATH,
-                                     MAX_BROWSE_RESPONSE);
+                                     MAX_BROWSE_RESPONSE, readeckStop());
   };
   int status = run();
   // Rebuild templates with the refreshed token; retry only once.
@@ -889,7 +889,7 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
   if (status == 401 || status == 403) {
     showNotSignedIn();
   } else {
-    fail(isReadeck() ? StrId::STR_READECK_OFFLINE : StrId::STR_FETCH_FEED_FAILED);
+    failBrowse();
   }
   return false;
 }
@@ -1859,7 +1859,9 @@ void PluginCatalogActivity::buildBrowsingScreen(UiScreen& screen) {
   }
 
   if (rowItems.empty()) {
-    screen.centeredText(state == State::PLUGIN_PICKER ? tr(STR_NO_PLUGINS_INSTALLED) : tr(STR_NO_ENTRIES),
+    screen.centeredText(state == State::PLUGIN_PICKER ? tr(STR_NO_PLUGINS_INSTALLED)
+                        : isReadeck()                 ? tr(STR_READECK_LIST_EMPTY)
+                                                      : tr(STR_NO_ENTRIES),
                         screen.theme().bodyText);
     return;
   }
@@ -1886,6 +1888,10 @@ void PluginCatalogActivity::buildBrowsingScreen(UiScreen& screen) {
     // Keep catalog descriptions readable before downloading.
     props.subtitleText = screen.theme().smallText;
     props.subtitleText.maxLines = 3;
+    if (isReadeck()) {  // article titles are long, and "Downloaded" takes some of the line
+      props.labelText = screen.theme().bodyText;
+      props.labelText.maxLines = 2;
+    }
   }
   syncListViewport(screen, props);
   if (state == State::PLUGIN_PICKER) fitPluginSubtitleToViewport(screen.target(), screen.body().height, props);

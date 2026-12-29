@@ -9,6 +9,7 @@
 #include "MappedInputManager.h"
 #include "activities/util/KeyboardEntryActivity.h"
 #include "articles/Articles.h"
+#include "articles/StopOnBack.h"
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
@@ -94,17 +95,24 @@ void ReadeckSignInActivity::begin(const Work work) {
 void ReadeckSignInActivity::run(const Work work) {
   using readeck::Result;
   if (work != Work::CollectToken) requestUpdateAndWait();
+  articles::StopOnBack stop(mappedInput, renderer);
+  const auto shouldStop = [&stop] { return stop.check(); };
   Result result;
   if (work == Work::SignIn) {
-    result = readeck::signIn(server, username, password(), code);
+    result = readeck::signIn(server, username, password(), code, shouldStop);
   } else if (work == Work::RequestCode) {
-    result = readeck::requestCode(server, code);
+    result = readeck::requestCode(server, code, shouldStop);
     if (result == Result::Waiting) result = Result::NeedsCode;
   } else {
-    result = readeck::collectToken(server, code);
+    result = readeck::collectToken(server, code, shouldStop);
   }
 
   RenderLock lock(*this);
+  if (stop.finish() && result != Result::SignedIn) {
+    showForm(hint(), work == Work::SignIn ? Row::SignIn : Row::UseCode);
+    requestUpdate();
+    return;
+  }
   if (work == Work::CollectToken && result == Result::Waiting && millis() - codeStartedMs >= code.lifetimeMs)
     result = Result::Expired;
   switch (result) {
@@ -323,7 +331,8 @@ void ReadeckSignInActivity::drawFooter() {
   if (state == State::Code && qrRect.width > 0)
     QrUtils::drawQrCode(renderer, Rect{qrRect.x, qrRect.y, qrRect.width, qrRect.height}, code.addressWithCode);
   const bool form = state == State::Form;
-  const auto labels = mappedInput.mapLabels(state == State::Working ? "" : tr(STR_BACK), form ? tr(STR_SELECT) : "",
-                                            form ? tr(STR_DIR_UP) : "", form ? tr(STR_DIR_DOWN) : "");
+  const auto labels =
+      mappedInput.mapLabels(state == State::Working ? tr(STR_CANCEL) : tr(STR_BACK), form ? tr(STR_SELECT) : "",
+                            form ? tr(STR_DIR_UP) : "", form ? tr(STR_DIR_DOWN) : "");
   GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
 }
