@@ -14,19 +14,23 @@ screen WiFi Networks.*regression-wifi 30
 key ENTER
 screen http://127\.0\.0\.1:8000.*reader.*Same as Storyteller.*Sign In.*Use a code instead 40
 key ENTER
+screen Sync downloads the.*Continue.*Tag: x3 60
+key BACK
 screen Unread.*Favorites.*Archive 60
 key ENTER
 screen How LLMs Distort 40
 shot unread
 key ENTER
-sleep 4000
+screen Downloading.*[1-9]\.[0-9] MB 90
 shot downloading
 screen Download Complete.*Open 240
 shot downloaded
+key ENTER
+sleep 60
+key DOWN
+sleep 8
+key DOWN
+sleep 8
 key BACK
-screen Downloaded
-key BACK
-screen Unread.*Favorites
-key BACK
-screen Download articles.*How LLMs 30
+screen Download articles.*How LLMs 60
 shot after

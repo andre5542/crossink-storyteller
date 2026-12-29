@@ -73,7 +73,9 @@ Collections, Reading status, Series and Authors. (2.0.0.52)
 
 - **Articles** on Home, with the Readeck plugin installed: downloaded articles
   in their own list, apart from the books, with archiving from the list, the
-  reader menu and the last page. The sign-in to Readeck starts from your
+  reader menu and the last page. **Sync** downloads the articles with the tags you
+  choose, sends what was waiting and can remove what you archived in Readeck. The
+  sign-in to Readeck starts from your
   Storyteller address, username and password. See
   [the Readeck example](sd-plugins.md#example-articles-saved-in-readeck).
 

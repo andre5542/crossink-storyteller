@@ -14,6 +14,7 @@
 #include "Articles.h"
 #include "ClippingStore.h"
 #include "ReadeckAccount.h"
+#include "activities/Activity.h"
 #include "activities/ActivityManager.h"
 #include "util/PluginEvents.h"
 #include "util/PluginHttp.h"

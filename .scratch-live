@@ -9,16 +9,16 @@ sys.argv = ["x", "reader", "secret"]
 src = open("/tmp/prove.py").read().split('A = {"Authorization"')[0]
 exec(src)
 A = {"Authorization": "Bearer " + t["access_token"], "Accept": "application/json"}
-def add(url, title, paras):
+def add(url, title, paras, labels=()):
     html = f"<!doctype html><html lang=en><head><title>{title}</title><meta property=og:title content=\"{title}\"></head><body><article><h1>{title}</h1>" + "".join(f"<p>{p}</p>" for p in paras) + "</article></body></html>"
     b = uuid.uuid4().hex
-    body = "".join(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n" for k, v in {"url": url, "title": title}.items())
+    body = "".join(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n" for k, v in [("url", url), ("title", title)] + [("labels", x) for x in labels])
     body += f"--{b}\r\nContent-Disposition: form-data; name=\"html\"; filename=\"a.html\"\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{html}\r\n--{b}--\r\n"
     s, h, d = req("POST", "/api/bookmarks", body.encode(), {**A, "Content-Type": f"multipart/form-data; boundary={b}"})
     print("add", s, h.get("bookmark-id"), d[:200])
 P1 = ["A bicycle bell is a small machine with one job: to say that somebody is coming, kindly.", "The first ones were borrowed from shop counters and screwed to the handlebar, where they rattled over every cobble."] + ["Riders soon learned that one short ring means hello and two mean please, and that a bell which is never oiled says neither."] * 14
 P2 = ["Paper needs no battery, keeps its place when you drop it, and never asks whether you are still there."] + ["That is most of what a reader wants, and it explains why screens have spent twenty years learning to look like it."] * 14
-add("https://example.com/paper", "Why paper still wins", P2); time.sleep(3)
+add("https://example.com/paper", "Why paper still wins", P2, ["x3", "short reads"]); time.sleep(3)
 add("https://example.org/bell", "A short history of the bicycle bell", P1)
 for i in range(30):
     s, h, d = req("GET", "/api/bookmarks?limit=5", None, A); l = json.loads(d)
@@ -39,7 +39,20 @@ PY
 python3 /tmp/seed.py
 cp .scratch-articles-live.scn tools/regression/scenarios/articles-live.scn
 cp .scratch-articles-big.scn tools/regression/scenarios/articles-big.scn
-st=0; python3 tools/regression/run.py --update-references --out live-out ${LIVE:-articles-big} || st=1
+cat > /tmp/archive.py <<'PY'
+# Once the reader says it synced, archive an article in Readeck itself.
+import json, glob, http.client, time
+A = json.load(open("/tmp/auth.json"))
+for i in range(900):
+    if any("Synced" in open(f, errors="replace").read() for f in glob.glob("live-out/**/*.log", recursive=True) if "sync" in f): break
+    time.sleep(1)
+c = http.client.HTTPConnection("127.0.0.1", 8000); c.request("GET", "/api/bookmarks?limit=5", None, A)
+b = next(b for b in json.loads(c.getresponse().read()) if "paper" in b["title"])
+c.request("PATCH", "/api/bookmarks/" + b["id"], json.dumps({"is_archived": True}), {**A, "Content-Type": "application/json"}); r = c.getresponse(); r.read(); print("ARCHIVED THERE", b["title"], r.status, flush=True)
+PY
+python3 /tmp/archive.py &
+cp .scratch-articles-livesync.scn tools/regression/scenarios/articles-livesync.scn
+st=0; python3 tools/regression/run.py --update-references --out live-out articles-big articles-livesync || st=1
 grep -h "HTTP\]\|PCAT\|CAT\]\|heap" live-out/articles-big*.log live-out/*/*.log 2>/dev/null | grep -v "GET /api/info" | cut -c1-220 | tail -60
 python3 - <<'PY'
 import json, http.client

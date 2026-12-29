@@ -1,0 +1,44 @@
+# Sync against a real Readeck.
+@tags live
+@storyteller
+@readeck
+@timeout 420
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sign in to Readeck 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen http://127\.0\.0\.1:8000.*reader.*Same as Storyteller.*Sign In.*Use a code instead 40
+key ENTER
+screen Sync downloads the.*Continue.*Tag: x3 60
+shot options
+key BACK
+screen Unread.*Favorites.*Archive 60
+key BACK
+screen Sync.*Choose which tags.*Download articles.*No articles 30
+key ENTER 1200
+screen Sync now.*OFF \| Remove archived.*OFF \| Tag: short reads.*OFF \| Tag: x3 60
+key UP
+key ENTER
+key DOWN x2
+key ENTER
+screen ON \| Remove archived.*OFF \| Tag: short reads.*ON \| Tag: x3
+key UP x3
+key ENTER
+screen Synced.*Downloaded: 2 300
+shot synced
+key BACK
+screen Downloads x3.*How LLMs|Downloads x3.*Why paper 30
+shot list
+sleep 8
+key UP x2
+key ENTER
+screen Synced.*Removed from this reader: 1 60
+shot removed
+key BACK
+screen-not Why paper
+sd-no-file /Readeck/Why paper still wins.epub
