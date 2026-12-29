@@ -38,7 +38,7 @@ key UP
 sleep 1
 shot reader-menu
 key ENTER
-screen Archive this article\?.*Why paper still wins 10
+screen Archive this article\?.*Why.*paper.*still.*wins.*Cancel 10
 key DOWN
 key ENTER
 screen 1 to archive in Readeck.*bicycle bell 20

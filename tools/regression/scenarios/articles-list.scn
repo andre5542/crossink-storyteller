@@ -27,11 +27,11 @@ sleep 2
 key DOWN
 sleep 3
 key BACK
-screen Download articles.*bicycle bell.*[1-9][0-9]?%.*Why paper still wins 30
+screen Download articles.*[1-9][0-9]?% \| A short history of the bicycle bell.*Why paper still wins 30
 shot list-after-reading
 expect-no "path":"/Readeck
 key ENTER 1200
-screen Archive this article\?.*bicycle bell.*Cancel \| Archive 10
+screen Archive this article\?.*bicycle.*bell.*Cancel \| Archive 10
 shot archive-question
 key DOWN
 key ENTER
