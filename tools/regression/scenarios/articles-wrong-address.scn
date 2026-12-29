@@ -26,7 +26,7 @@ key RIGHT x2
 key ENTER
 screen http://127\.0\.0\.1:8000/\. .*Sign In 10
 key ENTER
-screen not a Readeck 20
+screen is not a.*Readeck that can sign in 20
 shot not-readeck
 key ENTER
 screen Readeck address.*OK 10
@@ -42,6 +42,6 @@ key DOWN
 key ENTER
 screen http://127\.0\.0\.1:800 .*Sign In 10
 key ENTER
-screen Nothing answers at this address 40
+screen Nothing answers 40
 shot nothing-answers
 expect-no secret
