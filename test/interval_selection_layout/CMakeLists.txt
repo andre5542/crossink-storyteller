@@ -1,3 +1,0 @@
-add_executable(IntervalSelectionLayoutTest IntervalSelectionLayoutTest.cpp)
-target_link_libraries(IntervalSelectionLayoutTest PRIVATE crosspoint_test_common GTest::gtest_main)
-gtest_discover_tests(IntervalSelectionLayoutTest)

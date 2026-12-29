@@ -1,118 +1,13 @@
-name: Scratch articles build
+name: Scratch probe
 on:
   push:
     branches: ["claude/scratch-articles-build"]
 permissions:
-  contents: write
-concurrency:
-  group: scratch-${{ github.run_id }}
-  cancel-in-progress: true
+  contents: read
 jobs:
-  simulator:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/setup-platformio
-        with:
-          cache-scope: simulator
-      - name: Install simulator libraries
-        run: |
-          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
-          sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
-          uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
-      - uses: actions/cache@v4
-        with:
-          path: .pio
-          key: scratch-sim-${{ github.run_id }}
-          restore-keys: scratch-sim-
-      - name: Build simulator
-        env:
-          CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
-          PLATFORMIO_BUILD_FLAGS: -Wno-narrowing -D__LINUX__ -std=gnu17
-        run: |
-          set -o pipefail
-          pio run -j4 -e simulator 2>&1 | tee build.log | grep -E "error|warning: unused|Error|undefined" -A4 | grep -v "^--" | head -150 || true
-          tail -5 build.log; grep -q SUCCESS build.log
-      - name: Run
-        env:
-          SDL_VIDEODRIVER: dummy
-        run: |
-          mkdir -p regression-out
-          python3 - $(cat .scratch-scenarios) <<'PY' > names
-          import sys, fnmatch, pathlib
-          n = sorted(p.stem for p in pathlib.Path("tools/regression/scenarios").glob("*.scn"))
-          print("\n".join(x for x in n if any(fnmatch.fnmatch(x, a) for a in sys.argv[1:])))
-          PY
-          # Each shard has its own network, so each can have a Readeck on port 8000.
-          for i in 0 1 2 3; do
-            sudo ip netns add s$i; sudo ip netns exec s$i ip link set lo up
-            names=$(awk "NR%4==$i" names)
-            [ -z "$names" ] && continue
-            sudo ip netns exec s$i sudo -u "$USER" env PATH="$PATH" SDL_VIDEODRIVER=dummy python3 tools/regression/run.py --update-references --out out-$i $names > out-$i.txt 2>&1 &
-          done
-          wait
-          cat out-?.txt; grep -q FAIL out-?.txt && touch failed
-          cp -r out-?/* regression-out/ || true
-      - name: Against a real Readeck
-        if: always() && hashFiles('.scratch-full') != ''
-        env:
-          SDL_VIDEODRIVER: dummy
-          CROSSINK_LIVE_READECK: "1"
-        run: bash .scratch-live || touch failed
-      - name: Keep the pictures on a scratch branch
-        if: always()
-        run: |
-          B=${GITHUB_REF_NAME}-out
-          rm -rf /tmp/o && mkdir /tmp/o && cp -r regression-out live-out tools/regression/reference /tmp/o/ || true
-          find /tmp/o -type f ! -name '*.png' ! -name '*.log' ! -name '*.txt' ! -name '*.md' -delete
-          cd /tmp/o && git init -q -b "$B" && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
-          git add -A && git commit -qm "scratch output"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
-          cd - >/dev/null; test ! -e failed
-  native:
-    if: false
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-      - run: |
-          cmake -S test -B build-tests -DCMAKE_CXX_FLAGS="-Wno-error=format-truncation -Wno-error=restrict" > /dev/null
-          cmake --build build-tests -j"$(nproc)" -- -k > nb.log 2>&1 || touch nbfail; grep -E " error:|fatal|undefined ref|\*\*\*" -A3 nb.log | head -80 || true; test ! -e nbfail
-      - uses: ./.github/actions/setup-platformio
-        with:
-          cache-scope: native-tests
-      - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
-  cppcheck:
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/setup-platformio
-        with:
-          cache-scope: cppcheck
-      - run: python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high 2>&1 | grep -E "\[(low|medium|high)|FAILED|PASSED" || true
-  firmware:
-    if: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/setup-platformio
-        with:
-          cache-scope: default
-      - uses: actions/cache@v4
-        with:
-          path: .pio
-          key: scratch-fw-${{ github.run_id }}
-          restore-keys: scratch-fw-
-      - run: |
-          pio run -j4 -e default > build.log 2>&1 || true; grep -E "error|Error|undefined|warning: unused|overflow|too large" -A4 build.log | head -120 || true; tail -12 build.log; grep -q SUCCESS build.log
+      - run: bash probe.sh

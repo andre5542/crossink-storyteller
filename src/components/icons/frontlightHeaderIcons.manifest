@@ -1,7 +1,0 @@
-# Frontlight header controls. Regenerate with:
-# python3 scripts/generate_icons.py --library lucide \
-#   --manifest src/components/icons/frontlightHeaderIcons.manifest \
-#   --sizes 28 \
-#   --out src/components/icons/frontlightHeaderIcons.h
-lightbulb = lightbulb
-lightbulb-off = lightbulb-off
