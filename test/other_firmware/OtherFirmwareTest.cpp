@@ -560,6 +560,20 @@ TEST(OtherFirmwareFiles, KeepsCrossInkFilesWhileAnotherFirmwareRuns) {
   EXPECT_EQ(get("/.crosspoint/state.json"), "{\"openEpubPath\":\"/b.epub\"}");
 }
 
+TEST(OtherFirmwareFiles, PowerLostWhileKeepingLeavesCrossInkFilesAlone) {
+  Storage.files.clear();
+  const std::string account = "{\"token_obf\":\"" + std::string(700, 'x') + "\"}";
+  const std::vector<uint8_t> whole(account.begin(), account.end());
+  Storage.files["/.crosspoint/koreader.json"] = whole;
+  Storage.files["/.crosspoint/wifi.json"] = whole;
+  // The copy of the first file was cut short; the others were never made.
+  Storage.files["/.crosspoint/kept/koreader.json"] = std::vector<uint8_t>(whole.begin(), whole.begin() + 256);
+  other_firmware::restoreSharedFiles();
+  EXPECT_EQ(Storage.files["/.crosspoint/koreader.json"], whole);
+  EXPECT_EQ(Storage.files["/.crosspoint/wifi.json"], whole);
+  EXPECT_FALSE(Storage.exists("/.crosspoint/kept"));
+}
+
 TEST(OtherFirmwareInfo, ParsesStamp) {
   char tag[24];
   char sha[65];

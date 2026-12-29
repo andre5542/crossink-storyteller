@@ -17,6 +17,9 @@ namespace {
 constexpr size_t kMaxChoiceLen = 255;
 
 constexpr char kKeptFolder[] = "/.crosspoint/kept";
+// Written last: without it the copies are cut short (power lost while keeping
+// them) and the other firmware never started, so the originals are the good ones.
+constexpr char kKeptComplete[] = "/.crosspoint/kept/complete";
 // CrossInk's own settings are in crossink-settings.json, which the others leave alone.
 constexpr const char* kSharedFiles[] = {"koreader.json", "wifi.json", "opds.json", "recent.json", "state.json"};
 
@@ -58,7 +61,15 @@ bool keepSharedFiles() {
       return false;
     }
   }
-  return true;
+  HalFile mark;
+  const uint8_t complete = 1;
+  const bool marked = Storage.openFileForWrite("OTHERFW", kKeptComplete, mark) && mark && mark.write(&complete, 1) == 1;
+  mark.close();
+  if (!marked) {
+    LOG_ERR("OTHERFW", "Could not finish keeping CrossInk's files");
+    discardKeptFiles();
+  }
+  return marked;
 }
 
 void discardKeptFiles() {
@@ -67,6 +78,11 @@ void discardKeptFiles() {
 
 void restoreSharedFiles() {
   if (!Storage.exists(kKeptFolder)) return;
+  if (!Storage.exists(kKeptComplete)) {
+    LOG_ERR("OTHERFW", "Discarding unfinished copies of CrossInk's files");
+    discardKeptFiles();
+    return;
+  }
   char kept[48];
   char shared[48];
   char staged[56];
