@@ -15,17 +15,7 @@ screen bicycle bell.*Why paper still wins 20
 key ENTER
 screen It.*starts.*with.*a.*small.*habit 40
 sleep 2
-key DOWN
-sleep 2
-key DOWN
-sleep 2
-key DOWN
-sleep 2
-key DOWN
-sleep 2
-key DOWN
-sleep 2
-key DOWN
+key DOWN x9
 screen End of article.*Archive article.*Why paper still wins.*Articles 20
 shot end
 key DOWN

@@ -717,6 +717,7 @@ void PluginCatalogActivity::resetBrowse() {
   page = 1;
   hasMore = false;
   currentList = -1;
+  pickerSelection = 0;
   searchActive = false;
   searchQuery.clear();
   releaseRows();
@@ -726,6 +727,7 @@ void PluginCatalogActivity::resetBrowse() {
 // Shows the list's notice first when it has one. Declining stays on the
 // picker, or leaves the catalog when this list is the only one.
 void PluginCatalogActivity::openList(const int index) {
+  pickerSelection = index;
   const auto& list = manifest.browseLists[index];
   if (!list.hasNotice()) {
     currentList = index;
@@ -816,7 +818,7 @@ void PluginCatalogActivity::startBrowseNow() {
     releaseRows();
     nav.reset();
     state = State::LIST_PICKER;
-    requestUpdate();
+    moveSelectionTo(pickerSelection);  // back from a list: stay on it
     return;
   }
   beginLoading();
