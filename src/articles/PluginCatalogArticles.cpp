@@ -228,6 +228,8 @@ void PluginCatalogActivity::syncReadeckNow() {
   std::vector<articles::Wanted> wanted;
   bool more = false;
   if (syncEnded(articles::findDownloads(requests, options, wanted, more))) return;
+  // Oldest first, so that the newest article ends up on top of the list.
+  std::reverse(wanted.begin(), wanted.end());
 
   showSyncStep(StrId::STR_ARTICLES_SYNC_SENDING);
   constexpr size_t MAX_EVENTS = 8;  // positions left by articles closed without Wi-Fi
