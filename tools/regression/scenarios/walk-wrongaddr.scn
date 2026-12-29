@@ -1,0 +1,60 @@
+@tags scratch
+@storyteller
+@readeck
+@timeout 170
+screen What's New 30
+key BACK
+sleep 1
+shot 00
+key DOWN x2
+sleep 0.6
+shot 01-D2
+key ENTER
+sleep 0.6
+shot 02-E
+key ENTER
+sleep 0.6
+shot 03-E
+screen Sign In 40
+shot 04-wSign_In
+key UP x3
+sleep 0.6
+shot 05-U3
+key ENTER
+sleep 0.6
+shot 06-E
+sleep 1
+shot 07-s1
+key BACK
+sleep 0.6
+shot 08-B
+sleep 1
+shot 09-s1
+key ENTER
+sleep 0.6
+shot 10-E
+key LEFT
+sleep 0.6
+shot 11-L
+key ENTER
+sleep 0.6
+shot 12-E
+sleep 1
+shot 13-s1
+key UP
+sleep 0.6
+shot 14-U
+key LEFT
+sleep 0.6
+shot 15-L
+key ENTER
+sleep 0.6
+shot 16-E
+sleep 2
+shot 17-s2
+key BACK
+sleep 0.6
+shot 18-B
+key BACK
+sleep 0.6
+shot 19-B

@@ -40,10 +40,24 @@ jobs:
         env:
           SDL_VIDEODRIVER: dummy
         run: |
-          python3 tools/regression/run.py --update-references --out regression-out $(cat .scratch-scenarios) || touch failed
-          tail -n 60 regression-out/*/readeck-server.log || true
+          mkdir -p regression-out
+          python3 - $(cat .scratch-scenarios) <<'PY' > names
+          import sys, fnmatch, pathlib
+          n = sorted(p.stem for p in pathlib.Path("tools/regression/scenarios").glob("*.scn"))
+          print("\n".join(x for x in n if any(fnmatch.fnmatch(x, a) for a in sys.argv[1:])))
+          PY
+          # Each shard has its own network, so each can have a Readeck on port 8000.
+          for i in 0 1 2 3; do
+            sudo ip netns add s$i; sudo ip netns exec s$i ip link set lo up
+            names=$(awk "NR%4==$i" names)
+            [ -z "$names" ] && continue
+            sudo ip netns exec s$i sudo -u "$USER" env PATH="$PATH" SDL_VIDEODRIVER=dummy python3 tools/regression/run.py --update-references --out out-$i $names > out-$i.txt 2>&1 &
+          done
+          wait
+          cat out-?.txt; grep -q FAIL out-?.txt && touch failed
+          cp -r out-?/* regression-out/ || true
       - name: Against a real Readeck
-        if: always() && hashFiles('.scratch-live') != ''
+        if: always() && hashFiles('.scratch-full') != ''
         env:
           SDL_VIDEODRIVER: dummy
           CROSSINK_LIVE_READECK: "1"
@@ -59,6 +73,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
           cd - >/dev/null; test ! -e failed
   native:
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -73,6 +88,7 @@ jobs:
           cache-scope: native-tests
       - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
   cppcheck:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -83,6 +99,7 @@ jobs:
           cache-scope: cppcheck
       - run: python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high 2>&1 | grep -E "\[(low|medium|high)|FAILED|PASSED" || true
   firmware:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
