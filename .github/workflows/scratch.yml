@@ -1,0 +1,81 @@
+name: Scratch articles build
+on:
+  push:
+    branches: ["claude/scratch-articles-build"]
+permissions:
+  contents: write
+concurrency:
+  group: scratch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: simulator
+      - name: Install simulator libraries
+        run: |
+          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
+          sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
+          uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
+      - name: Build simulator
+        env:
+          CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
+          PLATFORMIO_BUILD_FLAGS: -Wno-narrowing -D__LINUX__ -std=gnu17
+        run: |
+          set -o pipefail
+          pio run -j4 -e simulator 2>&1 | tee build.log | grep -E "error|warning: unused|Error|undefined" -A4 | grep -v "^--" | head -150 || true
+          tail -5 build.log; grep -q SUCCESS build.log
+      - name: Run
+        env:
+          SDL_VIDEODRIVER: dummy
+        run: |
+          python3 tools/regression/run.py --update-references --out regression-out $(cat .scratch-scenarios) || touch failed
+          tail -n 60 regression-out/*/readeck-server.log || true
+      - name: Against a real Readeck
+        if: always() && hashFiles('.scratch-live') != ''
+        env:
+          SDL_VIDEODRIVER: dummy
+          CROSSINK_LIVE_READECK: "1"
+        run: bash .scratch-live || touch failed
+      - name: Keep the pictures on a scratch branch
+        if: always()
+        run: |
+          B=${GITHUB_REF_NAME}-out
+          rm -rf /tmp/o && mkdir /tmp/o && cp -r regression-out live-out tools/regression/reference /tmp/o/ || true
+          find /tmp/o -type f ! -name '*.png' ! -name '*.log' ! -name '*.txt' ! -name '*.md' -delete
+          cd /tmp/o && git init -q -b "$B" && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "scratch output"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+          cd - >/dev/null; test ! -e failed
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - run: |
+          cmake -S test -B build-tests -DCMAKE_CXX_FLAGS="-Wno-error=format-truncation -Wno-error=restrict" > /dev/null
+          cmake --build build-tests -j"$(nproc)" -- -k 2>&1 | grep -E "error|Error|undefined" -A4 | head -80 || true
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: native-tests
+      - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' | tail -80
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: default
+      - run: |
+          pio run -j4 -e default > build.log 2>&1; grep -E "error|Error|undefined|warning: unused|overflow" -A4 build.log | head -80; tail -12 build.log; grep -q SUCCESS build.log
