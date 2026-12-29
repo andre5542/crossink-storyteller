@@ -37,6 +37,7 @@
 #include "BookFontSystem.h"
 #include "activities/settings/TtfRenderOptionsActivity.h"
 #endif
+#include "articles/Articles.h"
 #include "components/DrawerHandle.h"
 #include "components/ReaderBookSummary.h"
 #include "components/ReaderSliderHints.h"
@@ -512,7 +513,8 @@ EpubReaderDrawerActivity::EpubReaderDrawerActivity(
 void EpubReaderDrawerActivity::refreshRootRows() {
   const ReaderDrawerCatalog catalog = makeReaderDrawerCatalog(
       {hasFootnotes, hasDictionary, hasBookmarks, hasClippings, showReadingPaceReset, stablePageCount > 0,
-       !mappedInput.hasTouchHardware(), globalStatsEnabled, bookStatsEnabled, hasBookReaderOverrides, canUndoSync});
+       !mappedInput.hasTouchHardware(), globalStatsEnabled, bookStatsEnabled, hasBookReaderOverrides, canUndoSync,
+       epub && articles::isArticlePath(epub->getPath())});
   for (size_t tab = 0; tab < rootRows.size(); ++tab) {
     rootRows[tab].reserve(catalog[tab].count);
     rootRows[tab].assign(catalog[tab].items.begin(), catalog[tab].items.begin() + catalog[tab].count);
@@ -1987,6 +1989,9 @@ void EpubReaderDrawerActivity::activateRow(const RowId row) {
     case RowId::UndoSyncChoice:
       action = EpubReaderMenuAction::UNDO_SYNC_CHOICE;
       break;
+    case RowId::ArchiveArticle:
+      action = EpubReaderMenuAction::ARCHIVE_ARTICLE;
+      break;
     case RowId::NearbyPositionSync:
       action = EpubReaderMenuAction::NEARBY_POSITION_SYNC;
       break;
@@ -3359,6 +3364,8 @@ const char* EpubReaderDrawerActivity::rowLabel(const RowId row) const {
       return tr(STR_PUSH_PROGRESS_ACTION);
     case RowId::UndoSyncChoice:
       return tr(STR_UNDO_SYNC_CHOICE);
+    case RowId::ArchiveArticle:
+      return tr(STR_ARTICLE_ARCHIVE_ACTION);
     case RowId::NearbyPositionSync:
       return tr(STR_NEARBY_POSITION_SYNC);
     case RowId::SendNearbyBook:
@@ -3559,6 +3566,7 @@ bool EpubReaderDrawerActivity::rowShowsNavigationCaret(const RowId row) const {
     case RowId::FetchProgress:
     case RowId::PushProgress:
     case RowId::UndoSyncChoice:
+    case RowId::ArchiveArticle:
     case RowId::NearbyPositionSync:
     case RowId::SendNearbyBook:
       return false;

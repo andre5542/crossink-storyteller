@@ -71,6 +71,15 @@ Collections, Reading status, Series and Authors. (2.0.0.52)
 
 ## Other additions
 
+- **Articles** on Home, with the Readeck plugin installed: downloaded articles
+  in their own list, apart from the books, with archiving from the list, the
+  reader menu and the last page. The sign-in to Readeck starts from your
+  Storyteller address, username and password. See
+  [the Readeck example](sd-plugins.md#example-articles-saved-in-readeck).
+
+<img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far each was read" />
+<img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
+
 - **Other Firmware** in `Settings > System`: download eenk (interactive
   stories), CrossPet or Typewriter (a text editor for Bluetooth keyboards), or
   use a `.bin` file of your own, and run it from the reader's spare slot without
