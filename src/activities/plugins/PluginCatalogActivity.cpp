@@ -35,6 +35,7 @@
 #include "activities/settings/PluginHubInstallActivity.h"
 #include "activities/util/ConfirmationActivity.h"
 #include "activities/util/DetailsActivity.h"
+#include "articles/Articles.h"
 #include "components/CatalogScreens.h"
 #include "components/TouchHeaderBackButton.h"
 #include "components/UITheme.h"
@@ -498,8 +499,9 @@ std::string PluginCatalogActivity::downloadDir() const {
   return manifest.destDir;
 }
 
-PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome)
-    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome) {}
+PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome,
+                                             bool forArticles)
+    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome), forArticles(forArticles) {}
 
 PluginCatalogActivity::~PluginCatalogActivity() = default;
 
@@ -512,6 +514,7 @@ void PluginCatalogActivity::onEnter() {
   CatalogActivity::onEnter();
   sdFontSystem.releaseForNetwork(renderer);
   enterPluginPicker();
+  if (forArticles) openReadeckCatalog();
 }
 
 // Input and view state share RenderLock. Network work is queued by input
@@ -702,7 +705,12 @@ void PluginCatalogActivity::enterCatalog() {
 // Leaving the open catalog (Back at its root, or Back out of an error /
 // sign-in screen): return to the plugin picker. Wi-Fi stays up so the next
 // pick connects instantly; onExit tears it down when the activity ends.
-void PluginCatalogActivity::exitCatalog() { enterPluginPicker(); }
+void PluginCatalogActivity::exitCatalog() {
+  if (forArticles)
+    leaveToArticles();
+  else
+    enterPluginPicker();
+}
 
 void PluginCatalogActivity::resetBrowse() {
   clearItems();
@@ -765,6 +773,8 @@ void PluginCatalogActivity::onExit() {
 }
 
 void PluginCatalogActivity::startBrowseNow() {
+  // First, so the lists that follow no longer offer them.
+  if (isReadeck()) articles::sendArchives(SIZE_MAX);
   const bool needsListIndex = !manifest.browseListsUrl.empty() && !manifest.listIndexLoaded;
   const bool needsListAuth = needsListIndex || wantsListPicker();
   if (needsListAuth) {
@@ -775,8 +785,7 @@ void PluginCatalogActivity::startBrowseNow() {
       if (manifest.hasDeviceCode()) {
         beginAuth();  // straight to the QR/code sign-in, no interstitial
       } else {
-        state = State::NO_TOKEN;
-        requestUpdate();
+        showNotSignedIn();
       }
       return;
     }
@@ -785,8 +794,7 @@ void PluginCatalogActivity::startBrowseNow() {
     int status = 0;
     if (!loadBrowseListIndex(status)) {
       if (status == 401 || status == 403) {
-        state = State::NO_TOKEN;
-        requestUpdate();
+        showNotSignedIn();
         return;
       }
       if (manifest.fixedListCount == 0) {
@@ -846,8 +854,7 @@ bool PluginCatalogActivity::refreshCredentialToken() {
 bool PluginCatalogActivity::fetchBrowseResponse() {
   loadConfig();
   if (!loadToken() && !(manifest.hasPasswordGrant() && refreshCredentialToken())) {
-    state = State::NO_TOKEN;
-    requestUpdate();
+    showNotSignedIn();
     return false;
   }
   if (manifest.isXmlList()) {
@@ -880,8 +887,7 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
   if (status >= 200 && status < 300) return true;  // includes WebDAV's 207 Multi-Status
   Storage.remove(BROWSE_TMP_PATH);
   if (status == 401 || status == 403) {
-    state = State::NO_TOKEN;
-    requestUpdate();
+    showNotSignedIn();
   } else {
     fail(StrId::STR_FETCH_FEED_FAILED);
   }
@@ -1353,6 +1359,7 @@ HttpDownloader::DownloadError PluginCatalogActivity::downloadBook(const Item& it
   }
   if (result != HttpDownloader::OK) return result;
   clearBookCache(dest);
+  articles::cancelArchive(dest);  // wanted again
   if (library::fileTypeFor(dest)) library::invalidateLibraryIndex();
 
   // Optional per-book sidecar (e.g. a service book id keyed by the file's

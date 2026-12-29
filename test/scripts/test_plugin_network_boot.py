@@ -129,7 +129,8 @@ int main() {
   assert(isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::PLUGINS)));
   assert(!isNetworkBootTargetValue(0));
   assert(isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::OTHER_FIRMWARE)));
-  assert(!isNetworkBootTargetValue(11));
+  assert(isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::ARTICLE_DOWNLOADS)));
+  assert(!isNetworkBootTargetValue(12));
   assert(!isNetworkBootTargetValue(UINT32_MAX));
   assert(activityManager.goToPlugins());
 #ifndef SIMULATOR

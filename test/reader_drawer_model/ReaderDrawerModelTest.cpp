@@ -421,3 +421,13 @@ TEST(ReaderDrawerModel, AutoPageTurnOffKeepsEveryExistingIntervalSelectable) {
   EXPECT_EQ(secondsFor(LAST_SLOT), MAX_SECONDS);
   EXPECT_EQ(secondsFor(LAST_SLOT + 1), MAX_SECONDS);
 }
+
+TEST(ReaderDrawerModel, OnlyAnArticleOffersArchive) {
+  ReaderDrawerAvailability everything{true, true, true, true, true, true, true, true, true, true, true, true};
+  const auto article = makeReaderDrawerCatalog(everything)[static_cast<size_t>(ReaderDrawerTab::More)];
+  ASSERT_LE(article.count, article.items.size());
+  EXPECT_EQ(article.items[article.count - 1], ReaderDrawerCatalogItem::ArchiveArticle);
+  everything.isArticle = false;
+  const auto book = makeReaderDrawerCatalog(everything)[static_cast<size_t>(ReaderDrawerTab::More)];
+  EXPECT_EQ(book.count, article.count - 1);
+}

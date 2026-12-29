@@ -34,7 +34,10 @@ struct PluginRef {
 class PluginCatalogActivity final : public CatalogActivity {
  public:
   // Out-of-line construction/destruction needs the complete SecureHttpClient type.
-  explicit PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome = false);
+  // `forArticles`: opened from Home > Articles. Goes straight to the Readeck
+  // catalog and returns to Articles instead of the plugin list.
+  explicit PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome = false,
+                                 bool forArticles = false);
   ~PluginCatalogActivity() override;
 
   void onEnter() override;
@@ -46,6 +49,13 @@ class PluginCatalogActivity final : public CatalogActivity {
   friend struct PluginCatalogSmokeTest;
 #endif
   const bool fromHome;
+  const bool forArticles;
+  // Defined in src/articles/PluginCatalogArticles.cpp.
+  bool readeckSignInDone = false;
+  bool isReadeck() const;
+  void openReadeckCatalog();
+  void leaveToArticles();
+  void showNotSignedIn();
   std::string previousPageLabel, nextPageLabel;
   enum class Work { None, StartBrowse, FetchPage, BeginAuth, PollAuth, Details, Download };
   Work pendingWork = Work::None;

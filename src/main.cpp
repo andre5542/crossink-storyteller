@@ -122,6 +122,7 @@ inline esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return ESP_SLEEP_
 #include "activities/settings/OtaUpdateActivity.h"
 #include "activities/settings/OtherFirmwareActivity.h"
 #include "activities/settings/SdFirmwareUpdateActivity.h"
+#include "articles/Articles.h"
 #include "components/UITheme.h"
 #include "components/icons/tablerFilledIcons.h"
 #include "fontIds.h"
@@ -385,6 +386,8 @@ constexpr uint32_t SILENT_REBOOT_TARGET_READER = 1;
 constexpr uint32_t SILENT_REBOOT_HOME_SYNC_SETTINGS = 1;
 // Home-target payload: land on Settings > Download Languages instead of Home.
 constexpr uint32_t SILENT_REBOOT_HOME_LANGUAGE_DOWNLOADS = 2;
+// Home-target payload: land on Home > Articles.
+constexpr uint32_t SILENT_REBOOT_HOME_ARTICLES = 3;
 // Common restart flags share the target word so destination payloads stay intact.
 constexpr uint32_t SILENT_REBOOT_FRONTLIGHT_VALID = 1U << 31;
 constexpr uint32_t SILENT_REBOOT_FRONTLIGHT_ON = 1U << 30;
@@ -513,7 +516,15 @@ static bool silentRestartToHome(const uint32_t payload, const char* const descri
   return restartWithSilentToken(SILENT_REBOOT_TARGET_HOME, payload, restoreUsbSerial);
 }
 
-bool silentRestart() { return silentRestartToHome(0, "target=home"); }
+static bool articlesOnRestart = false;
+void returnToArticlesOnNextRestart() { articlesOnRestart = true; }
+
+bool silentRestart() {
+  const bool articles = articlesOnRestart;
+  articlesOnRestart = false;
+  return articles ? silentRestartToHome(SILENT_REBOOT_HOME_ARTICLES, "target=home/articles")
+                  : silentRestartToHome(0, "target=home");
+}
 
 bool silentRestartToSyncSettings() {
   return silentRestartToHome(SILENT_REBOOT_HOME_SYNC_SETTINGS, "target=home/sync settings");
@@ -1871,6 +1882,8 @@ void setup() {
   SETTINGS.disableReaderTouchscreen = 0;
 #endif
   pluginevents::refreshSubscriptions();
+  // Archived articles are told to Readeck with the plugin events.
+  pluginevents::setCompanion([] { return articles::pendingArchives() > 0; }, articles::sendArchives);
   Storage.installDateTimeCallback(&SETTINGS.clockUtcOffsetQ);
   APP_STATE.loadFromFile();
 #ifdef SIMULATOR
@@ -2077,6 +2090,9 @@ void setup() {
       case NetworkBootTarget::PLUGINS:
         launched = activityManager.goToPlugins(true);
         break;
+      case NetworkBootTarget::ARTICLE_DOWNLOADS:
+        launched = activityManager.goToArticleDownloads(true);
+        break;
       case NetworkBootTarget::KOREADER_SYNC:
         launched = startGlobalSyncProgress(true, decodeKOReaderSyncOrientation(snapshotPayload),
                                            decodeKOReaderSyncAutoMode(snapshotPayload));
@@ -2143,6 +2159,9 @@ void setup() {
   } else if (resume == BootResume::Silent && snapshotTarget == SILENT_REBOOT_TARGET_HOME &&
              snapshotPayload == SILENT_REBOOT_HOME_LANGUAGE_DOWNLOADS) {
     activityManager.goToSettings(false, true);
+  } else if (resume == BootResume::Silent && snapshotTarget == SILENT_REBOOT_TARGET_HOME &&
+             snapshotPayload == SILENT_REBOOT_HOME_ARTICLES) {
+    activityManager.goToArticles();
   } else if (resume == BootResume::Silent && snapshotTarget == SILENT_REBOOT_TARGET_HOME &&
              APP_STATE.pendingOverlayResume.returnsToBookList()) {
     if (APP_STATE.pendingOverlayResume.origin == PendingOverlayOrigin::Library) {
