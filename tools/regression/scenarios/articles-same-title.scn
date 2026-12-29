@@ -17,8 +17,8 @@ key ENTER
 key UP x2
 key ENTER
 screen Synced.*Downloaded: 2 60
-sd-file "/Readeck/Why paper still wins.epub.meta.json" Ab3dEfGh1jkLmN
-sd-file "/Readeck/Why paper still wins (2klMnO).epub.meta.json" Bc4eFgHi2klMnO
+sd-file "/Readeck/Why paper still wins.epub.meta.json" Bc4eFgHi2klMnO
+sd-file "/Readeck/Why paper still wins (1jkLmN).epub.meta.json" Ab3dEfGh1jkLmN
 key BACK
 screen Downloads x3.*Why paper still wins.*Why paper still wins 30
 shot list
