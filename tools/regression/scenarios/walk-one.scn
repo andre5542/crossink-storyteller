@@ -1,5 +1,4 @@
 @readeck --signed-in --tags x3 --articles 1
-@sd-text /.crosspoint/article-sync.json {"remove_archived":true}
 @tags live
 @timeout 240
 screen What's New 30

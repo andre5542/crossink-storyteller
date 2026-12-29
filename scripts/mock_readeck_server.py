@@ -28,7 +28,8 @@ answer from request N+1 on, as when Wi-Fi goes away partway. --delay S answers a
 --tags NAME[,NAME...] puts the first tag on every article and the others on the first one only.
 --archived N has the first N unread articles archived in Readeck itself. --big MB adds that many
 megabytes of pictures to each article. --drop-at MB[,MB...] ends the line there in the first,
-second, ... answer for an article. --same-title gives every article the first one's. --read-only refuses every change to an article.
+second, ... answer for an article. --same-title gives every article the first one's title.
+--read-only refuses every change to an article.
 
 Usage:
   python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]

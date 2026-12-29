@@ -803,6 +803,9 @@ HttpDownloader::DownloadError runGetDefault(const std::string& url, const std::s
       }
 
       sink.downloaded += length;
+#ifdef ESP_ERR_HTTP_EAGAIN
+      lastReadMs = millis();
+#endif
       progressNotifier.notify(sink.downloaded, false);
       if (sink.total > 0 && sink.downloaded >= sink.total) break;
       delay(0);

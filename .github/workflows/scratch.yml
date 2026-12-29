@@ -47,9 +47,9 @@ jobs:
           print("\n".join(x for x in n if any(fnmatch.fnmatch(x, a) for a in sys.argv[1:])))
           PY
           # Each shard has its own network, so each can have a Readeck on port 8000.
-          for i in 0 1 2 3; do
+          for i in 0 1 2 3 4 5 6 7; do
             sudo ip netns add s$i; sudo ip netns exec s$i ip link set lo up
-            names=$(awk "NR%4==$i" names)
+            names=$(awk "NR%8==$i" names)
             [ -z "$names" ] && continue
             sudo ip netns exec s$i sudo -u "$USER" env PATH="$PATH" SDL_VIDEODRIVER=dummy python3 tools/regression/run.py --update-references --out out-$i $names > out-$i.txt 2>&1 &
           done
