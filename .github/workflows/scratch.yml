@@ -67,11 +67,21 @@ jobs:
           submodules: recursive
       - run: |
           cmake -S test -B build-tests -DCMAKE_CXX_FLAGS="-Wno-error=format-truncation -Wno-error=restrict" > /dev/null
-          cmake --build build-tests -j"$(nproc)" -- -k 2>&1 | grep -E "error|Error|undefined" -A4 | head -80 || true
+          cmake --build build-tests -j"$(nproc)" -- -k > nb.log 2>&1 || touch nbfail; grep -E " error:|fatal|undefined ref|\*\*\*" -A3 nb.log | head -80 || true; test ! -e nbfail
       - uses: ./.github/actions/setup-platformio
         with:
           cache-scope: native-tests
-      - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' | tail -80
+      - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
+  cppcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: cppcheck
+      - run: python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high 2>&1 | grep -E "\[(low|medium|high)|FAILED|PASSED" || true
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 45

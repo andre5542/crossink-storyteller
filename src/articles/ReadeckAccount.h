@@ -37,6 +37,9 @@ struct DeviceCode {
   uint32_t lifetimeMs = 300000;
 };
 
+// Overwrites a password's memory before letting it go.
+void wipe(std::string& secret);
+
 // What to offer before anything is sent: the address Readeck is already set to,
 // else the Storyteller server's own machine on Readeck's port.
 std::string proposedServer();

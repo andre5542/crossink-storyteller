@@ -34,8 +34,7 @@ void ReadeckSignInActivity::onEnter() {
 }
 
 void ReadeckSignInActivity::onExit() {
-  for (char& c : typedPassword) c = 0;
-  typedPassword.clear();
+  readeck::wipe(typedPassword);
   UiListActivity::onExit();
 }
 
@@ -88,7 +87,7 @@ void ReadeckSignInActivity::begin(const Work work) {
 void ReadeckSignInActivity::run(const Work work) {
   using readeck::Result;
   if (work != Work::CollectToken) requestUpdateAndWait();
-  Result result = Result::Unexpected;
+  Result result;
   if (work == Work::SignIn) {
     result = readeck::signIn(server, username, password(), code);
   } else if (work == Work::RequestCode) {
