@@ -134,11 +134,10 @@ Result requestCode(const std::string& server, DeviceCode& code) {
                                            info, MAX_JSON_RESPONSE, nullptr, nullptr, TIMEOUT_MS);
     if (status < 0) return Result::NoAnswer;
     JsonDocument doc;
-    const bool parsed = status == 200 && deserializeJson(doc, info) == DeserializationError::Ok;
-    const JsonArrayConst features = doc["features"].as<JsonArrayConst>();
-    if (!parsed ||
-        std::none_of(features.begin(), features.end(), [](JsonVariantConst feature) { return feature == "oauth"; }))
-      return Result::NotReadeck;
+    bool signsAppsIn = false;
+    if (status == 200 && deserializeJson(doc, info) == DeserializationError::Ok)
+      for (const JsonVariantConst feature : doc["features"].as<JsonArrayConst>()) signsAppsIn |= feature == "oauth";
+    if (!signsAppsIn) return Result::NotReadeck;
   }
   {
     JsonDocument app, client;
