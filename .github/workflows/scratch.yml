@@ -82,5 +82,10 @@ jobs:
       - uses: ./.github/actions/setup-platformio
         with:
           cache-scope: default
+      - uses: actions/cache@v4
+        with:
+          path: .pio
+          key: scratch-fw-${{ github.run_id }}
+          restore-keys: scratch-fw-
       - run: |
-          pio run -j4 -e default > build.log 2>&1; grep -E "error|Error|undefined|warning: unused|overflow" -A4 build.log | head -80; tail -12 build.log; grep -q SUCCESS build.log
+          pio run -j4 -e default > build.log 2>&1 || true; grep -E "error|Error|undefined|warning: unused|overflow|too large" -A4 build.log | head -120 || true; tail -12 build.log; grep -q SUCCESS build.log
