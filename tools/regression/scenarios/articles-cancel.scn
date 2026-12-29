@@ -9,7 +9,7 @@ key BACK
 screen Browse Files.*Articles
 key DOWN x2
 key ENTER
-screen No articles on this reader 20
+screen Sign in to Readeck.*To download 20
 key ENTER
 screen WiFi Networks.*regression-wifi 30
 key ENTER

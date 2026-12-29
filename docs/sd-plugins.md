@@ -99,8 +99,9 @@ address later, use the plugin's settings page, or delete `token.json` in
 `/plugins/readeck` and sign in again.
 
 **Download.** `Download articles` opens Readeck's lists and tags; select an
-article to save it to the `Readeck` folder on the SD card. Back returns to
-Articles.
+article to save it to the `Readeck` folder on the SD card, then `Open` to read it.
+Articles marked `Downloaded` are on the reader already and open. Back returns to
+Articles, and also ends a wait when Readeck is slow.
 
 <img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
 <img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far one was read" />

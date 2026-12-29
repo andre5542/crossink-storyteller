@@ -45,9 +45,12 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `plugin-reading-progress` | A fixture plugin gets `percent` and `end_percent` when a book closes (first and last page) and when the reader sleeps on the last page |
 | `articles-list` | Home > Articles with two downloaded articles: newest first, not in the Library nor in recent books, closing one returns to the list, and one archived without Wi-Fi leaves the list while its file waits for Readeck |
 | `articles-reader-archive` | An article's last page offers Archive and the next article and does not move it to /Read; the reader menu archives it |
-| `articles-sign-in` | First sign-in to Readeck with the Storyteller address, name and password in one press, a download, Back to Articles, and an archive that Readeck confirms, which removes the file. The password never reaches the log |
+| `articles-sign-in` | First sign-in to Readeck with the Storyteller address, name and password in one press, a download opened from its last screen, Back to Articles, and an archive that Readeck confirms, which removes the file. The password never reaches the log |
 | `articles-sign-in-code` | Readeck refuses the Storyteller password and the form asks for one; `Use a code instead` signs in |
 | `articles-two-step` | An account with two-step sign-in gets the code to approve instead of an error |
+| `articles-cancel` | With a slow Readeck, Back ends the sign-in and the loading of a list, and the next try works |
+| `articles-downloaded` | Readeck's lists mark and open the articles already on the reader; leaving the Wi-Fi list returns to Articles; the reader menu has no Storyteller sync for an article |
+| `articles-signed-out` | A token Readeck no longer accepts leads to the sign-in, and a Readeck that stops answering is named in the error |
 | `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
