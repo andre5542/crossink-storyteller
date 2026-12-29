@@ -54,5 +54,7 @@ class ReadeckSignInActivity final : public UiListActivity {
   void edit(Row row);
   void begin(Work work);
   void run(Work work);
+  // What to say above the form: what is missing, or that everything is there.
+  StrId hint() const;
   void showForm(StrId message, Row selected);
 };

@@ -23,11 +23,11 @@ Each request is printed without its body or cookie, so a password never reaches 
 
 --articles N lists N unread articles instead of two (0: none). --revoked refuses the token of an
 earlier sign-in, until the reader signs in again. --quiet-after N drops the connection without an
-answer from request N+1 on, as when Wi-Fi goes away partway.
+answer from request N+1 on, as when Wi-Fi goes away partway. --delay S answers after S seconds.
 
 Usage:
   python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]
-      [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N]
+      [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N] [--delay S]
 """
 
 import argparse
@@ -36,6 +36,7 @@ import io
 import json
 import re
 import sys
+import time
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -112,6 +113,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def answer(self, status, body=b"", kind="application/json", headers=()):
+        time.sleep(ARGS.delay)
         print(self.command, urlparse(self.path).path, status, flush=True)
         self.send_response(status)
         self.send_header("Content-Type", kind)
@@ -223,6 +225,7 @@ def main() -> int:
     parser.add_argument("--articles", type=int, default=2)
     parser.add_argument("--revoked", action="store_true")
     parser.add_argument("--quiet-after", type=int, default=0)
+    parser.add_argument("--delay", type=float, default=0)
     ARGS = parser.parse_args()
     if ARGS.revoked:
         VALID_TOKENS.remove(TOKEN)

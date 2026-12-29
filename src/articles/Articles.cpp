@@ -196,6 +196,12 @@ Setup setup() {
 
 bool hasBookmark(const std::string& path) { return !bookmarkId(path).empty(); }
 
+bool isOnReader(const std::string& path, const std::string& bookmark) {
+  if (bookmark.empty() || bookmarkId(path) != bookmark || !Storage.exists(path.c_str())) return false;
+  const auto queue = loadQueue();
+  return std::none_of(queue.begin(), queue.end(), [&path](const Pending& entry) { return entry.path == path; });
+}
+
 ArchiveResult archive(const std::string& path) {
   std::string id = bookmarkId(path);
   if (id.empty()) return ArchiveResult::NotFromReadeck;

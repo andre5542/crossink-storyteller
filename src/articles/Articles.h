@@ -65,6 +65,8 @@ enum class ArchiveResult : uint8_t {
 };
 // The article's sidecar names a Readeck bookmark, so it can be archived.
 bool hasBookmark(const std::string& path);
+// This bookmark's article is on the card at `path`, and not on its way out.
+bool isOnReader(const std::string& path, const std::string& bookmark);
 ArchiveResult archive(const std::string& path);
 // The article was downloaded again: keep it.
 void cancelArchive(const std::string& path);

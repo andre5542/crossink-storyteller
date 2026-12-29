@@ -798,7 +798,7 @@ void PluginCatalogActivity::startBrowseNow() {
         return;
       }
       if (manifest.fixedListCount == 0) {
-        fail(StrId::STR_FETCH_FEED_FAILED);
+        fail(isReadeck() ? StrId::STR_READECK_OFFLINE : StrId::STR_FETCH_FEED_FAILED);
         return;
       }
     }
@@ -889,7 +889,7 @@ bool PluginCatalogActivity::fetchBrowseResponse() {
   if (status == 401 || status == 403) {
     showNotSignedIn();
   } else {
-    fail(StrId::STR_FETCH_FEED_FAILED);
+    fail(isReadeck() ? StrId::STR_READECK_OFFLINE : StrId::STR_FETCH_FEED_FAILED);
   }
   return false;
 }
@@ -1093,6 +1093,7 @@ bool PluginCatalogActivity::parseBrowseResponse() {
 // catalog version is an update, so an older catalog never offers a downgrade.
 // Runs once per page.
 void PluginCatalogActivity::computeInstallStatus() {
+  if (isReadeck()) markArticlesOnReader();
   if (!manifest.tracksInstalls()) return;
   JsonDocument filter;
   filter["version"] = true;
@@ -1360,6 +1361,7 @@ HttpDownloader::DownloadError PluginCatalogActivity::downloadBook(const Item& it
   if (result != HttpDownloader::OK) return result;
   clearBookCache(dest);
   articles::cancelArchive(dest);  // wanted again
+  if (isReadeck() && articles::isArticlePath(dest)) downloadedArticle = dest;
   if (library::fileTypeFor(dest)) library::invalidateLibraryIndex();
 
   // Optional per-book sidecar (e.g. a service book id keyed by the file's
@@ -1460,6 +1462,10 @@ bool PluginCatalogActivity::handleCustomInput() {
   if (state == State::DONE) {
     int tx = 0;
     int ty = 0;
+    if (!downloadedArticle.empty() && mappedInput.wasReleased(MappedInputManager::Button::Confirm)) {
+      openArticle(downloadedArticle);
+      return true;
+    }
     if (mappedInput.wasReleased(MappedInputManager::Button::Confirm) ||
         mappedInput.wasReleased(MappedInputManager::Button::Back) || mappedInput.wasScreenTapped(tx, ty)) {
       // The just-finished download may have installed/updated a plugin; refresh
@@ -1582,6 +1588,13 @@ void PluginCatalogActivity::activateIndex(const int index) {
 void PluginCatalogActivity::activateItem(const int itemIndex) {
   if (itemIndex < 0 || itemIndex >= static_cast<int>(itemCount)) return;
   const Item& item = items[itemIndex];
+  if (isReadeck()) {
+    const std::string path = articleOnReader(item);
+    if (!path.empty()) {
+      openArticle(path);
+      return;
+    }
+  }
   if (manifest.isXmlList() && item.isDir) {
     browseHistory.push_back(browseCurrentUrl);
     browseCurrentUrl = item.url;
@@ -1737,10 +1750,11 @@ void PluginCatalogActivity::drawFooter() {
       if (state != State::BROWSING) {
         confirmLabel = count > 0 ? tr(STR_OPEN) : "";
       } else {
-        // Folders open; items and the pager rows both fetch from the server.
-        const bool onDir =
-            manifest.isXmlList() && itemSel >= 0 && itemSel < static_cast<int>(itemCount) && items[itemSel].isDir;
-        confirmLabel = count == 0 ? "" : (onDir ? tr(STR_OPEN) : tr(STR_DOWNLOAD));
+        // Folders, the pager rows and articles already on the reader open.
+        const bool onItem = itemSel >= 0 && itemSel < static_cast<int>(itemCount);
+        const bool opens = !onItem || (manifest.isXmlList() && items[itemSel].isDir) ||
+                           (isReadeck() && !items[itemSel].status.empty());
+        confirmLabel = count == 0 ? "" : (opens ? tr(STR_OPEN) : tr(STR_DOWNLOAD));
       }
       // On the top row of a searchable catalog the previous-nav slot becomes
       // Search (front Left), mirroring the OPDS browser's side-button search.
@@ -1759,7 +1773,10 @@ void PluginCatalogActivity::drawFooter() {
     case State::DOWNLOADING:
       labels = mappedInput.mapLabels(tr(STR_CANCEL), "", "", "");
       break;
-    default:  // CHECK_WIFI / LOADING / AUTH / DONE (and child-activity handoffs)
+    case State::DONE:
+      labels = mappedInput.mapLabels(tr(STR_BACK), downloadedArticle.empty() ? "" : tr(STR_OPEN), "", "");
+      break;
+    default:  // CHECK_WIFI / LOADING / AUTH (and child-activity handoffs)
       labels = mappedInput.mapLabels(tr(STR_BACK), "", "", "");
       break;
   }
