@@ -51,6 +51,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `articles-cancel` | With a slow Readeck, Back ends the sign-in and the loading of a list, and the next try works |
 | `articles-downloaded` | Readeck's lists mark and open the articles already on the reader; leaving the Wi-Fi list returns to Articles; the reader menu has no Storyteller sync for an article |
 | `articles-signed-out` | A token Readeck no longer accepts leads to the sign-in, and a Readeck that stops answering is named in the error |
+| `articles-wrong-address` | A wrong Readeck address: the form tells nothing answering from something else answering, and no password is sent |
 | `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
