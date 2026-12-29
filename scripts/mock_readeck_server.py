@@ -21,22 +21,31 @@ ask of Readeck 0.23, with the same statuses and field names:
 
 Each request is printed without its body or cookie, so a password never reaches a log.
 
+--articles N lists N unread articles instead of two (0: none). --revoked refuses the token of an
+earlier sign-in, until the reader signs in again. --quiet-after N drops the connection without an
+answer from request N+1 on, as when Wi-Fi goes away partway.
+
 Usage:
-  python3 scripts/mock_readeck_server.py --epub test/epubs/test_mixed_images.epub \\
-      [--port 8000] [--user reader] [--password secret] [--two-step] [--approve-after N]
+  python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]
+      [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N]
 """
 
 import argparse
+import html
+import io
 import json
 import re
 import sys
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ARGS = None
 SESSION = "sxid=made-up-session"
 TOKEN = "made-up-token"
+NEW_TOKEN = "made-up-token-2"
+VALID_TOKENS = {TOKEN, NEW_TOKEN}
+REQUESTS = 0
 CLIENTS = set()
 CODES = {}  # device code -> {"user_code", "approved", "polls"}
 BOOKMARKS = [
@@ -45,6 +54,44 @@ BOOKMARKS = [
      "is_archived": False},
     {"id": "Cd5fGhIj3lmNoP", "title": "Reading at sea", "site_name": "Harbour Notes", "is_archived": True},
 ]
+PARAGRAPHS = [
+    "It starts with a small habit. Somebody notices that the ordinary version of a thing does its job better than "
+    "the clever one, and says so to a friend over coffee.",
+    "The friend is not convinced. There are figures, after all, and a chart, and the chart goes up. But a week later "
+    "the clever one is back in its drawer, and nobody can say quite when that happened.",
+    "People who make things for a living know this feeling well. They spend a year removing what they added in the "
+    "first month, and the result looks as if it had taken an afternoon.",
+    "None of this is an argument against new things. It is an argument for keeping the old one within reach until the "
+    "new one has been rained on, dropped, and lent to a cousin.",
+]
+
+
+def article_epub(title: str, site: str, paragraphs: int = 24) -> bytes:
+    """A one-chapter EPUB with the shape of a saved article."""
+    name, author = html.escape(title), html.escape(site)
+    body = "".join(f"<p>{PARAGRAPHS[i % len(PARAGRAPHS)]}</p>" for i in range(paragraphs))
+    files = {
+        "META-INF/container.xml": '<?xml version="1.0"?><container version="1.0" '
+        'xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="content.opf" '
+        'media-type="application/oebps-package+xml"/></rootfiles></container>',
+        "content.opf": '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" '
+        'unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+        f'<dc:identifier id="id">{name}</dc:identifier><dc:title>{name}</dc:title><dc:creator>{author}</dc:creator>'
+        '<dc:language>en</dc:language></metadata><manifest><item id="page" href="page.html" '
+        'media-type="application/xhtml+xml"/><item id="toc" href="toc.ncx" media-type="application/x-dtbncx+xml"/>'
+        '</manifest><spine toc="toc"><itemref idref="page"/></spine></package>',
+        "toc.ncx": '<?xml version="1.0"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap>'
+        f'<navPoint id="n" playOrder="1"><navLabel><text>{name}</text></navLabel><content src="page.html"/></navPoint>'
+        "</navMap></ncx>",
+        "page.html": '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head>'
+        f"<title>{name}</title></head><body><h1>{name}</h1><p><i>{author}</i></p>{body}</body></html>",
+    }
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as book:
+        book.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
+        for path, text in files.items():
+            book.writestr(path, text)
+    return out.getvalue()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -52,6 +99,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         pass
+
+    def parse_request(self):
+        global REQUESTS
+        if not super().parse_request():
+            return False
+        REQUESTS += 1
+        if ARGS.quiet_after and REQUESTS > ARGS.quiet_after:
+            print("dropped", self.command, urlparse(self.path).path, flush=True)
+            self.close_connection = True
+            return False
+        return True
 
     def answer(self, status, body=b"", kind="application/json", headers=()):
         print(self.command, urlparse(self.path).path, status, flush=True)
@@ -76,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         return {key: values[0] for key, values in parse_qs(self.body().decode()).items()}
 
     def allowed(self):
-        if self.headers.get("Authorization") == f"Bearer {TOKEN}":
+        if self.headers.get("Authorization", "").removeprefix("Bearer ") in VALID_TOKENS:
             return True
         self.answer_json(401, {"status": 401, "message": "Unauthorized"})
         return False
@@ -99,8 +157,9 @@ class Handler(BaseHTTPRequestHandler):
                                                                                          str(b["is_archived"]).lower())]
             start = int(query.get("offset") or 0)
             return self.answer_json(200, wanted[start:start + int(query.get("limit") or 50)])
-        if url.path.endswith("/article.epub") and self.bookmark(url.path):
-            return self.answer(200, Path(ARGS.epub).read_bytes(), "application/epub+zip")
+        bookmark = self.bookmark(url.path)
+        if url.path.endswith("/article.epub") and bookmark:
+            return self.answer(200, article_epub(bookmark["title"], bookmark["site_name"]), "application/epub+zip")
         return self.answer_json(404, {"status": 404, "message": "Not Found"})
 
     def do_PATCH(self):
@@ -148,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
                 code["approved"] = True
             if not code["approved"]:
                 return self.answer_json(400, {"error": "authorization_pending"})
-            return self.answer_json(201, {"id": "x", "access_token": TOKEN, "token_type": "Bearer",
+            return self.answer_json(201, {"id": "x", "access_token": NEW_TOKEN, "token_type": "Bearer",
                                           "scope": "bookmarks:read bookmarks:write profile:read"})
         return self.answer_json(400, {"error": "invalid_request"})
 
@@ -156,13 +215,20 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> int:
     global ARGS
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--epub", required=True)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--user", default="reader")
     parser.add_argument("--password", default="secret")
     parser.add_argument("--two-step", action="store_true")
     parser.add_argument("--approve-after", type=int, default=0)
+    parser.add_argument("--articles", type=int, default=2)
+    parser.add_argument("--revoked", action="store_true")
+    parser.add_argument("--quiet-after", type=int, default=0)
     ARGS = parser.parse_args()
+    if ARGS.revoked:
+        VALID_TOKENS.remove(TOKEN)
+    if ARGS.articles != 2:
+        BOOKMARKS[:] = [{"id": f"Many{i:010d}", "title": f"Saved article number {i + 1}", "site_name": "Example Weekly",
+                         "is_archived": False} for i in range(ARGS.articles)]
     server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)
     print(f"mock Readeck on http://127.0.0.1:{ARGS.port}", flush=True)
     server.serve_forever()
