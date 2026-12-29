@@ -25,5 +25,5 @@ key ENTER
 log Download all queued 7 books of this page 30
 log SD write failed; resuming at byte [0-9]+ \(retry 8, 1 here\) 240
 log Download run finished: 7 done, 0 failed 240
-expect-no stopped saving the book
+expect-no stopped saving the file
 heap-min-free 30000

@@ -431,10 +431,6 @@ class OpdsBookBrowserActivity final : public Activity {
   void downloadBook(DownloadRequest request, const std::string& approvedPath = "");
   void finishDownload(DownloadRequest request, HttpDownloader::DownloadError result, const std::string& resolvedPath,
                       const HttpDownloader::FailureInfo& failure = {});
-  // The error screen's words for a failed download: why, where it is known.
-  void setDownloadFailedMessage(const HttpDownloader::FailureInfo& failure);
-  // The error screen's words for a download the SD card did not save.
-  void setCardFailedMessage(const char* step, const HttpDownloader::FailureInfo& failure);
   void restoreCatalogAfterDownload();
   void discardKeptDownload();
   // Retry on a failed download's error screen: the same book again from its

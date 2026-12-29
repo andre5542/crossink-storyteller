@@ -24,9 +24,11 @@ struct CatalogLine {
 // Vertically centered stack of short lines in the remaining content band
 // (error screens, completion notices, sign-in hints).
 void catalogCenteredBlock(UiAppHost<24, 6>::Screen& screen, std::initializer_list<CatalogLine> lines);
+void catalogCenteredBlock(UiAppHost<24, 6>::Screen& screen, const CatalogLine* lines, size_t lineCount);
 
 // Centered download screen: heading, item title, download progress and, when
-// cancelAction is a real action, a Cancel button. A progress bar is shown when
-// the total is known (total > 0), otherwise a running byte count.
+// cancelAction is a real action, a Cancel button. How much has arrived, under a
+// progress bar when the total is known (total > 0). `heading` replaces
+// "Downloading...".
 void catalogDownloadScreen(UiAppHost<24, 6>::Screen& screen, const char* status, size_t progress, size_t total,
-                           freeink::ui::ActionId cancelAction = freeink::ui::NO_ACTION);
+                           freeink::ui::ActionId cancelAction = freeink::ui::NO_ACTION, const char* heading = nullptr);

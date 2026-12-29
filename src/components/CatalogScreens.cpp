@@ -10,6 +10,7 @@
 
 #include "TouchHeaderBackButton.h"
 #include "UITheme.h"
+#include "network/DownloadFailureText.h"
 
 namespace fui = freeink::ui;
 
@@ -52,7 +53,11 @@ void catalogScreenHeader(UiAppHost<24, 6>::Screen& screen, const GfxRenderer& re
 }
 
 void catalogCenteredBlock(UiAppHost<24, 6>::Screen& screen, const std::initializer_list<CatalogLine> lines) {
-  const int count = static_cast<int>(lines.size());
+  catalogCenteredBlock(screen, lines.begin(), lines.size());
+}
+
+void catalogCenteredBlock(UiAppHost<24, 6>::Screen& screen, const CatalogLine* lines, const size_t lineCount) {
+  const int count = static_cast<int>(lineCount);
   if (count == 0) return;
   // Long lines (sign-in hints, server errors) wrap instead of clipping.
   fui::TextStyle centered = screen.theme().bodyText;
@@ -70,27 +75,28 @@ void catalogCenteredBlock(UiAppHost<24, 6>::Screen& screen, const std::initializ
     const int16_t h = fui::measureWrappedText(screen.target(), line.text ? line.text : "", styleOf(line), width).height;
     return std::max(h, screen.target().lineHeight(centered.font));
   };
-  const int blockH = std::accumulate(lines.begin(), lines.end(), gap * (count - 1),
+  const int blockH = std::accumulate(lines, lines + count, gap * (count - 1),
                                      [&](const int sum, const CatalogLine& line) { return sum + heightOf(line); });
   const fui::Rect body = screen.body();
   if (body.height > blockH) screen.spacer(static_cast<int16_t>((body.height - blockH) / 2));
-  int i = 0;
-  for (const CatalogLine& line : lines) {
-    const fui::Rect rect = screen.takeTop(heightOf(line), ++i < count ? gap : 0).inset(fui::Insets{0, pad, 0, pad});
+  for (int i = 0; i < count; ++i) {
+    const CatalogLine& line = lines[i];
+    const fui::Rect rect = screen.takeTop(heightOf(line), i + 1 < count ? gap : 0).inset(fui::Insets{0, pad, 0, pad});
     screen.target().text(rect, line.text ? line.text : "", styleOf(line));
   }
 }
 
 void catalogDownloadScreen(UiAppHost<24, 6>::Screen& screen, const char* status, const size_t progress,
-                           const size_t total, const fui::ActionId cancelAction) {
+                           const size_t total, const fui::ActionId cancelAction, const char* heading) {
   // Centered block: status line, item title, progress, optional cancel.
   const auto& theme = screen.theme();
   fui::TextStyle centered = theme.bodyText;
   centered.align = fui::TextAlign::Center;
   const int16_t lh = screen.target().lineHeight(centered.font);
   const int16_t gap = theme.spaceMd;
-  const bool showBytes = total == 0;
-  const int16_t progressH = showBytes ? lh : 16;
+  // The bar needs a size to fill up to; without one the amount stands alone.
+  const int16_t barH = total > 0 ? 16 : 0;
+  const auto progressH = static_cast<int16_t>(lh + (barH > 0 ? barH + gap : 0));
   const bool withCancel = cancelAction != fui::NO_ACTION;
   const int16_t btnH = withCancel ? theme.rowHeight : 0;
   // The item title gets two padded lines: long book titles wrap once and then
@@ -103,27 +109,22 @@ void catalogDownloadScreen(UiAppHost<24, 6>::Screen& screen, const char* status,
   const fui::Rect body = screen.body();
   if (body.height > blockH) screen.spacer(static_cast<int16_t>((body.height - blockH) / 2));
 
-  screen.target().text(screen.takeTop(lh, gap), tr(STR_DOWNLOADING), centered);
+  screen.target().text(screen.takeTop(lh, gap), heading ? heading : tr(STR_DOWNLOADING), centered);
   screen.target().text(screen.takeTop(titleH, gap).inset(fui::Insets{0, pad, 0, pad}), status, title);
 
-  const fui::Rect progressArea = screen.takeTop(progressH, gap).inset(fui::Insets{0, 50, 0, 50});
-  if (!showBytes) {
+  if (barH > 0) {
+    const fui::Rect bar = screen.takeTop(barH, gap).inset(fui::Insets{0, 50, 0, 50});
     fui::ProgressBarProps progressProps;
     progressProps.value = static_cast<int32_t>(progress);
     progressProps.max = static_cast<int32_t>(total);
     progressProps.border = fui::Paint::solid(fui::Color::Black);
     progressProps.borderWidth = 1;
-    fui::progressBar(screen.frame(), progressArea, progressProps);
-  } else {
-    char bytes[24];
-    if (progress >= 1024 * 1024) {
-      snprintf(bytes, sizeof(bytes), "%u.%u MB", static_cast<unsigned>(progress >> 20),
-               static_cast<unsigned>((progress >> 10) % 1024 * 10 / 1024));
-    } else {
-      snprintf(bytes, sizeof(bytes), "%u KB", static_cast<unsigned>(progress >> 10));
-    }
-    screen.target().text(progressArea, bytes, centered);
+    fui::progressBar(screen.frame(), bar, progressProps);
   }
+  // As the book downloads show it: "4.4 of 16.5 MB".
+  char size[48];
+  downloadSizeText(size, sizeof(size), progress, total);
+  screen.target().text(screen.takeTop(lh, gap), size, centered);
 
   if (withCancel) {
     const fui::Rect btnArea = screen.takeTop(btnH);

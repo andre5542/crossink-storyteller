@@ -1,0 +1,24 @@
+# The line drops at the same place every time: the download ends with the
+# reason instead of a bare "Download failed", and leaves nothing half-made.
+@tags gate
+@readeck --signed-in --big 2 --drop-at 1,1,1,1,1,1,1,1,1
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync.*Download articles 20
+key DOWN
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Unread.*Archive 40
+key ENTER
+screen Why paper still wins 40
+key ENTER
+screen Error.*connection dropped partway 150
+shot reason
+sd-no-file /Readeck/Why paper still wins.epub
+key ENTER
+screen Why paper still wins.*bicycle bell 40

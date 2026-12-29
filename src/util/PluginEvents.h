@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <vector>
 
 class GfxRenderer;
@@ -99,6 +100,9 @@ bool wantsConnectAny();
 // subscribers. An outbox over the size cap is dropped wholesale first (the
 // newest events carry the current state; stale ones are worthless by then).
 void emit(Event e, const Var* vars, size_t varCount);
+
+// Something about this book still waits to be sent, for example how far it was read.
+bool hasQueuedFor(const std::string& book);
 
 // Replays queued events through their manifest handlers. Call only while WiFi
 // is connected; requests run synchronously on the calling task. At most

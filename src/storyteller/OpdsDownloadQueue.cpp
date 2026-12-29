@@ -91,13 +91,13 @@ BaseType_t createWorker(void (*entry)(void*), void* context, TaskHandle_t* handl
 #endif
   return xTaskCreate(entry, "DownloadQueue", TASK_STACK_BYTES, context, 1, handle);
 }
+}  // namespace
 
 bool isEpubArchive(const std::string& path) {
   ZipFile zip(path);
   size_t size = 0;
   return zip.getInflatedFileSize("META-INF/container.xml", &size) && size > 0;
 }
-}  // namespace
 
 void appendDownloadLog(const char* format, ...) {
   char line[224];
