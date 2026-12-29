@@ -40,6 +40,7 @@ enum class EpubReaderMenuAction : uint8_t {
   SYNC_PUSH,   // Push Progress: send this position
   SET_BOOK_READER_SETTINGS_AS_DEFAULT,
   UNDO_SYNC_CHOICE,  // open the place the last sync choice left behind
+  ARCHIVE_ARTICLE,   // a saved article: archive it in Readeck
 };
 
 enum class ReaderDrawerTab : uint8_t { Font = 0, Layout = 1, More = 2, Location = 3, Settings = 4, Count };
@@ -164,6 +165,7 @@ enum class ReaderDrawerCatalogItem : uint8_t {
   PushProgress,
   SetBookReaderSettingsAsDefault,
   UndoSyncChoice,
+  ArchiveArticle,
 };
 
 struct ReaderDrawerAvailability {
@@ -178,6 +180,7 @@ struct ReaderDrawerAvailability {
   bool bookStatsEnabled = true;
   bool hasBookReaderOverrides = false;
   bool canUndoSync = false;
+  bool isArticle = false;
 };
 
 struct ReaderDrawerTabCatalog {
@@ -230,6 +233,7 @@ constexpr ReaderDrawerCatalog makeReaderDrawerCatalog(const ReaderDrawerAvailabi
   if (available.buttonDevice && available.globalStatsEnabled && available.bookStatsEnabled)
     more.add(ReaderDrawerCatalogItem::ReadingStats);
   if (available.hasFootnotes) more.add(ReaderDrawerCatalogItem::Footnotes);
+  if (available.isArticle) more.add(ReaderDrawerCatalogItem::ArchiveArticle);
 
   auto& location = catalog[static_cast<size_t>(ReaderDrawerTab::Location)];
   location.add(ReaderDrawerCatalogItem::BookmarkToggle);

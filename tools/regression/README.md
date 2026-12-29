@@ -43,6 +43,12 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `library-empty` | Library, Sort and Menu popups |
 | `clip-hold-step` | Clipping selection with the buttons: with `Clipping Hold Moves By` set to Paragraph, holding Down jumps paragraph by paragraph, a single press moves one line, and after marking the start a hold ends on the paragraph's last word and saves |
 | `plugin-reading-progress` | A fixture plugin gets `percent` and `end_percent` when a book closes (first and last page) and when the reader sleeps on the last page |
+| `articles-list` | Home > Articles with two downloaded articles: newest first, not in the Library nor in recent books, closing one returns to the list, and one archived without Wi-Fi leaves the list while its file waits for Readeck |
+| `articles-reader-archive` | An article's last page offers Archive and the next article and does not move it to /Read; the reader menu archives it |
+| `articles-sign-in` | First sign-in to Readeck with the Storyteller address, name and password in one press, a download, Back to Articles, and an archive that Readeck confirms, which removes the file. The password never reaches the log |
+| `articles-sign-in-code` | Readeck refuses the Storyteller password and the form asks for one; `Use a code instead` signs in |
+| `articles-two-step` | An account with two-step sign-in gets the code to approve instead of an error |
+| `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
 | `clip-hold-line` | Clipping selection with the default step (Line): holding the front Right button moves the cursor one line at a time instead of word by word, holding Left moves back a line, and after marking the start a hold extends the selection line by line and saves |
@@ -98,7 +104,11 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |
 
 Storyteller scenarios start `scripts/mock_storyteller_server.py` on a free
-port with the EPUBs in `test/epubs` and link the reader to it.
+port with the EPUBs in `test/epubs` and link the reader to it. Readeck scenarios
+start `scripts/mock_readeck_server.py` on port 8000, where the reader looks for
+Readeck, and install the Readeck plugin from `fixtures/readeck-plugin` (MIT, by
+TranquilMarmot, unchanged). `CROSSINK_LIVE_READECK=1` expects a real Readeck
+there instead.
 
 ## Writing a scenario
 

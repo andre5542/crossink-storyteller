@@ -628,6 +628,13 @@ static void drainQueued(GfxRenderer* renderer, size_t maxEvents, DrainMode mode,
 
 void drain(GfxRenderer* renderer, size_t maxEvents) { drainQueued(renderer, maxEvents, DrainMode::Ordered); }
 
+static bool (*companionPending)() = nullptr;
+static CompanionSend companionSend = nullptr;
+void setCompanion(bool (*pending)(), const CompanionSend send) {
+  companionPending = pending;
+  companionSend = send;
+}
+
 void pollOnline() {
   static uint32_t last = 0;
   static int lastEnabled = -1;
@@ -640,6 +647,7 @@ void pollOnline() {
   trustedtime::startSync();
   refreshSubscriptions();
   drain(nullptr, 1);
+  if (companionSend) companionSend(1, nullptr, 10000);
 }
 void queueSleep(const char* book, int progress, int endProgress) {
   if (!SETTINGS.pluginsEnabled) return;
@@ -655,7 +663,7 @@ void queueSleep(const char* book, int progress, int endProgress) {
 bool deliverSleepEvents() {
   if (!SETTINGS.pluginsEnabled) return false;
   bool attemptedJoin = false;
-  if (WiFi.status() != WL_CONNECTED && wantsConnectAny()) {
+  if (WiFi.status() != WL_CONNECTED && (wantsConnectAny() || (companionPending && companionPending()))) {
     const auto credential = WIFI_STORE.findCredential(WIFI_STORE.getLastConnectedSsid());
     if (credential) {
       attemptedJoin = true;
@@ -669,6 +677,10 @@ bool deliverSleepEvents() {
     SleepDrainBudget budget(MAX_SLEEP_HTTP_ATTEMPTS, millis(), SLEEP_HTTP_WINDOW_MS);
     drainQueued(nullptr, MAX_EVENT_PLUGINS, DrainMode::Sleep, &budget);
     drainQueued(nullptr, MAX_SLEEP_CONNECT_DELIVERIES, DrainMode::Connect, &budget);
+    if (companionSend) {
+      const SleepDrainBudget window(1, millis(), SLEEP_HTTP_WINDOW_MS);
+      companionSend(SIZE_MAX, [&window] { return window.remainingTime(millis()) == 0; }, SLEEP_HTTP_WINDOW_MS);
+    }
   }
   return attemptedJoin;
 }
