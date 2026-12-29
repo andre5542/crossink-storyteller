@@ -30,6 +30,8 @@ ReadeckSyncOptionsActivity::ReadeckSyncOptionsActivity(GfxRenderer& renderer, Ma
     const bool on = std::find(options.tags.begin(), options.tags.end(), name) != options.tags.end();
     tags.push_back({std::move(name), label, on});
   }
+  // The chosen ones first: a long list would hide them.
+  std::stable_partition(tags.begin(), tags.end(), [](const Tag& tag) { return tag.on; });
 }
 
 void ReadeckSyncOptionsActivity::onEnter() {
