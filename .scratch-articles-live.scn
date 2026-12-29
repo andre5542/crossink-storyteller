@@ -27,17 +27,17 @@ key ENTER
 screen A short history of the bicycle bell 40
 shot unread
 key ENTER
-screen Download Complete 60
+screen Download Complete.*Open 60
+shot downloaded
 key BACK
-screen A short history of the bicycle bell
+screen Downloaded.*A short history of the bicycle bell
 key BACK
 screen Unread.*Favorites
 key BACK
 screen Download articles.*A short history of the bicycle bell 30
 shot after-download
 key ENTER 1200
-screen Archive this article\? 10
-key DOWN
+screen Archive "A short.*Cancel \| Archive 10
 key ENTER
 screen 1 waiting for Wi-Fi 15
 key UP
