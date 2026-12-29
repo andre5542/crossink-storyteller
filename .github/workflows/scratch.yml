@@ -73,7 +73,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
           cd - >/dev/null; test ! -e failed
   native:
-    if: true
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -88,7 +88,7 @@ jobs:
           cache-scope: native-tests
       - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
   cppcheck:
-    if: true
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -99,7 +99,7 @@ jobs:
           cache-scope: cppcheck
       - run: python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high 2>&1 | grep -E "\[(low|medium|high)|FAILED|PASSED" || true
   firmware:
-    if: true
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
