@@ -39,7 +39,7 @@ screen 1 to archive in Readeck.*Why paper still wins 15
 screen-not bicycle bell
 shot list-waiting
 sd-file /.crosspoint/article-archive.txt ^Bc4eFgHi2klMnO\t/Readeck/A short history of the bicycle bell\.epub$
-sd-file /Readeck/A short history of the bicycle bell.epub .
+sd-file "/Readeck/A short history of the bicycle bell.epub" .
 key BACK
 screen Browse Files.*Articles
 screen-not bicycle bell

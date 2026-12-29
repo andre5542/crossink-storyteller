@@ -155,7 +155,8 @@ std::vector<Entry> list() {
   folder.rewindDirectory();
   for (HalFile file = folder.openNextFile(); file; file = folder.openNextFile()) {
     const bool regular = !file.isDirectory() && file.getName(name.get(), NAME_BUFFER_SIZE) > 0 && name[0] != '.';
-    const uint32_t added = regular ? file.creationTime() : 0;
+    uint32_t added = regular ? file.creationTime() : 0;
+    if (regular && added == 0) added = file.modificationTime();  // some computers write no creation date
     file.close();
     if (!regular) continue;
     Entry entry{name.get(), added};

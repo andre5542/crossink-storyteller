@@ -878,7 +878,9 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
                 if hits:
                     raise StepFailure(f"log has {hits[0].strip()[:200]!r}")
             elif cmd == "sd-file":
-                path, _, pattern = arg.partition(" ")
+                # A path with spaces goes in quotes.
+                quoted = re.match(r'"([^"]+)"\s+(.*)$', arg)
+                path, pattern = quoted.groups() if quoted else arg.split(" ", 1) if " " in arg else (arg, "")
                 pattern = pattern.strip()
                 target = sim.ctl.parent / "sd" / path.lstrip("/")
                 if not target.is_file():

@@ -17,7 +17,7 @@ screen Archive this article\? 10
 key DOWN
 key ENTER
 screen 1 to archive in Readeck 15
-sd-file /Readeck/Why paper still wins.epub .
+sd-file "/Readeck/Why paper still wins.epub" .
 deep-sleep
 log Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 40
 sd-no-file /Readeck/Why paper still wins.epub
