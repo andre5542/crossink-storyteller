@@ -1,0 +1,33 @@
+# Scratch branch only, never merged: runs the review's tests on the fix and on main's code.
+name: Scratch review
+on:
+  push:
+    branches: [claude/scratch-review]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Format
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 21 >/dev/null 2>&1
+          sudo apt-get install -y -q clang-format-21 >/dev/null
+          clang-format-21 -i $(git diff --name-only origin/main HEAD -- '*.cpp' '*.h')
+          git diff
+          git checkout -- .
+      - name: With the fixes
+        run: |
+          cmake -S test -B b -G 'Unix Makefiles' >/dev/null
+          cmake --build b -j4 --target StorytellerClippingSyncTest BookmarkSyncTest BookmarkStoreTest ClippingSyncTest OtherFirmwareTest
+          for t in StorytellerClippingSyncTest BookmarkSyncTest BookmarkStoreTest ClippingSyncTest OtherFirmwareTest; do $(find b -name $t -type f) 2>&1 | tail -6; done
+      - name: The same tests on main's code
+        run: |
+          git checkout origin/main -- src
+          cmake --build b -j4 --target StorytellerClippingSyncTest OtherFirmwareTest
+          for t in StorytellerClippingSyncTest OtherFirmwareTest; do $(find b -name $t -type f) 2>&1 | grep -E "FAILED|PASSED|Failure" || true; done
