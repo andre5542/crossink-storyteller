@@ -2,6 +2,7 @@
 
 #include "HttpRedirectPolicy.h"
 #include "UrlUtils.h"
+#include "articles/ReadeckAddress.h"
 
 namespace {
 HttpRedirectPolicy::Url parse(const char* url) {
@@ -133,6 +134,25 @@ TEST(IsForeignHost, LocalSuffixMustBeWhole) {
   EXPECT_TRUE(isForeignHost("notlocal.com"));
   EXPECT_TRUE(isForeignHost("example.localhost"));
   EXPECT_FALSE(isForeignHost(".local"));
+}
+
+TEST(ReadeckAddress, KeepsStorytellersHostAndTakesReadecksPort) {
+  EXPECT_EQ(readeck::addressBeside("http://192.168.1.20:8001"), "http://192.168.1.20:8000");
+  EXPECT_EQ(readeck::addressBeside("http://storyteller.local"), "http://storyteller.local:8000");
+  EXPECT_EQ(readeck::addressBeside("http://192.168.1.20:8001/library"), "http://192.168.1.20:8000");
+  EXPECT_EQ(readeck::addressBeside("http://books.example.com/storyteller"), "http://books.example.com:8000");
+  EXPECT_EQ(readeck::addressBeside("https://books.example.com:8443/a?b=c:1"), "http://books.example.com:8000");
+  EXPECT_EQ(readeck::addressBeside("http://books.example.com?x=1"), "http://books.example.com:8000");
+}
+
+TEST(ReadeckAddress, LeavesOutACredentialInTheAddress) {
+  EXPECT_EQ(readeck::addressBeside("http://reader:secret@192.168.1.20:8001"), "http://192.168.1.20:8000");
+}
+
+TEST(ReadeckAddress, NothingToProposeWithoutAnAddress) {
+  EXPECT_EQ(readeck::addressBeside(""), "");
+  EXPECT_EQ(readeck::addressBeside("storyteller.local:8001"), "");
+  EXPECT_EQ(readeck::addressBeside("http://:8001"), "");
 }
 
 }  // namespace

@@ -40,6 +40,7 @@
 #include "RecentBooksStore.h"
 #include "SavedItemsHomeActivity.h"
 #include "activities/util/ConfirmationActivity.h"
+#include "articles/Articles.h"
 #include "components/UITheme.h"
 #include "components/themes/dashboard/DashboardTheme.h"
 #include "components/themes/lyra/LyraCarouselTheme.h"
@@ -62,6 +63,7 @@ enum class HomeMenuAction {
   BrowseFiles,
   ContinueReading,
   Library,
+  Articles,
   Plugins,
   ReadingStats,
   Bookmarks,
@@ -76,7 +78,7 @@ struct HomeMenuEntry {
 };
 
 struct HomeMenuEntries {
-  static constexpr int kCapacity = 8;
+  static constexpr int kCapacity = 9;
   std::array<HomeMenuEntry, kCapacity> entries{};
   int count = 0;
 
@@ -237,11 +239,14 @@ const char* savedItemsLabel(bool hasBookmarks, bool hasClippings) {
   return tr(STR_BOOKMARKS);
 }
 
-void appendHomeMenuItems(HomeMenuEntries& items, bool hasPlugins, bool hasReadingStats, bool hasBookmarks,
-                         bool hasClippings) {
+void appendHomeMenuItems(HomeMenuEntries& items, bool hasArticles, bool hasPlugins, bool hasReadingStats,
+                         bool hasBookmarks, bool hasClippings) {
   items.push({tr(STR_BROWSE_FILES), Folder, HomeMenuAction::BrowseFiles});
   items.push({tr(STR_LIBRARY), Library, HomeMenuAction::Library});
 
+  if (hasArticles) {
+    items.push({tr(STR_ARTICLES), UIIcon::Articles, HomeMenuAction::Articles});
+  }
   if (hasPlugins) {
     items.push({tr(STR_PLUGINS), UIIcon::Plugins, HomeMenuAction::Plugins});
   }
@@ -256,13 +261,15 @@ void appendHomeMenuItems(HomeMenuEntries& items, bool hasPlugins, bool hasReadin
   items.push({tr(STR_SETTINGS_TITLE), Settings, HomeMenuAction::Settings});
 }
 
-HomeMenuEntries buildHomeMenuItems(bool hasPlugins, bool hasReadingStats, bool hasBookmarks, bool hasClippings) {
+HomeMenuEntries buildHomeMenuItems(bool hasArticles, bool hasPlugins, bool hasReadingStats, bool hasBookmarks,
+                                   bool hasClippings) {
   HomeMenuEntries items;
-  appendHomeMenuItems(items, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+  appendHomeMenuItems(items, hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
   return items;
 }
 
-HomeMenuEntries buildMinimalMenuItems(bool hasPlugins, bool hasReadingStats, bool hasBookmarks, bool hasClippings) {
+HomeMenuEntries buildMinimalMenuItems(bool hasArticles, bool hasPlugins, bool hasReadingStats, bool hasBookmarks,
+                                      bool hasClippings) {
   HomeMenuEntries items;
   if (SETTINGS.isLibraryFileBrowserSwapped()) {
     items.push({tr(STR_BROWSE_FILES), Folder, HomeMenuAction::BrowseFiles});
@@ -270,6 +277,9 @@ HomeMenuEntries buildMinimalMenuItems(bool hasPlugins, bool hasReadingStats, boo
     items.push({tr(STR_LIBRARY), Library, HomeMenuAction::Library});
   }
 
+  if (hasArticles) {
+    items.push({tr(STR_ARTICLES), UIIcon::Articles, HomeMenuAction::Articles});
+  }
   if (hasPlugins) {
     items.push({tr(STR_PLUGINS), UIIcon::Plugins, HomeMenuAction::Plugins});
   }
@@ -284,13 +294,13 @@ HomeMenuEntries buildMinimalMenuItems(bool hasPlugins, bool hasReadingStats, boo
   return items;
 }
 
-HomeMenuEntries buildSelectableHomeMenuItems(bool hasPlugins, bool hasReadingStats, bool hasBookmarks,
+HomeMenuEntries buildSelectableHomeMenuItems(bool hasArticles, bool hasPlugins, bool hasReadingStats, bool hasBookmarks,
                                              bool hasClippings, bool includeContinueReading) {
   HomeMenuEntries items;
   if (includeContinueReading) {
     items.push({tr(STR_CONTINUE_READING), Book, HomeMenuAction::ContinueReading});
   }
-  appendHomeMenuItems(items, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+  appendHomeMenuItems(items, hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
   return items;
 }
 
@@ -300,6 +310,8 @@ HomeMenuAction homeActionForInitialMenuItem(HomeMenuItem item) {
       return HomeMenuAction::BrowseFiles;
     case HomeMenuItem::LIBRARY:
       return HomeMenuAction::Library;
+    case HomeMenuItem::ARTICLES:
+      return HomeMenuAction::Articles;
     case HomeMenuItem::PLUGINS:
       return HomeMenuAction::Plugins;
     case HomeMenuItem::FILE_TRANSFER:
@@ -511,7 +523,7 @@ static_assert(HomeActivity::kMaxCachedBooks >= LyraCarouselMetrics::values.homeR
               "kMaxCachedBooks must cover all carousel slots");
 
 int HomeActivity::getMenuItemCount() const {
-  if (coverGridUi) return static_cast<int>(recentBooks.size()) + (4 + hasPlugins);
+  if (coverGridUi) return static_cast<int>(recentBooks.size()) + CoverGridHomeUi::tabCount(hasArticles, hasPlugins);
   const auto& metrics = UITheme::getInstance().getMetrics();
   int count = 4;  // File Browser, Library, File transfer, Settings
   if (!metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
@@ -519,6 +531,7 @@ int HomeActivity::getMenuItemCount() const {
   } else if (metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
     count++;  // Continue Reading menu item
   }
+  if (hasArticles) count++;
   if (hasPlugins) count++;
   if (hasReadingStats) {
     count++;
@@ -540,6 +553,7 @@ void HomeActivity::loadRecentBooks(int maxBooks) {
       break;
     }
 
+    if (articles::isArticlePath(storedBook.path)) continue;  // opened before Articles existed
     // Keep the first available file as Continue Reading, even when it is an export.
     if (!recentBooks.empty() && (library::isRootGeneratedLibraryFile(storedBook.path) ||
                                  library::isLibraryResourceDirectory(storedBook.path))) {
@@ -809,6 +823,7 @@ void HomeActivity::onEnter() {
   Activity::onEnter();
 
   hasPlugins = SETTINGS.pluginsEnabled != 0;
+  hasArticles = articles::available();
   if (UITheme::hasCoverGridHome()) {
     coverGridUi = makeUniqueNoThrow<CoverGridHomeUi>(renderer);
     if (!coverGridUi) LOG_ERR("HOME", "Cannot allocate cover grid UI; using standard Home");
@@ -872,42 +887,49 @@ void HomeActivity::onEnter() {
   updateHighlightedBookContext(false);
 
   if (coverGridUi) {
-    const int base = static_cast<int>(recentBooks.size());
+    const auto selectTab = [this](const CoverGridHomeUi::Tab tab) {
+      const int index = CoverGridHomeUi::tabIndex(tab, hasArticles, hasPlugins);
+      if (index >= 0) selectorIndex = static_cast<int>(recentBooks.size()) + index;
+    };
     switch (initialMenuItem) {
       case HomeMenuItem::FILE_BROWSER:
-        selectorIndex = base;
+        selectTab(CoverGridHomeUi::Tab::Files);
         break;
       case HomeMenuItem::LIBRARY:
-        selectorIndex = base + 1;
+        selectTab(CoverGridHomeUi::Tab::Library);
+        break;
+      case HomeMenuItem::ARTICLES:
+        selectTab(CoverGridHomeUi::Tab::Articles);
         break;
       case HomeMenuItem::PLUGINS:
-        selectorIndex = base + 2;
+        selectTab(CoverGridHomeUi::Tab::Plugins);
         break;
       case HomeMenuItem::FILE_TRANSFER:
-        selectorIndex = base + 2 + hasPlugins;
+        selectTab(CoverGridHomeUi::Tab::Transfer);
         break;
       case HomeMenuItem::SETTINGS_MENU:
-        selectorIndex = base + 3 + hasPlugins;
+        selectTab(CoverGridHomeUi::Tab::Settings);
         break;
       case HomeMenuItem::NONE:
         break;
     }
-    coverGridUi->begin(recentBooks, hasPlugins, gridHasContinueReading,
+    coverGridUi->begin(recentBooks, hasArticles, hasPlugins, gridHasContinueReading,
                        gridHasContinueReading ? loadRecentBookProgress(recentBooks.front()) : -1.0f);
   } else if (initialMenuItem != HomeMenuItem::NONE) {
     const bool includeContinueReading = metrics.homeContinueReadingInMenu && !recentBooks.empty();
-    const auto menuItems =
-        buildSelectableHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings, includeContinueReading);
+    const auto menuItems = buildSelectableHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks,
+                                                        hasClippings, includeContinueReading);
     const int menuIndex = findMenuActionIndex(menuItems, homeActionForInitialMenuItem(initialMenuItem));
     if (menuIndex >= 0) {
       selectorIndex = getHomeMenuSelectionOffset(recentBooks) + menuIndex;
     }
   }
 
-  if (usesMinimalHomeInteraction() && initialMenuItem == HomeMenuItem::PLUGINS && hasPlugins) {
+  if (usesMinimalHomeInteraction() && ((initialMenuItem == HomeMenuItem::PLUGINS && hasPlugins) ||
+                                       (initialMenuItem == HomeMenuItem::ARTICLES && hasArticles))) {
     minimalMenuOpen = true;
-    const auto menuItems = buildMinimalMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
-    minimalMenuIndex = findMenuActionIndex(menuItems, HomeMenuAction::Plugins);
+    const auto menuItems = buildMinimalMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+    minimalMenuIndex = findMenuActionIndex(menuItems, homeActionForInitialMenuItem(initialMenuItem));
   }
 
   if (isCarouselTheme && hasValidCarouselDiskCache(recentBooks, renderer, getHighlightedBookIndex())) {
@@ -1545,10 +1567,10 @@ void HomeActivity::loop() {
     buttonNavigator.onPressAndContinuous({MappedInputManager::Button::Up}, [&] { cycleBand(0, bookCount, -1); });
     buttonNavigator.onPressAndContinuous({MappedInputManager::Button::Down}, [&] { cycleBand(0, bookCount, 1); });
     buttonNavigator.onPressAndContinuous({MappedInputManager::Button::Left}, [this, &cycleBand] {
-      cycleBand(static_cast<int>(recentBooks.size()), 4 + hasPlugins, -1);
+      cycleBand(static_cast<int>(recentBooks.size()), CoverGridHomeUi::tabCount(hasArticles, hasPlugins), -1);
     });
     buttonNavigator.onPressAndContinuous({MappedInputManager::Button::Right}, [this, &cycleBand] {
-      cycleBand(static_cast<int>(recentBooks.size()), 4 + hasPlugins, 1);
+      cycleBand(static_cast<int>(recentBooks.size()), CoverGridHomeUi::tabCount(hasArticles, hasPlugins), 1);
     });
     return;
   }
@@ -1576,7 +1598,8 @@ void HomeActivity::loop() {
     }
 
     if (minimalMenuOpen) {
-      const auto menuItems = buildMinimalMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+      const auto menuItems =
+          buildMinimalMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
       const int menuCount = static_cast<int>(menuItems.size());
       if (menuCount <= 0) {
         minimalMenuOpen = false;
@@ -1596,6 +1619,9 @@ void HomeActivity::loop() {
             break;
           case HomeMenuAction::Library:
             onLibraryOpen();
+            break;
+          case HomeMenuAction::Articles:
+            onArticlesOpen();
             break;
           case HomeMenuAction::Plugins:
             onPluginsOpen();
@@ -1795,7 +1821,8 @@ void HomeActivity::loop() {
   const int previousHighlightedBookIdx = getHighlightedBookIndex();
   const int visibleBookCount = getVisibleRecentBookCount();
   const int carouselMenuItemCount =
-      isCarousel ? static_cast<int>(buildHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings).size())
+      isCarousel ? static_cast<int>(
+                       buildHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings).size())
                  : 0;
 
   MappedInputManager::SwipeDir carouselSwipe = MappedInputManager::SwipeDir::None;
@@ -1841,6 +1868,9 @@ void HomeActivity::loop() {
       case HomeMenuAction::Library:
         onLibraryOpen();
         break;
+      case HomeMenuAction::Articles:
+        onArticlesOpen();
+        break;
       case HomeMenuAction::Plugins:
         onPluginsOpen();
         break;
@@ -1866,7 +1896,7 @@ void HomeActivity::loop() {
       return;
     }
 
-    auto menuItems = buildSelectableHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
+    auto menuItems = buildSelectableHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
                                                   metrics.homeContinueReadingInMenu && !recentBooks.empty());
     const int menuSelectedIndex = selectorIndex - getHomeMenuSelectionOffset(recentBooks);
     if (menuSelectedIndex < 0 || menuSelectedIndex >= static_cast<int>(menuItems.size())) {
@@ -1913,7 +1943,7 @@ void HomeActivity::loop() {
       if (activate && mappedInput.wasItemTapped(touchedMenuIndex)) {
         if (touchedMenuIndex < 0 || touchedMenuIndex >= menuItemCount) return false;
         carouselMenuTouchDownIndex = -1;
-        const auto menuItems = buildHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+        const auto menuItems = buildHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
         activateHomeMenuAction(menuItems[touchedMenuIndex].action);
         return true;
       }
@@ -2048,8 +2078,9 @@ void HomeActivity::loop() {
     }
   } else {
     const auto& metrics = UITheme::getInstance().getMetrics();
-    const auto menuItems = buildSelectableHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
-                                                        metrics.homeContinueReadingInMenu && !recentBooks.empty());
+    const auto menuItems =
+        buildSelectableHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
+                                     metrics.homeContinueReadingInMenu && !recentBooks.empty());
     auto handleTouch = [&](const bool activate) {
       int touchedBookIndex = -1;
       if (activate ? mappedInput.wasCoverTapped(touchedBookIndex) : mappedInput.wasCoverTouchedDown(touchedBookIndex)) {
@@ -2112,30 +2143,28 @@ void HomeActivity::activateCoverGridSelection() {
     openHomeBook(recentBooks[selectorIndex].path);
     return;
   }
-  const int tab = selectorIndex - static_cast<int>(recentBooks.size());
-  switch (tab) {
-    case 0:
+  const int index = selectorIndex - static_cast<int>(recentBooks.size());
+  if (index >= CoverGridHomeUi::tabCount(hasArticles, hasPlugins)) return;
+  switch (CoverGridHomeUi::tabAt(index, hasArticles, hasPlugins)) {
+    case CoverGridHomeUi::Tab::Files:
       onFileBrowserOpen();
       break;
-    case 1:
+    case CoverGridHomeUi::Tab::Library:
       onLibraryOpen();
       break;
-    case 2:
-      if (hasPlugins) {
-        onPluginsOpen();
-      } else {
-        onFileTransferOpen();
-      }
+    case CoverGridHomeUi::Tab::Articles:
+      onArticlesOpen();
       break;
-    case 3:
-      if (hasPlugins) {
-        onFileTransferOpen();
-      } else {
-        onSettingsOpen();
-      }
+    case CoverGridHomeUi::Tab::Plugins:
+      onPluginsOpen();
       break;
-    case 4:
-      if (hasPlugins) onSettingsOpen();
+    case CoverGridHomeUi::Tab::Transfer:
+      onFileTransferOpen();
+      break;
+    case CoverGridHomeUi::Tab::Settings:
+      onSettingsOpen();
+      break;
+    case CoverGridHomeUi::Tab::Count:
       break;
   }
 }
@@ -2215,7 +2244,8 @@ void HomeActivity::render(RenderLock&&) {
 
     if (minimalMenuOpen) {
       GUI.drawHeader(renderer, UITheme::getHeaderRect(renderer, metrics.homeTopPadding), nullptr);
-      const auto menuItems = buildMinimalMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+      const auto menuItems =
+          buildMinimalMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
       GUI.drawButtonMenu(
           renderer, Rect{safe.x, homeTop, safe.width, std::max(0, safe.y + safe.height - homeTop)},
           static_cast<int>(menuItems.size()), minimalMenuIndex,
@@ -2296,7 +2326,7 @@ void HomeActivity::render(RenderLock&&) {
       carouselTheme.drawReadingProgress(renderer, coverRect, recentBooks,
                                         hasAnyBookStats(currentBookStats) ? &currentBookStats : nullptr,
                                         currentBookProgressPercent);
-      const auto menuItems = buildHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
+      const auto menuItems = buildHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings);
       const int menuHighlightIndex = mappedInput.hasTouchHardware()
                                          ? carouselMenuTouchDownIndex
                                          : (inCarouselRow ? -1 : selectorIndex - static_cast<int>(recentBooks.size()));
@@ -2321,7 +2351,7 @@ void HomeActivity::render(RenderLock&&) {
   renderer.clearScreen();
   bool bufferRestored = coverBufferStored && restoreCoverBuffer();
 
-  auto menuItems = buildSelectableHomeMenuItems(hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
+  auto menuItems = buildSelectableHomeMenuItems(hasArticles, hasPlugins, hasReadingStats, hasBookmarks, hasClippings,
                                                 metrics.homeContinueReadingInMenu && !recentBooks.empty());
   int homeCoverTileHeight = metrics.homeCoverTileHeight;
   if (SETTINGS.uiTheme == CrossPointSettings::UI_THEME::CLASSIC) {
@@ -2449,6 +2479,8 @@ void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
 void HomeActivity::onFileTransferOpen() { activityManager.goToFileTransfer(); }
 
 void HomeActivity::onPluginsOpen() { activityManager.goToPlugins(); }
+
+void HomeActivity::onArticlesOpen() { activityManager.goToArticles(); }
 
 void HomeActivity::onReadingStatsOpen() {
   if (!SETTINGS.shouldTrackReadingStats()) return;
