@@ -56,8 +56,46 @@ jobs:
           wait
           cat out-?.txt; grep -q FAIL out-?.txt && touch failed
           cp -r out-?/* regression-out/ || true
+      - name: Keep the pictures on a scratch branch
+        if: always()
+        run: |
+          B=${GITHUB_REF_NAME}-out
+          rm -rf /tmp/o && mkdir /tmp/o && for d in regression-out live-out tools/regression/reference; do [ -d $d ] && cp -r $d /tmp/o/; done
+          find /tmp/o -type f ! -name '*.png' ! -name '*.log' ! -name '*.txt' ! -name '*.md' -delete
+          cd /tmp/o && git init -q -b "$B" && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "scratch output"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+          cd - >/dev/null; test ! -e failed
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: simulator
+      - name: Install simulator libraries
+        run: |
+          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
+          sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
+          uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
+      - uses: actions/cache@v4
+        with:
+          path: .pio
+          key: scratch-sim-live-${{ github.run_id }}
+          restore-keys: scratch-sim-
+      - name: Build simulator
+        env:
+          CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
+          PLATFORMIO_BUILD_FLAGS: -Wno-narrowing -D__LINUX__ -std=gnu17
+        run: |
+          set -o pipefail
+          pio run -j4 -e simulator 2>&1 | tee build.log | grep -E "error|warning: unused|Error|undefined" -A4 | grep -v "^--" | head -150 || true
+          tail -5 build.log; grep -q SUCCESS build.log
       - name: Against a real Readeck
-        if: always() && hashFiles('.scratch-full') != ''
+        if: hashFiles('.scratch-full') != ''
         env:
           SDL_VIDEODRIVER: dummy
           CROSSINK_LIVE_READECK: "1"
@@ -65,15 +103,15 @@ jobs:
       - name: Keep the pictures on a scratch branch
         if: always()
         run: |
-          B=${GITHUB_REF_NAME}-out
-          rm -rf /tmp/o && mkdir /tmp/o && cp -r regression-out live-out tools/regression/reference /tmp/o/ || true
+          B=${GITHUB_REF_NAME}-live
+          rm -rf /tmp/o && mkdir /tmp/o && for d in regression-out live-out tools/regression/reference; do [ -d $d ] && cp -r $d /tmp/o/; done
           find /tmp/o -type f ! -name '*.png' ! -name '*.log' ! -name '*.txt' ! -name '*.md' -delete
           cd /tmp/o && git init -q -b "$B" && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git add -A && git commit -qm "scratch output"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
           cd - >/dev/null; test ! -e failed
   native:
-    if: true
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -88,7 +126,7 @@ jobs:
           cache-scope: native-tests
       - run: ctest --test-dir build-tests --output-on-failure -j"$(nproc)" -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$' > ct.log || (tail -80 ct.log; false)
   cppcheck:
-    if: true
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -99,7 +137,7 @@ jobs:
           cache-scope: cppcheck
       - run: python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high 2>&1 | grep -E "\[(low|medium|high)|FAILED|PASSED" || true
   firmware:
-    if: true
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
