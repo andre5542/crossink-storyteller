@@ -29,12 +29,14 @@ answer from request N+1 on, as when Wi-Fi goes away partway. --delay S answers a
 --archived N has the first N unread articles archived in Readeck itself. --big MB adds that many
 megabytes of pictures to each article. --drop-at MB[,MB...] ends the line there in the first,
 second, ... answer for an article. --same-title gives every article the first one's title.
---read-only refuses every change to an article.
+--read-only refuses every change to an article. --article-delay S sends each article after S
+seconds: the card keeps times to 2 seconds, so articles that arrive together have no order.
 
 Usage:
   python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]
       [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N] [--delay S]
       [--tags NAMES] [--archived N] [--big MB] [--drop-at MBS] [--same-title] [--read-only]
+      [--article-delay S]
 """
 
 import argparse
@@ -201,6 +203,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer_json(200, wanted[start:start + int(query.get("limit") or 50)])
         bookmark = self.bookmark(url.path)
         if url.path.endswith("/article.epub") and bookmark:
+            time.sleep(ARGS.article_delay)
             return self.answer_chunks(article_epub(bookmark["title"], bookmark["site_name"], pictures_mb=ARGS.big),
                                       bookmark["id"])
         return self.answer_json(404, {"status": 404, "message": "Not Found"})
@@ -270,6 +273,7 @@ def main() -> int:
     parser.add_argument("--quiet-after", type=int, default=0)
     parser.add_argument("--delay", type=float, default=0)
     parser.add_argument("--same-title", action="store_true")
+    parser.add_argument("--article-delay", type=float, default=0)
     parser.add_argument("--tags", default="")
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--archived", type=int, default=0)

@@ -2,7 +2,7 @@
 # fetches the unread articles that have one, naming each and counting them. The
 # choice is the plugin's own setting. Next time, one press does it all.
 @tags gate
-@readeck --signed-in --tags x3,recipes
+@readeck --signed-in --tags x3,recipes --article-delay 2.2
 @timeout 300
 screen What's New 30
 key BACK
@@ -27,7 +27,7 @@ sd-file /plugins/readeck/config.json "auto_labels": ?"x3"
 sd-file /.crosspoint/article-sync.json "remove_archived": ?false
 sd-file "/Readeck/Why paper still wins.epub.meta.json" Ab3dEfGh1jkLmN
 key BACK
-screen Sync.*Downloads x3.*Download articles.*Why paper still wins|Sync.*Downloads x3.*Download articles.*bicycle bell 30
+screen Sync.*Downloads x3.*Download articles.*Why paper still wins.*bicycle bell 30
 screen-not No articles on this reader
 shot list
 key UP x2

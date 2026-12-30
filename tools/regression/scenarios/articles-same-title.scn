@@ -1,7 +1,7 @@
 # Two articles with the same title keep a file each, and Readeck's lists know
 # both are here. The next Sync finds nothing new.
 @tags gate
-@readeck --signed-in --tags x3 --same-title
+@readeck --signed-in --tags x3 --same-title --article-delay 2.2
 @timeout 240
 screen What's New 30
 key BACK
@@ -20,7 +20,7 @@ screen Synced.*Downloaded: 2 60
 sd-file "/Readeck/Why paper still wins.epub.meta.json" Bc4eFgHi2klMnO
 sd-file "/Readeck/Why paper still wins (1jkLmN).epub.meta.json" Ab3dEfGh1jkLmN
 key BACK
-screen Downloads x3.*Why paper still wins.*Why paper still wins 30
+screen Downloads x3.*Why paper still wins \(1jkLmN\).*Why paper still wins 30
 shot list
 key UP x2
 key ENTER
