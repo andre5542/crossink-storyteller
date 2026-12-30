@@ -20,7 +20,8 @@ concurrency:
 jobs:
   simulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The suite itself takes about 40 minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
