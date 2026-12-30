@@ -1,0 +1,44 @@
+name: Scratch simulator run
+on:
+  push:
+    branches: ["claude/scratch-*"]
+permissions:
+  contents: write
+concurrency:
+  group: scratch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/setup-platformio
+        with:
+          cache-scope: simulator
+      - name: Install simulator libraries
+        run: |
+          for i in 1 2 3; do sudo apt-get update && break; sleep 10; done
+          sudo apt-get install -y libsdl2-dev libwolfssl-dev libssl-dev pkg-config binutils
+          uv pip install --python "$HOME/.platformio/penv/bin/python" pillow
+      - name: Build simulator
+        env:
+          CROSSINK_ASSET_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/language-assets/
+          PLATFORMIO_BUILD_FLAGS: -Wno-narrowing -D__LINUX__ -std=gnu17
+        run: pio run -j4 -e simulator
+      - name: Run
+        env:
+          SDL_VIDEODRIVER: dummy
+        run: python3 tools/regression/run.py --update-references --out regression-out $(cat .scratch-scenarios)
+      - name: Keep the pictures on a scratch branch
+        if: always()
+        run: |
+          B=${GITHUB_REF_NAME}-out
+          find regression-out -type f \( -name '*.png' -o -name '*.log' -o -name '*.txt' -o -name '*.md' \) | head -200
+          rm -rf /tmp/o && mkdir /tmp/o && cp -r regression-out /tmp/o/ && cp -r tools/regression/reference /tmp/o/reference
+          find /tmp/o -type f ! -name '*.png' ! -name '*.log' ! -name '*.txt' ! -name '*.md' -delete
+          cd /tmp/o && git init -q -b "$B" && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "scratch output"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
