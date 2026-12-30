@@ -16,7 +16,7 @@ The pictures come from the simulator, with test books.
 - Your reading position syncs with a Storyteller server, and so with its phone app, its web reader, and the Kindle. (2.0.0.52)
 - You link the reader with a code or a QR code, so it does not store your password. (2.0.0.52)
 - The sync settings work as in KOReader: you choose what happens when the server is ahead or behind, and if a book syncs when you open or close it. (2.0.0.52)
-- Highlights, bookmarks, and reading time sync with the [Storyteller fork](https://github.com/andre5542/storyteller). (2.0.0.56)
+- Highlights and bookmarks sync with the [Storyteller fork](https://github.com/andre5542/storyteller) (2.0.0.53), and so does your reading time (2.0.0.56).
 - The reader can make sure that an `https://` server is yours. (2.1.0.65)
 - `Undo Sync Choice` goes to the other place if you chose the wrong one. (2.1.0.71)
 
