@@ -1,7 +1,7 @@
 # Two articles with the same title keep a file each, and Readeck's lists know
 # both are here. The next Sync finds nothing new.
 @tags gate
-@readeck --signed-in --tags x3 --same-title
+@readeck --signed-in --tags x3 --same-title --article-delay 2.2
 @timeout 240
 screen What's New 30
 key BACK
