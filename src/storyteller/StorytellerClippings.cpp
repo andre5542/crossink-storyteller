@@ -484,12 +484,6 @@ struct BookmarkState {
   std::vector<BookmarkEntry> entries;
 };
 
-std::string bookmarkStatePath(const std::string& path) {
-  const std::string store = BookmarkStore::storeFilePathFor(path, "epub");
-  const size_t slash = store.find_last_of('/');
-  return std::string(DIRECTORY) + "/bookmarks_" + store.substr(slash == std::string::npos ? 0 : slash + 1);
-}
-
 bool sameSpot(const Bookmark& bookmark, const BookmarkEntry& entry) {
   // The record keeps the bookmark's own float, so equal means the same bookmark.
   return bookmark.spineIndex == entry.spineIndex && memcmp(&bookmark.progress, &entry.progress, sizeof(float)) == 0;
@@ -771,9 +765,16 @@ Result syncBookmarks(const std::string& path, const std::string& document, const
     LOG_ERR(TAG, "Cannot load the bookmarks of %s", path.c_str());
     return Result::InvalidResponse;
   }
-  const std::string statePath = bookmarkStatePath(path);
+  const std::string statePath = BookmarkStore::serverRecordPath(path);
   BookmarkState state;
   readBookmarkState(statePath, scope, state);
+  // Deleting the last bookmark leaves an empty file. No file at all means the
+  // bookmarks were lost, not deleted: bring them back instead of deleting them
+  // on every other device.
+  if (!state.entries.empty() && local->getBookmarks().empty() && !local->hasDurableSyncSnapshot()) {
+    LOG_INF(TAG, "The bookmark file is gone; fetching the bookmarks again");
+    state = BookmarkState{};
+  }
   const auto sent = uploadBookmarks(local, state, book, cancel, context);
   // What the server took is recorded even when the rest failed.
   if (!writeBookmarkState(statePath, scope, state)) return Result::InvalidResponse;

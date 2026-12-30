@@ -19,6 +19,7 @@ constexpr uint8_t VERSION = 5;
 // Stored count is uint16_t in v3+, but we keep an in-memory safety cap for ESP32-C3 RAM.
 constexpr uint16_t MAX_BOOKMARKS = 1024;
 constexpr char BOOKMARKS_DIR[] = "/.crosspoint/bookmarks";
+constexpr char SERVER_RECORD_PREFIX[] = "/.crosspoint/clipping-sync/bookmarks_";
 constexpr char READ_FOLDER[] = "/Read";
 // Header scans only need small display metadata and an SD path. Reject
 // oversized fields before std::string can request a file-sized allocation.
@@ -211,6 +212,33 @@ bool removeMovedBookmarkSource(const std::string& path) {
   return removed;
 }
 
+void removeServerRecord(const std::string& record) {
+  for (const char* suffix : {"", ".bak", ".tmp"}) {
+    char target[BOOKMARK_STORE_PATH_BYTES];
+    if (bookmarkSiblingPath(record, suffix, target)) deleteBookmarkStorePath(target, "server record");
+  }
+}
+
+// The record follows its bookmarks to their new path. When the destination had
+// bookmarks of its own, its record stays: the merged ones count as new there.
+void moveServerRecord(const std::string& source, const std::string& destination, const bool destinationHadBookmarks) {
+  if (source.empty() || source == destination || !hasBookmarkFile(source)) return;
+  if (destinationHadBookmarks && hasBookmarkFile(destination)) {
+    removeServerRecord(source);
+    return;
+  }
+  removeServerRecord(destination);
+  // The current file goes first: with a power cut in between, the older backup
+  // alone would leave out the newest bookmarks.
+  for (const char* suffix : {"", ".bak"}) {
+    char from[BOOKMARK_STORE_PATH_BYTES], to[BOOKMARK_STORE_PATH_BYTES];
+    if (!bookmarkSiblingPath(source, suffix, from) || !bookmarkSiblingPath(destination, suffix, to)) return;
+    if (Storage.exists(from) && !Storage.rename(from, to))
+      LOG_ERR("BKS", "Bookmark sync starts over for the moved book: %s", from);
+  }
+  removeServerRecord(source);
+}
+
 std::string fileNameFromPath(const std::string& path) {
   const size_t lastSlash = path.rfind('/');
   return (lastSlash != std::string::npos) ? path.substr(lastSlash + 1) : path;
@@ -333,8 +361,9 @@ bool nextBookmarkHeader(FsFile& dir, BookmarkFileHeader* header) {
 
 BookmarkStore BookmarkStore::instance;
 
-std::string BookmarkStore::storeFilePathFor(const std::string& filePath, const std::string& bookType) {
-  return currentStoreFilePathForBook(filePath, bookType);
+std::string BookmarkStore::serverRecordPath(const std::string& filePath) {
+  const std::string store = currentStoreFilePathForBook(filePath, "epub");
+  return SERVER_RECORD_PREFIX + store.substr(store.find_last_of('/') + 1);
 }
 
 bool BookmarkStore::readStoredBookInfo(const std::string& filePath, const std::string& bookType, std::string& title,
@@ -378,7 +407,9 @@ bool BookmarkStore::loadForBook(const std::string& filePath, const std::string& 
       while (nextBookmarkHeader(dir, &header)) {
         if (header.bookType != bookType || header.path.empty() || Storage.exists(header.path.c_str())) continue;
         // An empty synced snapshot can still have a last deletion to send.
-        if (header.count == 0 && !hasBookmarkFile(syncStatePath(header.path))) continue;
+        if (header.count == 0 && !hasBookmarkFile(syncStatePath(header.path)) &&
+            !hasBookmarkFile(serverRecordPath(header.path)))
+          continue;
         if (!title.empty() && !header.title.empty() && header.title != title) continue;
         if (!author.empty() && !header.author.empty() && header.author != author) continue;
 
@@ -581,7 +612,7 @@ void BookmarkStore::clearAll() {
   // Keep a valid, empty bookmark file when an existing sync ledger can refer
   // to deleted entries. A suddenly missing or unreadable file is not delete-all.
   if (!storeFilePath.empty() && storeFilePath.find("/epub_") != std::string::npos &&
-      hasBookmarkFile(syncStatePath(bookFilePath))) {
+      (hasBookmarkFile(syncStatePath(bookFilePath)) || hasBookmarkFile(serverRecordPath(bookFilePath)))) {
     bookmarks.clear();
     dirty = !writeToFile();
     return;
@@ -729,6 +760,9 @@ void BookmarkStore::deleteForFilePath(const std::string& filePath, const std::st
       char target[BOOKMARK_STORE_PATH_BYTES];
       if (bookmarkSiblingPath(ledger, suffix, target)) deleteBookmarkStorePath(target, "sync ledger");
     }
+    // Left behind, it would read as "every bookmark was deleted here" once the
+    // book is back on the card.
+    removeServerRecord(serverRecordPath(filePath));
   }
 }
 
@@ -827,8 +861,10 @@ bool BookmarkStore::migrateForFilePath(const std::string& oldFilePath, const std
   writer.bookmarks = std::move(migratedBookmarks);
 
   const bool syncSnapshot = bookType == "epub" && hasBookmarkFile(syncStatePath(oldFilePath));
+  const std::string sourceRecord = bookType == "epub" ? serverRecordPath(oldFilePath) : std::string{};
+  const bool serverRecord = !sourceRecord.empty() && hasBookmarkFile(sourceRecord);
   if (syncSnapshot && !stageSyncMoveGuard(syncStatePath(newFilePath))) return false;
-  if (!writer.bookmarks.empty() || syncSnapshot) {
+  if (!writer.bookmarks.empty() || syncSnapshot || serverRecord) {
     if (!writer.writeToFile()) {
       LOG_ERR("BKS", "Failed to write migrated bookmark file: %s", dstCurrentPath.c_str());
       return false;
@@ -836,6 +872,7 @@ bool BookmarkStore::migrateForFilePath(const std::string& oldFilePath, const std
   } else if (hasBookmarkFile(dstCurrentPath) && !deleteBookmarkStorePath(dstCurrentPath, "empty migrated")) {
     return false;
   }
+  if (serverRecord) moveServerRecord(sourceRecord, serverRecordPath(newFilePath), hasDestBookmarks);
 
   if (syncSnapshot) {
     const auto sourceSync = syncStatePath(oldFilePath);
@@ -905,6 +942,10 @@ bool BookmarkStore::beginRenameMigration(const std::string& oldFilePath, const s
   if (bookType == "epub" && hasBookmarkFile(syncStatePath(oldFilePath))) {
     migration.sourceSyncPath = syncStatePath(oldFilePath);
     migration.destinationSyncPath = syncStatePath(newFilePath);
+  }
+  if (bookType == "epub" && hasBookmarkFile(serverRecordPath(oldFilePath))) {
+    migration.sourceServerRecord = serverRecordPath(oldFilePath);
+    migration.destinationServerRecord = serverRecordPath(newFilePath);
   }
   const bool hasSrcCurrent = hasBookmarkFile(migration.sourceCurrentPath);
   const bool hasSrcLegacy =
@@ -1002,7 +1043,8 @@ bool BookmarkStore::beginRenameMigration(const std::string& oldFilePath, const s
   writer.bookAuthor = author;
   writer.storeFilePath = migration.destinationCurrentPath;
   writer.bookmarks = std::move(migratedBookmarks);
-  if ((!writer.bookmarks.empty() || !migration.sourceSyncPath.empty()) && !writer.writeToFile()) {
+  if ((!writer.bookmarks.empty() || !migration.sourceSyncPath.empty() || !migration.sourceServerRecord.empty()) &&
+      !writer.writeToFile()) {
     LOG_ERR("BKS", "Failed to write transactional bookmark rename: %s", migration.destinationCurrentPath.c_str());
     rollbackRenameMigration(migration);
     return false;
@@ -1013,6 +1055,8 @@ bool BookmarkStore::beginRenameMigration(const std::string& oldFilePath, const s
 bool BookmarkStore::commitRenameMigration(RenameMigration& migration) {
   if (!migration.active) return true;
   bool ok = true;
+  moveServerRecord(migration.sourceServerRecord, migration.destinationServerRecord,
+                   migration.destinationCurrentBackedUp || migration.destinationLegacyBackedUp);
   if (migration.syncGuardStaged) {
     if (!stageSyncMoveGuard(migration.sourceSyncPath) ||
         !moveBookmarkSyncState(migration.sourceSyncPath, migration.destinationSyncPath) ||
