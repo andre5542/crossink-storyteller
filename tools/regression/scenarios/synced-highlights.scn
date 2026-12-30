@@ -37,7 +37,7 @@ key ENTER
 screen lantern .*keeper 60
 log CLIP.*Synced highlight 1 is on page 3\d to 3\d
 log CLIP.*Synced highlight 2 stays unmarked: text repeats
-log CLIP.*Synced highlight 3 is on page \d to \d
+log CLIP.*Synced highlight 3 is on page 1\d to 1\d
 sleep 3
 shot opened-from-the-list
 # Closing the book keeps what was found.
