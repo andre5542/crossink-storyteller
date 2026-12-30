@@ -1038,6 +1038,7 @@ bool keepClippingQuotePlaces(ClippingQuoteSearch& search, const int shownPage) {
   bool redraw = false;
   for (size_t i = 0; i < search.count; ++i) {
     auto& item = search.items[i];
+    if (!item.locator.sawText()) continue;
     ClippingQuoteLocator::Place place;
     const auto result = item.locator.finish(place);
     if (result == ClippingQuoteLocator::Result::Found &&

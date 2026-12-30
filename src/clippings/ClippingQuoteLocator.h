@@ -82,6 +82,9 @@ class ClippingQuoteLocator {
     return Result::Found;
   }
 
+  // False when the chapter had no word with a known place.
+  bool sawText() const { return chapterEnd > 0; }
+
  private:
   // A short text must be whole words ("he" is not in "the"). A long one may
   // start or stop inside a word, as a selection by finger can.
