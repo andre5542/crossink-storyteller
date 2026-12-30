@@ -2784,6 +2784,14 @@ void EpubReaderActivity::onEnter() {
     }
   }
 
+  if (!progressLoaded && !pendingPercentJump) {
+    const auto path = epub->getCachePath() + "/progress.bin";
+    if (Storage.exists(path.c_str()) || Storage.exists((path + ".bak").c_str())) {
+      progressSaveDebouncer.protectFallback(static_cast<uint32_t>(currentSpineIndex) << 16);
+      LOG_ERR("ERS", "Existing saved position unreadable; preserving until the reader moves");
+    }
+  }
+
   if (resumePageBuildAfterRestart) {
     if (static_cast<int>(restartPageBuildSpine) < epub->getSpineItemsCount()) {
       currentSpineIndex = restartPageBuildSpine;
@@ -2919,7 +2927,7 @@ void EpubReaderActivity::onExit() {
   }
   if (sleepSyncBook && epub) {
     sleepSyncBook->path = epub->getPath();
-    sleepSyncBook->progressSafe = progressSaved;
+    sleepSyncBook->progressSafe = progressSaved && !progressSaveDebouncer.hasUnreadableProgress();
   }
   const ScreenshotInfo exitInfo = getScreenshotInfo();
   pluginEvents.exit(getCurrentBookPath(), exitInfo.progressPercent, exitInfo.endProgressPercent);
@@ -3732,6 +3740,14 @@ void EpubReaderActivity::applyKeptPosition(const KeptPosition::Offer& offer) {
       position.hasVisibleTextOffset ? std::optional<uint32_t>(position.visibleTextOffset) : std::nullopt;
   section.reset();
   if (EpubReaderUtils::saveProgress(*epub, position.spineIndex, position.pageNumber, pageCount, visibleTextOffset)) {
+    if (progressSaveDebouncer.hasUnreadableProgress()) {
+      // An exit before the first remote page is painted must not flush the
+      // formerly observed fallback over this explicitly recovered position.
+      progressSaveDebouncer = {};
+      progressSaveDebouncer.markPersisted(
+          (static_cast<uint32_t>(position.spineIndex) << 16) | static_cast<uint16_t>(position.pageNumber),
+          static_cast<uint32_t>(pageCount));
+    }
     RecentBookProgress::saveCachedEpubPercent(*epub, position.spineIndex, position.pageNumber, pageCount);
   } else {
     LOG_ERR("ERS", "Cannot save kept position; the reader saves it on the next page turn");
@@ -5169,7 +5185,9 @@ void EpubReaderActivity::onReaderMenuConfirm(EpubReaderMenuAction action, const 
       std::string localChapterName = (tocIdx >= 0) ? epub->getTocItem(tocIdx).title : "";
       const std::string savedEpubPath = epub->getPath();
 
-      if (!saveProgress(currentSpineIndex, currentPage, totalPages)) {
+      if (progressSaveDebouncer.preservesFallback((static_cast<uint32_t>(currentSpineIndex) << 16) |
+                                                  static_cast<uint16_t>(currentPage)) ||
+          !saveProgress(currentSpineIndex, currentPage, totalPages)) {
         LOG_ERR("NBPS", "Aborting nearby position sync because current progress could not be saved");
         queueProgressSaveError();
         requestUpdate();
@@ -5525,6 +5543,12 @@ bool EpubReaderActivity::autoSyncAvailable(const uint8_t trigger) const {
   return !Storage.exists((epub->getPath() + ".meta.json").c_str());
 }
 
+bool EpubReaderActivity::onUnreadableSavedPlace() const {
+  const int page = section ? section->currentPage : nextPageNumber;
+  return progressSaveDebouncer.preservesFallback((static_cast<uint32_t>(currentSpineIndex) << 16) |
+                                                 static_cast<uint16_t>(page));
+}
+
 bool EpubReaderActivity::startAutoSyncOnOpen() {
   // Powered on into this book: Sync on Wake checks it even if it was synced before sleeping.
   const bool wake = APP_STATE.autoSyncWakePending && autoSyncAvailable(KOReaderCredentialStore::AUTO_SYNC_WAKE) &&
@@ -5551,6 +5575,10 @@ bool EpubReaderActivity::startSyncOnSleep(const bool fromTimeout) {
   const int page = section ? section->currentPage : nextPageNumber;
   if (APP_STATE.autoSyncBookPath == path && APP_STATE.autoSyncSpine == spine && APP_STATE.autoSyncPage == page) {
     LOG_DBG("KOSync", "Sync on sleep skipped: position unchanged since last sync");
+    return false;
+  }
+  if (onUnreadableSavedPlace()) {
+    LOG_INF("KOSync", "Sync on sleep skipped: the saved place can't be read and nothing was read since");
     return false;
   }
   LOG_INF("KOSync", "Sync on sleep: %s", path.c_str());
@@ -5627,6 +5655,10 @@ void EpubReaderActivity::goHomeAfterReading() {
     APP_STATE.saveToFile();
     if (unchanged) {
       LOG_DBG("KOSync", "Sync on close skipped: position unchanged since last sync");
+    } else if (onUnreadableSavedPlace()) {
+      // The page shown is only where a book without a place opens. The server
+      // keeps the real one, and the next opening offers it.
+      LOG_INF("KOSync", "Sync on close skipped: the saved place can't be read and nothing was read since");
     } else {
       LOG_INF("KOSync", "Sync on close: %s", path.c_str());
       beginAutoSyncCountdown(static_cast<uint8_t>(KOReaderSyncActivity::AutoSyncMode::CLOSE));
@@ -8723,6 +8755,12 @@ bool EpubReaderActivity::saveProgress(int spineIndex, int currentPage, int pageC
   }
   if (!epub) {
     return false;
+  }
+  // Manual server sync reloads the saved file and already supports download-only
+  // recovery. Do not publish an unknown fallback or update Home's cached percent.
+  if (progressSaveDebouncer.preservesFallback((static_cast<uint32_t>(spineIndex) << 16) |
+                                              static_cast<uint16_t>(currentPage))) {
+    return true;
   }
   std::optional<uint32_t> visibleTextOffset;
   // A preview section's page table describes the note, not the chapter being saved, so

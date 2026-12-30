@@ -1,0 +1,64 @@
+# The saved place of a book is damaged on the card. Opening the book shows its
+# first page, but must not save that page over the damaged file, and closing
+# must not send it over the place the server still has. The next opening offers
+# the server's place. Auto Sync: Open and Close.
+@tags gate
+@storyteller --virtual 3
+@auto-sync 3
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN
+key DOWN
+key ENTER
+screen File Transfer.*Storyteller
+key ENTER
+screen Currently Reading.*All books 20
+key DOWN
+key DOWN
+key DOWN
+key ENTER
+screen Download all 30
+sleep 3
+key DOWN
+key DOWN
+key ENTER
+screen « Back \| Download \|.*Fixture Author 20
+key ENTER
+screen Open the book now\?.*Stay Here.*Open 60
+key RIGHT
+key ENTER
+log Sync on open 20
+sleep 10
+key RIGHT
+sleep 2
+key RIGHT
+sleep 2
+# Closing sends chapter 2.
+key BACK
+screen Browse Files.*Library 40
+server-place DocFragment\[2\]
+sd-damage /.crosspoint/epub_*/progress.bin*
+# Open it, skip the sync on opening, and close it again.
+key BACK
+wait Auto sync in .* unless Back 60
+key BACK
+wait Auto sync cancelled 5
+sleep 2
+key BACK
+screen Browse Files.*Library 40
+server-place DocFragment\[2\]
+sd-damaged /.crosspoint/epub_*/progress.bin*
+log Sync on close skipped: the saved place can't be read 1
+# This time the sync runs.
+key BACK
+screen Progress found! 60
+sleep 1
+shot server-offers
+key ENTER
+sleep 8
+key BACK
+screen Browse Files.*Library 40
+server-place DocFragment\[2\]
+expect-no Refusing to upload|Couldn't read this book's saved position
