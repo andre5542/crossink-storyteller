@@ -1001,6 +1001,13 @@ source-range overlap, so matching phrases elsewhere cannot acquire a marker.
 Clipping jumps verify source ranges in a bounded neighborhood of the estimated
 page. The older visible-text progress coordinate remains separate and unchanged.
 
+A highlight received from another device has flags `2` (scoped, not uploaded) and
+arrives without a source range. Its `startPage` and `endPage` are then not pages:
+they are how far into the chapter it starts, in steps of `pageCount - 1` (10000),
+or `0` of `1` when unknown. Once the reader has found the text, the record holds its
+source range and real pages. A text that was not found, or that repeats with no clear
+position, gets the disabled range (`UINT32_MAX`, `0`) and is not looked for again.
+
 Versions 1–6 remain readable and rewrite as version 7 without discarding text,
 IDs, or deletion scopes. An old clipping can gain source endpoints when its
 saved page/word coordinates and layout signature are still verifiable, and
