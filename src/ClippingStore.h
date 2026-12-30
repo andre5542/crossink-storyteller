@@ -19,9 +19,6 @@ inline constexpr size_t CLIPPING_CHAPTER_TITLE_MAX = 48;
 inline constexpr size_t CLIPPING_TEXT_MAX = 4U * 1024U;
 inline constexpr uint16_t CLIPPING_MAX_PER_BOOK = 256;
 inline constexpr uint16_t CLIPPING_MAX_PAGE_MATCHES = 16;
-// A highlight from another device has no page here. A known place in the
-// chapter is kept as page n of this many steps.
-inline constexpr uint16_t CLIPPING_POSITION_STEPS = 10000;
 inline constexpr uint32_t CLIPPING_WORD_LAYOUT_VERSION = 2;
 inline constexpr uint8_t CLIPPING_LAYOUT_START_RESOLVED = 1U << 0;
 inline constexpr uint8_t CLIPPING_LAYOUT_END_RESOLVED = 1U << 1;
@@ -188,10 +185,6 @@ class ClippingStore {
   bool cacheResolvedLayoutRange(size_t index, uint16_t page, uint16_t startWord, uint16_t endWord,
                                 uint32_t layoutSignature);
   bool cacheSourceRange(size_t index, uint32_t start, uint32_t end);
-  // A highlight from another device, found in this book's text. Nothing to send:
-  // the server already knows its place.
-  bool cacheQuotePlace(size_t index, uint32_t start, uint32_t end, uint16_t firstPage, uint16_t lastPage,
-                       uint16_t pageCount);
   bool readClippingText(size_t index, std::string& out) const;
   bool readClippingPreview(size_t index, std::string& out) const;
   bool clippingTextMatchesEdges(const Clipping& clipping, std::string_view prefix, std::string_view suffix,
@@ -267,16 +260,6 @@ inline bool clippingSourceRangeBlocked(const Clipping& clipping) {
 
 inline bool clippingHasSourceRange(const Clipping& clipping) {
   return clipping.sourceStart < clipping.sourceEnd && clipping.sourceEnd != UINT32_MAX;
-}
-
-// Made on another device and received through sync, so its pages are only a
-// rough idea of where it is.
-inline bool clippingFromOtherDevice(const Clipping& clipping) { return clipping.scoped && !clipping.uploaded; }
-
-// Not looked for in the text yet. One that was looked for in vain is blocked.
-inline bool clippingNeedsQuotePlace(const Clipping& clipping) {
-  return clippingFromOtherDevice(clipping) && clipping.textLength > 0 && !clippingHasSourceRange(clipping) &&
-         !clippingSourceRangeBlocked(clipping);
 }
 
 inline bool clippingStoredRangeMatchesLayout(const Clipping& clipping, const uint16_t currentPageCount,
