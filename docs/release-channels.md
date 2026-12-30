@@ -1,39 +1,25 @@
-# Release channels (CrossInk firmware)
+# Release channels
 
-Every push to `main` builds the firmware
-(`.github/workflows/storyteller-firmware.yml`) and publishes it as a **Nightly**:
-a GitHub *pre-release* titled `Nightly <version>`, tagged `v<version>.<run>`
-(for example `v2.0.0.57`). Nightlies are untested. The release marked
-**Latest** is **Stable**.
+Every push to `main` builds the firmware and publishes it as a Nightly, a GitHub pre-release such as `v2.1.0.72`. The last number goes up with each build. The release that GitHub marks as Latest is the stable one.
 
 ## On the reader
 
-`Settings > System > Advanced` has **Online Updates** (on by default) and **Update Channel**. The Picco has no online updates.
+`Check for Updates` is in `Settings > System`. `Settings > System > Advanced` has `Online Updates`, which is on by default, and `Update Channel`. The Picco has no online updates.
 
-| Channel | What `Check for Updates` offers |
-| --- | --- |
-| Stable (default) | The release marked Latest (`/releases/latest`). Pre-releases are ignored. |
-| Nightly (untested) | The highest version among the newest releases of any kind (`/releases?per_page=10`), including pre-releases. GitHub does not list releases by version (a promoted Latest release comes first), so the reader compares versions itself. |
+| Channel | What the reader offers |
+|---|---|
+| `Stable`, the default | The release marked Latest |
+| `Nightly (untested)` | The highest version of the 10 newest releases, also pre-releases |
 
-Either way a build is only offered when its four-part version is higher than
-the installed one, and its sha256 is checked. Going back to Stable does not
-downgrade: the next stable release newer than what is installed is offered.
+The reader only offers a version that is higher than its own, and it compares the SHA-256 of the file. If you change back to Stable, the reader does not go back to an older version. It waits for a stable release that is higher.
 
-## Promoting a nightly to stable
+## Make a Nightly stable
 
-After testing a nightly, run Actions > **Promote release** > Run workflow.
-Leave `tag` empty to promote the newest pre-release, or give a tag. It clears
-the pre-release flag, marks the release Latest and renames it
-`Storyteller <version>`. No rebuild, so Stable is the exact file that was
-tested. (Ticking "Set as the latest release" when editing the release on
-GitHub is equivalent.) **Run workflow** on `Storyteller firmware` with
-`stable` ticked publishes a fresh build straight to Stable.
+1. Test the Nightly on a reader.
+2. In GitHub, open `Actions > Promote release > Run workflow`. Leave `tag` empty for the newest pre-release, or enter a tag.
 
-Pruning keeps the newest five `v*.*.*.*` releases and never deletes the
-current stable release.
+This marks the release as Latest and names it `Storyteller <version>`. It does not build again, so the stable file is the one that you tested. You can also edit the release on GitHub and select "Set as the latest release".
 
-## Important
+To publish a new build directly as stable, run the `Storyteller firmware` workflow with `stable` selected.
 
-A reader with an older firmware, or on Stable, only moves when a release is
-promoted. The release that first contains this setting must therefore be
-promoted so that devices can pick it up.
+GitHub keeps the five newest releases and the stable one, and deletes the others. So promote a good Nightly before five newer ones exist.
