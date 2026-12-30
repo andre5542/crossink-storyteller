@@ -371,6 +371,22 @@ bool ClippingStore::cacheSourceRange(const size_t index, const uint32_t start, c
   return true;
 }
 
+bool ClippingStore::cacheQuotePlace(const size_t index, const uint32_t start, const uint32_t end,
+                                    const uint16_t firstPage, const uint16_t lastPage, const uint16_t pageCount) {
+  if (!loaded || index >= clippings.size() || !clippingNeedsQuotePlace(clippings[index]) || start >= end ||
+      end == UINT32_MAX || firstPage > lastPage || lastPage >= pageCount)
+    return false;
+  auto& clipping = clippings[index];
+  clipping.sourceStart = start;
+  clipping.sourceEnd = end;
+  // Where to start looking when the text is laid out differently later.
+  clipping.startPage = firstPage;
+  clipping.endPage = lastPage;
+  clipping.pageCount = pageCount;
+  dirty = true;
+  return true;
+}
+
 bool ClippingStore::clippingTextMatchesEdges(const Clipping& clipping, const std::string_view prefix,
                                              const std::string_view suffix, bool& matches) const {
   matches = false;

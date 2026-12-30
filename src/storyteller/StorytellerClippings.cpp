@@ -384,6 +384,7 @@ Result download(const std::string& path, const std::string& document, const Canc
     annotation["chapter"] = true;
     annotation["quote"] = true;
     annotation["locations"][static_cast<const char*>(book.format)]["start"] = true;
+    annotation["readium"][static_cast<const char*>(book.format)]["progression"] = true;
     JsonDocument json;
     result = readResponse(json, filter);
     if (result != Result::Ok) return result;
@@ -424,6 +425,14 @@ Result download(const std::string& path, const std::string& document, const Canc
         clip.startPage = 0;
         clip.endPage = 0;
         clip.pageCount = 1;
+        // How far into the chapter it starts. The reader finds the text itself;
+        // this tells one repeat of it from another.
+        JsonVariantConst position = item["readium"][static_cast<const char*>(book.format)]["progression"];
+        if (position.is<float>()) {
+          clip.pageCount = CLIPPING_POSITION_STEPS + 1;
+          clip.startPage = clip.endPage = static_cast<uint16_t>(
+              std::clamp(position.as<float>(), 0.0f, 1.0f) * static_cast<float>(CLIPPING_POSITION_STEPS) + 0.5f);
+        }
         const int64_t created = StorytellerSync::parseIsoTimestamp(item["created"] | "");
         clip.timestamp = created > 0 && created <= UINT32_MAX ? static_cast<uint32_t>(created) : 0;
         snprintf(clip.chapterTitle, sizeof(clip.chapterTitle), "%s", item["chapter"] | "");
