@@ -2091,7 +2091,11 @@ void setup() {
         launched = activityManager.goToPlugins(true);
         break;
       case NetworkBootTarget::ARTICLE_DOWNLOADS:
-        launched = activityManager.goToArticleDownloads(true);
+        launched =
+            activityManager.goToArticleDownloads(snapshotPayload <= static_cast<uint32_t>(articles::Visit::SyncOptions)
+                                                     ? static_cast<articles::Visit>(snapshotPayload)
+                                                     : articles::Visit::Browse,
+                                                 true);
         break;
       case NetworkBootTarget::KOREADER_SYNC:
         launched = startGlobalSyncProgress(true, decodeKOReaderSyncOrientation(snapshotPayload),

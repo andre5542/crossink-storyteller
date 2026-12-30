@@ -177,6 +177,12 @@ class HttpDownloader {
     std::string_view overwriteApprovedPath;
     // Receives the chosen path, including when FILE_EXISTS requests approval.
     std::string* resolvedPath = nullptr;
+    // For servers that build the file as they send it and answer a Range
+    // request with the whole file again, as Readeck does. A retry then reads
+    // past the bytes already saved instead of starting over on the card, as
+    // long as the server names the same version (ETag or Last-Modified). Pair
+    // it with `validate`: the two halves come from two responses.
+    bool replayIgnoredRange = false;
     // Borrowed. Read when the transfer ends: true keeps the synced partial of
     // an ABORTED download, so a later call with resumePartial continues it
     // (the background queue pauses a book this way for a page load).

@@ -14,9 +14,10 @@ ask of Readeck 0.23, with the same statuses and field names:
   POST  /api/oauth/token                  the token of an approved code. With
                                           --approve-after N, somebody approves it on
                                           another device before poll N
-  GET   /api/bookmarks                    articles, by is_archived, limit and offset
-  GET   /api/bookmarks/labels             no labels
-  GET   /api/bookmarks/<id>/article.epub  an article
+  GET   /api/bookmarks                    articles, by is_archived, labels, id, limit and offset
+  GET   /api/bookmarks/labels             the tags in use (none without --tags)
+  GET   /api/bookmarks/<id>/article.epub  an article, as Readeck sends it: in chunks, without
+                                          its size, and whole again for a Range request
   PATCH /api/bookmarks/<id>               is_archived and read_progress
 
 Each request is printed without its body or cookie, so a password never reaches a log.
@@ -24,16 +25,25 @@ Each request is printed without its body or cookie, so a password never reaches 
 --articles N lists N unread articles instead of two (0: none). --revoked refuses the token of an
 earlier sign-in, until the reader signs in again. --quiet-after N drops the connection without an
 answer from request N+1 on, as when Wi-Fi goes away partway. --delay S answers after S seconds.
+--tags NAME[,NAME...] puts the first tag on every article and the others on the first one only.
+--archived N has the first N unread articles archived in Readeck itself. --big MB adds that many
+megabytes of pictures to each article. --drop-at MB[,MB...] ends the line there in the first,
+second, ... answer for an article. --same-title gives every article the first one's title.
+--read-only refuses every change to an article. --article-delay S sends each article after S
+seconds: the card keeps times to 2 seconds, so articles that arrive together have no order.
 
 Usage:
   python3 scripts/mock_readeck_server.py [--port 8000] [--user reader] [--password secret]
       [--two-step] [--approve-after N] [--articles N] [--revoked] [--quiet-after N] [--delay S]
+      [--tags NAMES] [--archived N] [--big MB] [--drop-at MBS] [--same-title] [--read-only]
+      [--article-delay S]
 """
 
 import argparse
 import html
 import io
 import json
+import random
 import re
 import sys
 import time
@@ -67,7 +77,7 @@ PARAGRAPHS = [
 ]
 
 
-def article_epub(title: str, site: str, paragraphs: int = 24) -> bytes:
+def article_epub(title: str, site: str, paragraphs: int = 24, pictures_mb: float = 0) -> bytes:
     """A one-chapter EPUB with the shape of a saved article."""
     name, author = html.escape(title), html.escape(site)
     body = "".join(f"<p>{PARAGRAPHS[i % len(PARAGRAPHS)]}</p>" for i in range(paragraphs))
@@ -92,6 +102,10 @@ def article_epub(title: str, site: str, paragraphs: int = 24) -> bytes:
         book.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
         for path, text in files.items():
             book.writestr(path, text)
+        if pictures_mb:
+            # The same bytes each time, as Readeck stores a page's pictures.
+            pictures = random.Random(1).randbytes(int(pictures_mb * 1024 * 1024))
+            book.writestr(zipfile.ZipInfo("pictures.bin", (2026, 1, 1, 0, 0, 0)), pictures, zipfile.ZIP_STORED)
     return out.getvalue()
 
 
@@ -123,6 +137,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def answer_chunks(self, body, version):
+        drops = ARGS.drop_at
+        end = int(drops.pop(0) * 1024 * 1024) if drops else len(body)
+        print(self.command, urlparse(self.path).path, 200, self.headers.get("Range") or "", flush=True)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/epub+zip")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.send_header("Etag", version)
+        self.end_headers()
+        for start in range(0, min(end, len(body)), 32768):
+            part = body[start:min(start + 32768, end)]
+            self.wfile.write(f"{len(part):x}\r\n".encode() + part + b"\r\n")
+        if end < len(body):
+            print("dropped after", end, flush=True)
+            self.close_connection = True
+            return
+        self.wfile.write(b"0\r\n\r\n")
+
     def answer_json(self, status, value):
         self.answer(status, json.dumps(value).encode())
 
@@ -153,21 +185,35 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return None
         if url.path == "/api/bookmarks/labels":
-            return self.answer_json(200, [])
+            tags = {}
+            for bookmark in BOOKMARKS:
+                for tag in bookmark["labels"]:
+                    tags[tag] = tags.get(tag, 0) + 1
+            return self.answer_json(200, [{"name": name, "count": count, "href": f"/labels/{name}"}
+                                          for name, count in sorted(tags.items())])
         if url.path == "/api/bookmarks":
             wanted = [b for b in BOOKMARKS if str(b["is_archived"]).lower() == query.get("is_archived",
                                                                                          str(b["is_archived"]).lower())]
+            for quoted in re.findall(r'(-?)"([^"]*)"', query.get("labels", "")):
+                wanted = [b for b in wanted if (quoted[1] in b["labels"]) != bool(quoted[0])]
+            if "id" in query:
+                ids = parse_qs(url.query)["id"]
+                wanted = [b for b in wanted if b["id"] in ids]
             start = int(query.get("offset") or 0)
             return self.answer_json(200, wanted[start:start + int(query.get("limit") or 50)])
         bookmark = self.bookmark(url.path)
         if url.path.endswith("/article.epub") and bookmark:
-            return self.answer(200, article_epub(bookmark["title"], bookmark["site_name"]), "application/epub+zip")
+            time.sleep(ARGS.article_delay)
+            return self.answer_chunks(article_epub(bookmark["title"], bookmark["site_name"], pictures_mb=ARGS.big),
+                                      bookmark["id"])
         return self.answer_json(404, {"status": 404, "message": "Not Found"})
 
     def do_PATCH(self):
         changes = json.loads(self.body() or b"{}")
         if not self.allowed():
             return None
+        if ARGS.read_only:
+            return self.answer_json(503, {"status": 503, "message": "Service Unavailable"})
         bookmark = self.bookmark(urlparse(self.path).path)
         if not bookmark:
             return self.answer_json(404, {"status": 404, "message": "Not Found"})
@@ -226,12 +272,25 @@ def main() -> int:
     parser.add_argument("--revoked", action="store_true")
     parser.add_argument("--quiet-after", type=int, default=0)
     parser.add_argument("--delay", type=float, default=0)
+    parser.add_argument("--same-title", action="store_true")
+    parser.add_argument("--article-delay", type=float, default=0)
+    parser.add_argument("--tags", default="")
+    parser.add_argument("--read-only", action="store_true")
+    parser.add_argument("--archived", type=int, default=0)
+    parser.add_argument("--big", type=float, default=0)
+    parser.add_argument("--drop-at", type=lambda text: [float(size) for size in text.split(",")], default=[])
     ARGS = parser.parse_args()
     if ARGS.revoked:
         VALID_TOKENS.remove(TOKEN)
     if ARGS.articles != 2:
         BOOKMARKS[:] = [{"id": f"Many{i:010d}", "title": f"Saved article number {i + 1}", "site_name": "Example Weekly",
                          "is_archived": False} for i in range(ARGS.articles)]
+    tags = [tag for tag in ARGS.tags.split(",") if tag]
+    for i, bookmark in enumerate(BOOKMARKS):
+        if ARGS.same_title:
+            bookmark["title"] = BOOKMARKS[0]["title"]
+        bookmark["labels"] = tags if i == 0 else tags[:1]
+        bookmark["is_archived"] = bookmark["is_archived"] or i < ARGS.archived
     server = ThreadingHTTPServer(("127.0.0.1", ARGS.port), Handler)
     print(f"mock Readeck on http://127.0.0.1:{ARGS.port}", flush=True)
     server.serve_forever()

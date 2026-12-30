@@ -1,0 +1,18 @@
+# Back ends a sync that waits for a slow Readeck and returns to Articles.
+@tags gate
+@readeck --signed-in --tags x3 --delay 6
+@sd-text /.crosspoint/article-sync.json {"remove_archived":true}
+@timeout 200
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync.*Download articles 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Looking for articles 30
+shot looking
+key BACK 600
+screen Sync.*Download articles.*No articles on this reader 5

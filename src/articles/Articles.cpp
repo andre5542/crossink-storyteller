@@ -40,16 +40,6 @@ bool validId(const std::string& id) {
   });
 }
 
-// The Readeck bookmark an article belongs to, or empty.
-std::string bookmarkId(const std::string& path) {
-  if (!isArticlePath(path)) return {};
-  pluginhttp::Headers sidecar;
-  pluginhttp::loadConfigFile(sidecarOf(path), sidecar);
-  for (auto& field : sidecar)
-    if (field.first == "readeck_id" && validId(field.second)) return std::move(field.second);
-  return {};
-}
-
 std::vector<Pending> loadQueue() {
   std::vector<Pending> queue;
   if (!FilePublication::recover() || !Storage.exists(QUEUE_FILE)) return queue;
@@ -93,13 +83,6 @@ bool saveQueue(const std::vector<Pending>& queue) {
   return false;
 }
 
-bool removeFromCard(const std::string& path) {
-  if (Storage.exists(path.c_str()) && !BookActions::deleteFile(path)) return false;
-  RECENT_BOOKS.removeByPath(path);
-  const std::string sidecar = sidecarOf(path);
-  return !Storage.exists(sidecar.c_str()) || Storage.remove(sidecar.c_str());
-}
-
 // Readeck's own "no such bookmark". Any other web server answers 404 too, and
 // that must not delete an article.
 bool saysNotFound(const String& response) {
@@ -107,9 +90,23 @@ bool saysNotFound(const String& response) {
   return deserializeJson(answer, response) == DeserializationError::Ok && answer["status"] == 404;
 }
 
-struct Account {
-  std::string server, token;
-};
+}  // namespace
+
+std::string bookmarkId(const std::string& path) {
+  if (!isArticlePath(path)) return {};
+  pluginhttp::Headers sidecar;
+  pluginhttp::loadConfigFile(sidecarOf(path), sidecar);
+  for (auto& field : sidecar)
+    if (field.first == "readeck_id" && validId(field.second)) return std::move(field.second);
+  return {};
+}
+
+bool removeFromCard(const std::string& path) {
+  if (Storage.exists(path.c_str()) && !BookActions::deleteFile(path)) return false;
+  RECENT_BOOKS.removeByPath(path);
+  const std::string sidecar = sidecarOf(path);
+  return !Storage.exists(sidecar.c_str()) || Storage.remove(sidecar.c_str());
+}
 
 bool loadAccount(Account& account) {
   const std::string dir = PluginLocations::findPluginDir(PLUGIN);
@@ -122,8 +119,6 @@ bool loadAccount(Account& account) {
   account.server = server->second;
   return pluginhttp::loadTokenFromFile(dir + "/token.json", "access_token", account.token);
 }
-
-}  // namespace
 
 std::string titleOf(const std::string& path) {
   const size_t slash = path.find_last_of('/');
@@ -196,10 +191,32 @@ Setup setup() {
 
 bool hasBookmark(const std::string& path) { return !bookmarkId(path).empty(); }
 
-bool isOnReader(const std::string& path, const std::string& bookmark) {
-  if (bookmark.empty() || bookmarkId(path) != bookmark || !Storage.exists(path.c_str())) return false;
+bool waitsToBeArchived(const std::string& path) {
   const auto queue = loadQueue();
-  return std::none_of(queue.begin(), queue.end(), [&path](const Pending& entry) { return entry.path == path; });
+  return std::any_of(queue.begin(), queue.end(), [&path](const Pending& entry) { return entry.path == path; });
+}
+
+bool isOnReader(const std::string& path, const std::string& bookmark) {
+  return !bookmark.empty() && bookmarkId(path) == bookmark && Storage.exists(path.c_str()) && !waitsToBeArchived(path);
+}
+
+std::string placeFor(std::string path, const std::string& bookmark) {
+  constexpr size_t ID_CHARS = 6;
+  constexpr size_t MAX_NAME = 200;  // room for the id and the sidecar's ending
+  const size_t dot = path.rfind('.');
+  if (!validId(bookmark) || dot == std::string::npos) return path;
+  const size_t name = path.rfind('/') + 1;
+  std::string other = path.substr(0, dot);
+  if (other.size() - name > MAX_NAME) {
+    size_t end = name + MAX_NAME;
+    while (end > name && (static_cast<unsigned char>(other[end]) & 0xC0) == 0x80) --end;  // not inside a character
+    other.resize(end);
+  }
+  other += " (" + bookmark.substr(bookmark.size() - std::min(ID_CHARS, bookmark.size())) + ")" + path.substr(dot);
+  if (Storage.exists(other.c_str()) && bookmarkId(other) == bookmark) return other;
+  if (!Storage.exists(path.c_str())) return path;
+  const std::string there = bookmarkId(path);
+  return there.empty() || there == bookmark ? path : other;
 }
 
 ArchiveResult archive(const std::string& path) {

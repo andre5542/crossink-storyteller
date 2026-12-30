@@ -60,9 +60,9 @@ int postForm(const std::string& url, const std::string& form, std::string& cooki
 
 bool leadsToLogin(const std::string& location) { return location.find("/login") != std::string::npos; }
 
-// Keeps what the plugin's own web page has set and changes only the address.
+// Keeps what the plugin's own web page has set and changes only `key`.
 // Its list addresses need exclude_labels to exist, even empty.
-bool savePluginConfig(const std::string& dir, const std::string& server) {
+bool savePluginConfig(const std::string& dir, const char* key, const std::string& value) {
   const std::string path = dir + "/config.json";
   JsonDocument config;
   std::string raw;
@@ -70,9 +70,9 @@ bool savePluginConfig(const std::string& dir, const std::string& server) {
     if (!Storage.readFileToString("RDK", path, MAX_CONFIG_BYTES, raw)) return false;  // its settings would be lost
     if (deserializeJson(config, raw) != DeserializationError::Ok || !config.is<JsonObject>()) config.clear();
   }
-  config["server"] = server;
-  for (const char* key : {"auto_labels", "ignore_labels", "exclude_labels"})
-    if (config[key].isNull()) config[key] = "";
+  config[key] = value;
+  for (const char* labels : {"auto_labels", "ignore_labels", "exclude_labels"})
+    if (config[labels].isNull()) config[labels] = "";
   if (config["archive_finished"].isNull()) config["archive_finished"] = "0";
   if (config.overflowed() || measureJson(config) > MAX_CONFIG_BYTES) return false;
 
@@ -88,6 +88,11 @@ bool savePluginConfig(const std::string& dir, const std::string& server) {
 }
 
 }  // namespace
+
+bool saveAutoLabels(const std::string& labels) {
+  const std::string dir = PluginLocations::findPluginDir(articles::PLUGIN);
+  return !dir.empty() && savePluginConfig(dir, "auto_labels", labels);
+}
 
 void wipe(std::string& secret) {
   volatile char* bytes = secret.data();
@@ -225,7 +230,7 @@ Result collectToken(const std::string& server, const DeviceCode& code, const Sho
   if (token.empty()) return Result::Unexpected;
   const std::string dir = PluginLocations::findPluginDir(articles::PLUGIN);
   // The address first: a token without it could be offered to the old server.
-  if (dir.empty() || !savePluginConfig(dir, server) ||
+  if (dir.empty() || !savePluginConfig(dir, "server", server) ||
       !pluginhttp::saveTokenToFile(dir + "/token.json", "access_token", token)) {
     LOG_ERR("RDK", "Cannot save the Readeck sign-in");
     return Result::SaveFailed;
