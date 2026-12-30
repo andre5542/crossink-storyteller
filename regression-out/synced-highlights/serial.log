@@ -1,0 +1,204 @@
+    0.007 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+    0.007 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+    0.007 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+    0.008 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+    0.008 [0] [INF] [MAIN] Hardware detect: X4
+    0.008 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=0 silentTarget=0
+    0.008 [0] [INF] [BOOT] Wake route: Other
+    0.008 [0] [INF] [BOOT] Other wake route: continuing boot
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/xfer (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+    0.008 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+    0.008 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+    0.008 [SIMHEAP] low-water: free=156574 largest=151540 (device bytes)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/plugins (flags=0x0 errno=2 No such file or directory)
+    0.008 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+    0.008 [0] [DBG] [CPS] Settings loaded from file
+    0.009 [SIMHEAP] low-water: free=153534 largest=151540 (device bytes)
+    0.009 [SIMHEAP] low-water: free=149730 largest=147444 (device bytes)
+    0.013 [5] [DBG] [CPS] Resaved settings to update format
+    0.013 [5] [INF] [HYPH] Mapped 0 packs (0 bytes)
+    0.013 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    0.013 [5] [DBG] [UI] Using Lyra theme
+    0.013 [5] [DBG] [BOOTMEM] boot state ready: free=159774 maxAlloc=151540
+    0.013 [5] [DBG] [LIGHT] Frontlight boot state: off (silent=0)
+    0.013 [5] [DBG] [MAIN] Starting CrossInk version 2.1.0
+    0.013 [5] [INF] [MEM] Boot: heap free=159774 total=244148 min=149232 maxAlloc=151540
+    0.035 [SIMHEAP] low-water: free=142856 largest=135156 (device bytes)
+    0.035 [27] [DBG] [ACT] Render task started with 16384-byte stack
+    0.035 [27] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+    0.035 [27] [DBG] [BOOTMEM] display and font resolver ready: free=141831 maxAlloc=135156
+    0.036 [27] [DBG] [ACT] Entering activity: Boot
+    0.036 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.036 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.036 [SCREEN] CrossInk | BOOTING | 2.1.0
+    0.038 [30] [DBG] [ACT] Exiting activity: Boot
+    0.038 [30] [DBG] [ACT] Entering activity: Home
+    0.038 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+    0.038 [SIMHEAP] low-water: free=137232 largest=135156 (device bytes)
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.040 [32] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v10_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v9_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.040 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v8_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v7_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v6_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v5_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v4_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/thumb_151x226_v2.bmp (flags=0x0 errno=2 No such file or directory)
+    0.041 [SIMHEAP] low-water: free=128616 largest=122868 (device bytes)
+    0.042 [SCREEN] 100% | synced-highlights | Fixture Author | Browse Files | Library | Clippings | File Transfer | Settings | Read | Select | Up | Down
+    0.044 [SCREEN] 100% | synced-highlights | Fixture Author | Browse Files | Library | Clippings | File Transfer | Settings | Read | Select | Up | Down | Loading...
+    0.048 [40] [INF] [CPRO] open: free=139567 max_block=135156
+    0.049 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/book.bin (flags=0x0 errno=2 No such file or directory)
+    0.049 [40] [DBG] [EBP] Cache not found, building spine/TOC cache
+    0.051 [SIMHEAP] low-water: free=102139 largest=100340 (device bytes)
+    0.051 [43] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.052 [SIMHEAP] low-water: free=98909 largest=98292 (device bytes)
+    0.052 [43] [DBG] [ZIP] Stream META-INF/container.xml: ok=1 lookup=6us read/inflate=23us write=72us bytes=252
+    0.052 [43] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.052 [SIMHEAP] low-water: free=95626 largest=94196 (device bytes)
+    0.052 [SIMHEAP] low-water: free=92580 largest=92148 (device bytes)
+    0.053 [43] [DBG] [COF] Using chunked manifest index for 3 items in 1 chunks (arena high-water=3856 bytes)
+    0.053 [44] [DBG] [ZIP] Stream OEBPS/content.opf: ok=1 lookup=2us read/inflate=30us write=278us bytes=784
+    0.053 [44] [DBG] [INF] Window: bytes=32768 pool=internal psramReserve=131072
+    0.053 [44] [DBG] [ZIP] Stream OEBPS/nav.xhtml: ok=1 lookup=2us read/inflate=43us write=88us bytes=380
+    0.055 [47] [DBG] [EBP] Total indexing completed in 6 ms
+    0.055 [47] [DBG] [EBP] No known cover image for thumbnail
+    0.056 [48] [DBG] [ACT] Entering activity: ReleaseNotes
+    0.059 [SCREEN] v2.1.0 | What's New | 100% | Prepare Books While Charging | While plugged in and asleep, the reader | indexes EPUBs in this folder and its | subfolders. Wake or unplug it to stop. | Some readers stop at full charge. | Settings > System > Prepare Books | While Charging | Sync on Sleep | Sync runs only if the EPUB page is visible | when the device goes to sleep. | Settings > System > Sync Server > Sync | on Sleep | Indic Script Support | With a compatible font, ten Indic scripts | display joined letters correctly. | Full Changelog | github.com/andre5542/crossInk-storyte… | « Done | Up | Down
+    0.160 [152] [DBG] [ACT] Exiting activity: ReleaseNotes
+    0.161 [SCREEN] 100% | synced-highlights | Fixture Author | Browse Files | Library | Clippings | File Transfer | Settings | Read | Select | Up | Down
+    0.608 [600] [DBG] [ACT] Exiting activity: Home
+    0.608 [600] [DBG] [ACT] Entering activity: Reader
+    0.608 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+    0.608 [600] [INF] [CPRO] open: free=140717 max_block=135156
+    0.608 [600] [DBG] [EBP] CSS rules cache missing, attempting to parse CSS files
+    0.611 [603] [DBG] [ZIP] Stream META-INF/container.xml: ok=1 lookup=19us read/inflate=23us write=33us bytes=252
+    0.614 [606] [DBG] [COF] Using chunked manifest index for 3 items in 1 chunks (arena high-water=3856 bytes)
+    0.614 [606] [DBG] [ZIP] Stream OEBPS/content.opf: ok=1 lookup=18us read/inflate=27us write=222us bytes=784
+    0.617 [609] [DBG] [EBP] Loaded 0 complete CSS style rules from 0/0 files
+    0.619 [611] [DBG] [OPEN] EPUB metadata and opener work: 11 ms
+    0.619 [611] [DBG] [ACT] Exiting activity: Reader
+    0.619 [611] [DBG] [ACT] Entering activity: EpubReader
+    0.619 [611] [INF] [EPS] reader enter: internal free=137884 max=135156; psram free=0 max=0 total=0
+    0.619 [611] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v10_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v9_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v8_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v7_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v6_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v5_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_v4_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.620 [612] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=0 totalPagesTurned=0 avg=0 samples=0 cumulativeAvg=0
+    0.620 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.621 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.621 [613] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.623 [615] [DBG] [ERS] Loading file: OEBPS/harbour.xhtml, index: 0 (free=137315, maxAlloc=135156)
+    0.623 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/layout/0/0.bin (flags=0x0 errno=2 No such file or directory)
+    0.623 [615] [DBG] [ERS] Cache not found, building... (free=137315, maxAlloc=135156)
+    0.623 [SCREEN] Indexing
+    0.626 [618] [DBG] [SCT] Create section start: spine=0 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136622 maxAlloc=135156
+    0.626 [618] [INF] [EPS] section build start: internal free=136622 max=135156; psram free=0 max=0 total=0
+    0.628 [620] [DBG] [ZIP] Stream OEBPS/harbour.xhtml: ok=1 lookup=24us read/inflate=25us write=2300us bytes=434
+    0.629 [621] [DBG] [CSS] Loaded 0 indexed rules + 0 descendant rules from complete cache
+    0.629 [621] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=0 free=136462->136462 delta=0 maxAlloc=135156->135156 delta=0
+    0.632 [624] [DBG] [EHP] Time to parse and build pages: 1 ms (free=117303, maxAlloc=114676)
+    0.635 [627] [DBG] [SCT] Parser done: spine=0 success=1 pages=1 free=131768 maxAlloc=116724
+    0.635 [627] [DBG] [ERS] primary section cache built: spine=0 font=-1389455107 mode=0 embedded=1 focus=0 guide=0 pages=1 free=136877 maxAlloc=135156 building=0
+    0.635 [627] [DBG] [ERS] Cache build complete: pages=1 font=-1389455107 mode=0 free=136877 maxAlloc=135156
+    0.636 [628] [DBG] [FDC] Prewarm: 33 glyphs in 2144 bytes from 3 groups (0 missed)
+    0.637 [629] [DBG] [FDC] Prewarm: 8 glyphs in 730 bytes from 1 groups (0 missed)
+    0.637 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour
+    0.640 [632] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=0 display=3 total=4
+    0.640 [632] [DBG] [OPEN] Presented first EPUB page (0:0)
+    0.640 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/layout/0/1.bin (flags=0x0 errno=2 No such file or directory)
+    0.640 [632] [DBG] [ERS] Silently indexing next chapter: 1 (free=136906, maxAlloc=135156)
+    0.640 [632] [DBG] [SCT] Create section start: spine=1 mode=0 preview=0 viewport=464x761 image=0 focus=0 guide=0 free=136237 maxAlloc=135156
+    0.640 [632] [INF] [EPS] section build start: internal free=136237 max=135156; psram free=0 max=0 total=0
+    0.731 [723] [DBG] [ZIP] Stream OEBPS/weeks.xhtml: ok=1 lookup=2416us read/inflate=2917us write=85847us bytes=34597
+    0.732 [724] [DBG] [CSS] Loaded 0 indexed rules + 0 descendant rules from complete cache
+    0.732 [724] [DBG] [SCT] CSS cache load: ok=1 partial=0 rules=0 free=136077->136077 delta=0 maxAlloc=135156->135156 delta=0
+    1.282 [1274] [DBG] [EHP] Time to parse and build pages: 550 ms (free=116610, maxAlloc=102388)
+    1.285 [1277] [DBG] [SCT] Parser done: spine=1 success=1 pages=59 free=131365 maxAlloc=104436
+    1.289 [1281] [DBG] [ERS] Silent indexing complete: chapter=1 pages=59 mode=0 free=136485 maxAlloc=135156
+    1.290 [1282] [DBG] [FDC] Prewarm: 33 glyphs in 2144 bytes from 3 groups (0 missed)
+    1.291 [1282] [DBG] [FDC] Prewarm: 8 glyphs in 730 bytes from 1 groups (0 missed)
+    1.291 [1283] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=0 total=2
+    1.295 [1287] [INF] [OPEN] Flushed deferred EPUB recents
+    1.441 [1433] [DBG] [CLIP] Synced highlight 0 is on page 0 to 0
+    1.444 [1436] [DBG] [FDC] Prewarm: 33 glyphs in 2144 bytes from 3 groups (0 missed)
+    1.444 [1436] [DBG] [FDC] Prewarm: 8 glyphs in 730 bytes from 1 groups (0 missed)
+    1.448 [1440] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=2 display=2 total=5
+    4.561 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/synced-highlights/marked-while-reading.pgm
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    4.756 [4748] [DBG] [ACT] Entering activity: EpubReaderDrawer
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.dictionaries (flags=0x0 errno=2 No such file or directory)
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/dictionaries (flags=0x0 errno=2 No such file or directory)
+    4.756 [4748] [DBG] [DREG] No dictionary directory found on SD card
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    4.756 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    4.757 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | Select Chapter | Go to % | OFF | Auto Page Turn | Reading Stats | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right
+    7.216 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | Select Chapter | Go to % | OFF | Auto Page Turn | Reading Stats | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right
+    7.664 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | Select Chapter | Go to % | OFF | Auto Page Turn | Reading Stats | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right
+    8.111 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | Select Chapter | Go to % | OFF | Auto Page Turn | Reading Stats | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right
+    8.559 [SCREEN] The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | The | harbour | Fog | lay | over | the | harbour | until | ten. | Ines | counted | the | masts | twice | before | she | spoke. | There | was | one | too | many, | and | it | carried | no | lamp. | “Go | home,” | said | the | harbour | master. | “Count | them | again | tomorrow.” | 100% | 1/1 | 0% | The harbour | Select Chapter | Go to % | OFF | Auto Page Turn | Reading Stats | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Next | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right | Add Bookmark | Create Clipping | View Clippings | Fetch Progress | Push Progress | Nearby Position Sync | Send to Nearby Device | Take Screenshot | Show Page as QR | Synced Highlights | 100% | The harbour | Chapter: 1/1 pages  |  Book: 0% | « Back | Select | Left | Right
+    9.004 [8996] [DBG] [ERDM] Button preview released: free=130465 maxAlloc=124916
+    9.004 [8996] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    9.004 [8996] [DBG] [ACT] Exiting activity: EpubReaderDrawer
+    9.004 [8996] [DBG] [ERDM] Button drawer returned: free=136906 maxAlloc=135156
+    9.004 [8996] [DBG] [ACT] Entering activity: EpubClippingList
+    9.004 [SCREEN] Loading...
+    9.008 [SCREEN] Clippings | 100% | Ines counted the masts twice before sh… | Made on another device | A lantern swung behind the third wind… | Made on another device | The bell rang twice and nobody came. | Made on another device | The bell rang twice and nobody came. | Made on another device | « Back | Open | Up | Down
+   10.011 [10002] [INF] [MEM] Periodic: heap free=130512 total=244148 min=92468 maxAlloc=129012
+   10.818 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/synced-highlights/list.pgm
+   10.933 [SCREEN] Made on another device | A lantern swung behind the third window, | and for the first time since March the dog | did not bark. The keeper wrote the hour | down | « Back | Open | Delete
+   11.379 [11371] [DBG] [ACT] Exiting activity: EpubClippingList
+   11.379 [11371] [DBG] [ERS] Loading file: OEBPS/weeks.xhtml, index: 1 (free=137315, maxAlloc=135156)
+   11.379 [11371] [DBG] [ERS] Cache found, skipping build... (pages=59, font=-1389455107 mode=0 free=136924, maxAlloc=135156)
+   11.561 [11553] [DBG] [CLIP] Synced highlight 1 is on page 37 to 37
+   11.561 [11553] [DBG] [CLIP] Synced highlight 2 stays unmarked: text repeats
+   11.561 [11553] [DBG] [CLIP] Synced highlight 3 is on page 11 to 11
+   11.563 [11555] [DBG] [ERS] Resolved clipping 1 to page 37
+   11.567 [11559] [DBG] [FDC] Prewarm: 36 glyphs in 2548 bytes from 2 groups (0 missed)
+   11.568 [SCREEN] the | water. | On | the | sixth | day | of | week | 39 | someone | near | the | salt | barn | counted | the | empty | boats. | The | wind | came | from | the | north. | On | the | seventh | day | of | week | 39 | someone | near | the | ferry | steps | carried | water | uphill. | Rain | had | darkened | the | stones. | On | the | eighth | day | of | week | 39 | someone | near | the | chapel | wall | swept | sand | from | the | doorway. | The | fog | lifted | before | noon. | A | lantern | swung | behind | the | third | window, | and | for | the | first | time | since | March | the | dog | did | not | bark. | The | keeper | wrote | the | hour | down, | as | he | had | done | every | night. | On | the | ninth | day | of | week | 40 | someone | near | the | old | mill | carried | water | uphill. | The | wind | 100% | 38/59 | 63% | Sixty weeks | the | water. | On | the | sixth | day | of | week | 39 | someone | near | the | salt | barn | counted | the | empty | boats. | The | wind | came | from | the | north. | On | the | seventh | day | of | week | 39 | someone | near | the | ferry | steps | carried | water | uphill. | Rain | had | darkened | the | stones. | On | the | eighth | day | of | week | 39 | someone | near | the | chapel | wall | swept | sand | from | the | doorway. | The | fog | lifted | before | noon. | A | lantern | swung | behind | the | third | window, | and | for | the | first | time | since | March | the | dog | did | not | bark. | The | keeper | wrote | the | hour | down, | as | he | had | done | every | night. | On | the | ninth | day | of | week | 40 | someone | near | the | old | mill | carried | water | uphill. | The | wind | 100% | 38/59 | 63% | Sixty weeks
+   11.571 [11563] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=1 display=3 total=5
+   14.802 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/synced-highlights/opened-from-the-list.pgm
+   14.943 [14935] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   14.943 [14935] [INF] [EPS] reader exit after caches: internal free=135626 max=131060; psram free=0 max=0 total=0
+   14.943 [14935] [DBG] [ACT] Exiting activity: EpubReader
+   14.951 [14943] [DBG] [ACT] Entering activity: Home
+   14.951 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+   14.951 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+   14.952 [SCREEN] 100% | Synced Highlights | 65% | Browse Files | Library | Clippings | File Transfer | Settings | Read | Select | Up | Down
+   15.398 [15390] [DBG] [ACT] Exiting activity: Home
+   15.398 [15390] [DBG] [ACT] Entering activity: Reader
+   15.398 [SIM] open failed: /tmp/crossink-reg-synced-highlights-kgz80sd1/sd/.crosspoint/epub_12928396227317868081/reader_settings.bin (flags=0x0 errno=2 No such file or directory)
+   15.398 [15390] [INF] [CPRO] open: free=140462 max_block=135156
+   15.403 [15395] [DBG] [OPEN] EPUB metadata and opener work: 5 ms
+   15.403 [15395] [DBG] [ACT] Exiting activity: Reader
+   15.403 [15395] [DBG] [ACT] Entering activity: EpubReader
+   15.403 [15395] [INF] [EPS] reader enter: internal free=137641 max=135156; psram free=0 max=0 total=0
+   15.403 [15395] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   15.404 [15396] [DBG] [ERS] Reading stats loaded: totalReadingSeconds=0 totalPagesTurned=0 avg=0 samples=0 cumulativeAvg=0
+   15.406 [15398] [DBG] [ERS] Loading file: OEBPS/weeks.xhtml, index: 1 (free=137333, maxAlloc=135156)
+   15.406 [15398] [DBG] [ERS] Cache found, skipping build... (pages=59, font=-1389455107 mode=0 free=136965, maxAlloc=135156)
+   15.406 [15398] [DBG] [ERS] Resolved visible text offset 21604 to page 37
+   15.410 [15402] [DBG] [FDC] Prewarm: 36 glyphs in 2548 bytes from 2 groups (0 missed)
+   15.412 [SCREEN] the | water. | On | the | sixth | day | of | week | 39 | someone | near | the | salt | barn | counted | the | empty | boats. | The | wind | came | from | the | north. | On | the | seventh | day | of | week | 39 | someone | near | the | ferry | steps | carried | water | uphill. | Rain | had | darkened | the | stones. | On | the | eighth | day | of | week | 39 | someone | near | the | chapel | wall | swept | sand | from | the | doorway. | The | fog | lifted | before | noon. | A | lantern | swung | behind | the | third | window, | and | for | the | first | time | since | March | the | dog | did | not | bark. | The | keeper | wrote | the | hour | down, | as | he | had | done | every | night. | On | the | ninth | day | of | week | 40 | someone | near | the | old | mill | carried | water | uphill. | The | wind | 100% | 38/59 | 63% | Sixty weeks | the | water. | On | the | sixth | day | of | week | 39 | someone | near | the | salt | barn | counted | the | empty | boats. | The | wind | came | from | the | north. | On | the | seventh | day | of | week | 39 | someone | near | the | ferry | steps | carried | water | uphill. | Rain | had | darkened | the | stones. | On | the | eighth | day | of | week | 39 | someone | near | the | chapel | wall | swept | sand | from | the | doorway. | The | fog | lifted | before | noon. | A | lantern | swung | behind | the | third | window, | and | for | the | first | time | since | March | the | dog | did | not | bark. | The | keeper | wrote | the | hour | down, | as | he | had | done | every | night. | On | the | ninth | day | of | week | 40 | someone | near | the | old | mill | carried | water | uphill. | The | wind | 100% | 38/59 | 63% | Sixty weeks
+   15.415 [15407] [DBG] [ERS] Page render ms: preview=0 fonts=1 draw=2 display=3 total=6
+   15.415 [15407] [DBG] [OPEN] Presented first EPUB page (1:37)
+   15.415 [15407] [INF] [OPEN] Flushed deferred EPUB recents
+   18.827 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/regression-out/synced-highlights/opened-from-the-list-again.pgm
+   19.454 SIMRESOURCE final internal_current=1048576 internal_minimum=1048576 internal_largest=1048576 internal_live=0 psram_current=0 psram_minimum=0 psram_largest=0 psram_live=0
