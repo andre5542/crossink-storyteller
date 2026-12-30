@@ -110,59 +110,38 @@ make the next sync take longer while it catches up.
 
 ## Progress and Stats Together
 
-Two settings in the server settings decide what a sync does when the
-positions differ, one for each direction:
+Two settings decide what a sync does when the reader and the server are at different places:
 
-- **Server is ahead**: the server's position is further through the book.
-- **Server is behind**: this reader is further through the book.
+- `Server is ahead`: the server's place is further in the book.
+- `Server is behind`: the reader's place is further in the book.
 
-Each is **Silently**, **Prompt** or **Never**. **Silently** takes the server's
-position without asking, **Prompt** asks, and **Never** keeps this reader's
-position (when the server is behind, Never also sends it). New setups use
-Prompt when the server is ahead and Never when it is behind, like KOReader.
-Setups from older versions keep what they had: Smart sync becomes Silently and
-Never, Ask on conflicts becomes Prompt both ways.
+| Choice | What it does |
+|---|---|
+| `Silently` | Takes the server's place without a question |
+| `Prompt` | Asks |
+| `Never` | Keeps the reader's place. If the server is behind, it also sends that place. |
 
-When the reader asks, it offers **Use server** (jump to the server's
-position), **Keep local and sync** (keep this position and send it), and
-**Keep local** (keep this position and leave the server's alone). Equal
-positions are left alone. During a folder or whole-card sync, conflicts are
-collected for you to review at the end.
+New setups use `Prompt` when the server is ahead and `Never` when it is behind, as in KOReader. In older setups, Smart sync is now `Silently` and `Never`, and Ask on conflicts is now `Prompt` for both.
 
-If you picked the wrong one, **Undo Sync Choice** in the reader menu, on the
-bookmark tab, opens the other place: yours after Use server, the server's after
-Keep local and sync or Keep local. The next sync sends the place you went back
-to. Choose it again to return.
+When the reader asks, it offers three choices:
 
-**Auto Sync** (Book Open, Book Close, or Open and Close) syncs a book when you
-open it, when you leave it for Home if you turned a page since, or both.
-**Also on Power On/Off** makes powering on into a book count as opening it and
-powering off as closing it (the sleep sync is skipped when the page has not
-changed since the last sync). Both only join a Wi-Fi network the reader already
-knows, never show the network list, and give up quietly when that network is
-out of range. Closing a book or powering off sends your position without
-asking, with one exception: when another device has saved a position further on
-that this reader has not shown you yet (you listened on while the reader slept
-with the book open). Closing then follows **Server is ahead**, as opening does,
-and powering off leaves the server's position alone, so the next sync that can
-ask does. Opening a book does not undo a move back made on another device
-either: until you turn a page here, the server keeps that position. A book
-opened here for the first time goes straight to the position another device
-saved, since there is none here to lose.
+- `Use server` opens the server's place.
+- `Keep local and sync` keeps the reader's place and sends it.
+- `Keep local` keeps the reader's place and does not change the server.
 
-When the server does not answer, an automatic sync says **Not synced: no
-answer** over the page for a moment and reading goes on; the position is sent
-with the next sync that gets through. A server that takes the request and then
-says nothing is given 8 seconds, and Back ends the wait at once. Other
-failures, such as a refused sign-in or a link that ran out, still show the full
-screen, for six seconds or until you press Back.
+If you sync a folder or the whole card, the questions come at the end. If you chose the wrong one, use `Undo Sync Choice` on the bookmark tab of the reader menu. It opens the other place, and the next sync sends it. Choose it again to go back.
 
-Auto Sync skips a book that a plugin downloaded, such as a Readeck article, and
-says nothing about a book the server doesn't have.
+### Auto Sync
 
-In the reader menu, **Fetch Progress** takes the server's position when it is
-further and asks when it is behind; **Push Progress** sends this reader's
-position without asking.
+`Auto Sync` syncs a book when you open it, when you leave it after you turned a page, or both. With `Also on Power On/Off`, the power button counts as opening and closing the book. It only uses a Wi-Fi network that the reader already knows.
+
+- When you close a book, the reader sends your place without a question. But if another device saved a later place that you did not see yet, `Server is ahead` decides. When you turn the reader off, it leaves that later place alone.
+- When you open a book for the first time on this reader, it goes to the place that another device saved.
+- If you went back in the book on another device, the server keeps that place until you turn a page here.
+- If the server does not answer, the reader shows "Not synced: no answer" and you can continue to read. The next sync sends your place. To stop the wait, press Back.
+- It skips articles and other downloads from plugins, and it says nothing about a book that the server does not have.
+
+In the reader menu, `Fetch Progress` gets the server's place. It asks first if the server is behind. `Push Progress` sends the reader's place without a question.
 
 Position, stats, and clippings can succeed or fail separately. Check each result
 on the final screen. If one fails, retry the sync. Missing stats are skipped

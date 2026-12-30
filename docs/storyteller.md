@@ -5,184 +5,81 @@ nav_order: 7.5
 
 # Storyteller
 
-[Storyteller](https://storyteller-platform.dev/docs/welcome) is a
-self-hosted server that aligns ebooks with their audiobooks. CrossInk can
-browse and download your Storyteller library and keep your reading position in
-sync with Storyteller's phone app, including its read-aloud player.
+[Storyteller](https://storyteller.sh/docs/welcome) is a self-hosted server that lines up ebooks with their audiobooks. CrossInk can browse and download your Storyteller library, and it shares your reading position with Storyteller's phone app.
 
-> This fork has been tested on an Xteink X3 and in the simulator. The other
-> readers have only been run in the simulator.
+This fork is tested on an Xteink X3. The other readers only ran in the simulator.
+
+## Which server you need
+
+| Server | Library | Reading position | Highlights, bookmarks, and reading time |
+|---|---|---|---|
+| [My Storyteller fork](https://github.com/andre5542/storyteller#server-changes) | Yes | Yes | Yes |
+| Storyteller 3 beta | Yes | Yes | No, they stay on the reader |
+| Storyteller 2.14 and older | Yes | No | No, they stay on the reader |
+
+With a server that is not my fork, sync can fail for a book that only has a read-aloud copy.
 
 ## Set up
 
-1. Open **Settings > System > Sync Server**.
-2. Set **Server Type** to **Storyteller**.
-3. Set **Sync Server URL** to your Storyteller address, for example
-   `http://192.168.1.20:8001` or `https://storyteller.example.com`. With no
-   address entered, the reader uses `http://storyteller.local:8001`.
-4. Sign in in one of two ways:
-   - **Link with code** (recommended). The reader connects to Wi-Fi and shows
-     an address, a short code, and a QR code. Sign in to Storyteller on your
-     phone or computer, then open the address and enter the code, or scan the
-     QR code. Once you approve, the reader shows **Linked as** your account
-     name and asks whether to sync by itself. **Turn on** switches on **Auto
-     Sync** when books open and close, **Reading Stats** and **Clippings**;
-     **Not now** leaves them off. No password is stored on the reader.
-   - **Username** and **Password** of your Storyteller account.
-5. Optional: choose **Authenticate** to check that the reader can sign in.
+1. Open `Settings > System > Sync Server` and set `Server Type` to `Storyteller`.
+2. In `Sync Server URL`, enter the address, for example `http://192.168.1.20:8001`. If you leave it empty, the reader uses `http://storyteller.local:8001`.
+3. Choose `Link with code`. The reader shows an address, a code, and a QR code. On your phone or computer, sign in to Storyteller, open the address, and enter the code.
+4. The reader asks if it can sync by itself. `Turn on` starts `Auto Sync`, `Reading Stats`, and `Clippings`.
 
-Notes:
+The link lasts 30 days. When it expires, choose `Link with code` again. If you change the server or the account, you must also link again.
 
-- **Link with code** needs a Storyteller version with device sign-in (2.12.0
-  beta 3 or later). Older servers show that they cannot link by code; use the
-  password instead.
-- A link lasts as long as a Storyteller web sign-in (30 days). When it
-  expires, sync, Authenticate and the Storyteller library say so; choose
-  **Link with code** again. Background downloads pause and keep their place.
-- Changing the server address or type, or entering a different username or
-  password, removes the link.
-
-## HTTPS
-
-Storyteller itself speaks plain HTTP. If a reverse proxy in front of it serves
-HTTPS, enter its `https://` address in **Sync Server URL**. Sync, the library,
-downloads and covers then travel encrypted. Plain `http://` addresses work as
-before.
-
-By default the reader does **not** check the server's certificate, so HTTPS
-hides the traffic but does not prove which server answers. To have it checked:
-
-1. Get the certificate of the authority that signed your server's certificate,
-   as a PEM text file (it starts with `-----BEGIN CERTIFICATE-----`). For Caddy
-   with `tls internal` that is `pki/authorities/local/root.crt` in Caddy's data
-   folder; for a self-signed certificate it is the certificate itself; for a
-   public one it is the authority's root. Copy only certificates, never a key.
-2. Save it as `sync-server-ca.pem` in the top folder of the SD card, 8 KB at
-   most. It can hold several certificates.
-3. Run **Settings > System > Advanced > Self-test**. The Storyteller server row
-   says `certificate checked`.
-
-![Self-test with a checked certificate, and with one that does not match](images/storyteller/https-self-test.png)
-
-From then on, the reader refuses that server when the certificate does not
-match, has expired, or was issued to another name, and sends it nothing. Things
-to know:
-
-- The address must be a name in the certificate, such as `storyteller.local`.
-  A certificate for an IP address is refused.
-- If `sync-server-ca.pem` cannot be read, the server is refused too. Delete the
-  file and restart the reader to go back to unchecked HTTPS.
-- Restart the reader after replacing the file.
-- Certificates have dates, so the reader sets its clock over Wi-Fi first when
-  it does not know the time.
-- Only the sync server is checked. Other catalogs, plugins and font downloads
-  are not.
+You can use your `Username` and `Password` instead of a code. Do this if the server is older than Storyteller 2.12.0 beta 3, which cannot link by code. `Authenticate` tests the account.
 
 ## Browse and download
 
-Once Storyteller is set up, **File Transfer > Storyteller** opens your library.
-There is no separate OPDS server to add.
+Open `File Transfer > Storyteller`. Select a book to see its cover, details, and description, then choose `Download`. When it is done, the reader offers to open the book.
 
-The menu offers **Search**, **Currently Reading** (books with the Reading
-status in Storyteller), **Recently Added**, **All books**, **Collections**,
-**Reading status** (To read, Reading and Read), **Series**, and **Authors**.
+- Lists show 25 books a page. To jump to a page, use `Go to page`.
+- `Download all` downloads the books on the page that you see. You can browse other lists while it works. If you leave the library, the downloads pause, and `Resume downloads` continues them.
+- If a book has an ebook and a read-aloud, the reader downloads the ebook. It skips books that have no ebook.
+- To delete a downloaded book, hold Select on it. To delete all the downloaded books of a page, hold Select on `Download all`.
 
-Lists show 25 books a page. The header shows which books a page holds (for
-example `51-75 of 994`), Down past the last book loads the next page, Up past
-the first loads the previous one, and **Go to page** jumps to a page number.
-
-- Books are saved in `/Storyteller/<letter>/`, for example
-  `/Storyteller/A/Ada Reed - Title.epub`, so no folder holds the whole
-  library (large folders are slow on SD cards). The letter is the first of the
-  file name, which starts with the author; accented letters go under their
-  base letter, digits under `0-9`, anything else under `#`. If you set a
-  download folder in the OPDS settings, it replaces `/Storyteller`.
-- Selecting a book opens its page: the cover (see below), a few facts from
-  Storyteller (your reading status and progress, size and page count, series,
-  collections, year, language and tags) and the description. **Download**,
-  **Read** (when the book is on the card) or **Cancel** (while it waits in the
-  queue) does the rest, and **Prev Book** and **Next Book** move through the
-  list. Books already on the card show **Downloaded** in the list. After a
-  download, the reader offers to open the book right away.
-- **Download all (N)** queues the books on the page shown that are not on the
-  card yet; move to the next page and use it again for the rest. When
-  Storyteller has both a plain ebook and a read-aloud copy of a book, the
-  plain ebook is downloaded. Books with only a read-aloud or audio copy are
-  skipped.
-- To delete from the reader, hold Select for a second on a downloaded book,
-  or on the **Download all** row to delete that page's downloaded books. Both
-  ask first. When every book on a page is downloaded, the row becomes
-  **Delete downloaded (N)**.
-- Books already in the top folder (or your download folder), from before the
-  letter folders or copied there by hand, count as downloaded and are not
-  saved again.
-- Two different books with the same title and author both download; the
-  second gets the start of its Storyteller id in its file name, for example
-  `Ada Marsh - Harbor Lights [548968b1].epub`.
-- Downloads run in the background while you keep browsing. The header and the
-  first row of the Storyteller menu show progress. Leaving the screen pauses the queue;
-  **Resume downloads** continues where it stopped, and books that failed are
-  offered again.
-- Large libraries (thousands of books) stay quick: whether a book is on the
-  card comes from CrossInk's download record, not a search of the folder.
+The books go in `/Storyteller/<letter>/`, for example `/Storyteller/A/Ada Reed - Title.epub`, because large folders are slow on an SD card. If you set a download folder in the OPDS settings, the reader uses that folder instead. It also finds the books that you already copied to the top folder of the card.
 
 ### Covers
 
-- **X4 Classic**: book lists and book pages show covers. Storyteller sends
-  covers as WebP, which the X4 Classic can decode. Covers are fetched once at
-  the size they are drawn and kept on the card. A list falls back to text when
-  the server refuses cover requests, or after three cover downloads in a row
-  fail.
-- **X3 and X4**: lists are text only, to save memory. A book's page shows its
-  cover once the buttons rest for a second. These readers show JPEG and PNG
-  only, and ask the server for those. Only the
-  [Storyteller server fork](https://github.com/andre5542/storyteller#server-changes)
-  (its `main` branch and `ghcr.io/andre5542/storyteller` image) sends JPEG;
-  that change is not part of Storyteller itself yet, so with any other server
-  the page shows no cover. When a cover can't be shown, the reason is written
-  to `/.crosspoint/download_log.txt`.
-- **Other readers** (X4 Pro, Sticky, EEGO A4, Picco) show no Storyteller
-  covers.
+The X4 Classic shows covers in lists and on the book's page. The X3 and X4 show them only on the book's page, and only with my Storyteller fork, because they cannot read the WebP covers that other Storyteller servers send. The other readers show no Storyteller covers.
 
-## Sync your position
+If a cover is missing, `/.crosspoint/download_log.txt` on the card says why.
 
-Use **Fetch Progress** or **Push Progress** in the reader menu, a shortcut set
-to **Sync Book**, or **File Transfer > Sync Books**, as with any sync server.
-**Auto Sync** in **Settings > System > Sync Server** can sync when a book
-opens, when you leave it, or both; see the [README](../README.md). This needs Storyteller 3 (upstream's current beta) or the
-[server fork](https://github.com/andre5542/storyteller#server-changes);
-Storyteller 2.14 and older don't have the progress address the reader uses.
-With plain Storyteller, books that only have a read-aloud copy can fail to sync
-with a server error; the fork answers "no position" instead. Positions are exchanged as KOReader XPointers, so
-Storyteller can carry them to its read-aloud and audiobook players and back.
+## Sync
 
-- Books downloaded from Storyteller are recognized automatically. Other copies
-  are matched by title the first time they sync.
-- A position from another edition, or from the read-aloud copy, that points to
-  a chapter this copy does not have is placed by its percentage.
-- When a book's status is empty or To read, Storyteller marks it Reading when
-  you sync a position below 98%. At 98% or more it marks it Read.
+`Auto Sync` in `Settings > System > Sync Server` syncs a book when you open it, when you leave it, or both. To sync by hand, use `Fetch Progress` or `Push Progress` in the reader menu, or `File Transfer > Sync Books`. [Reading Stats Sync](reading-stats-sync.md#progress-and-stats-together) explains what happens when two devices are at different places.
 
-## Reading stats
+- The reader knows the books that it downloaded from Storyteller. It finds other copies by their title.
+- If your copy does not have the chapter that another device sends, the reader uses the percentage instead.
+- When you sync a new book, Storyteller marks it as Reading. At 98% or more, it marks it as Read.
 
-Reading stats work as usual for books from Storyteller and are kept on the
-reader. Applying a synced position does not add pages or reading time.
+With my Storyteller fork, two more settings in `What to Sync` do something:
 
-Storyteller does not store reading stats or clippings, so with Storyteller as
-the sync server those stay local. You can still share all-time totals with a
-nearby CrossInk reader; see [Reading Stats Sync](reading-stats-sync.md).
+- `Clippings` sends your clippings and bookmarks, and gets the highlights and bookmarks from your other devices. If you delete one, it goes away everywhere. Notes stay on the other devices. The reader lists highlights from other devices, but does not mark them on the page.
+- `Reading Stats` sends the time that you read to Storyteller's Stats page.
 
-## Troubleshooting
+## HTTPS
 
-- **The Storyteller entry is missing from File Transfer**: set **Server Type**
-  to Storyteller and sign in (link or password) first.
-- **The link address does not open on the phone**: the phone must reach the
-  same address as the reader. If Storyteller reports `localhost` or `0.0.0.0`,
-  the reader shows the address you entered instead.
-- **"Can't reach server" with an `https://` address**: run
-  **Settings > System > Advanced > Self-test**. It tells a refused certificate
-  (`Refused: certificate does not match`) from a server that does not answer.
-- **"This book is not in your Storyteller library"**: download the book from
-  the Storyteller menu, or give both copies the same title.
-- **"Your Storyteller link has expired"** (usually after a month): choose
-  **Link with code** again. Queued downloads resume with **Resume downloads**.
+If your server has an `https://` address, enter it in `Sync Server URL`. The connection is then encrypted, but by default the reader accepts any certificate. To make sure that it only talks to your server:
+
+1. Get the certificate of the authority that signed your server's certificate, as a PEM file. For Caddy with `tls internal`, it is `pki/authorities/local/root.crt` in Caddy's data folder. For a self-signed certificate, it is the certificate itself. Never copy a private key.
+2. Save it as `sync-server-ca.pem` in the top folder of the SD card. The limit is 8 KB.
+3. Restart the reader, then run `Settings > System > Advanced > Self-test`. The server's row says `certificate checked`.
+
+![Self-test with a good certificate, and with one that does not match](images/storyteller/https-self-test.png)
+
+The reader then sends nothing to a server whose certificate is wrong or expired. The address must be a name in the certificate, such as `storyteller.local`, and not an IP address. To go back, delete the file and restart the reader.
+
+This only protects the sync server. Other catalogs, plugins, and fonts are not affected.
+
+## If something fails
+
+| Problem | Try |
+|---|---|
+| `Storyteller` is not in `File Transfer` | Set `Server Type` to `Storyteller` and sign in first. |
+| The link address does not open on the phone | Make sure that the phone is on the same network as the reader. |
+| The reader cannot reach the server | Run `Settings > System > Advanced > Self-test`. It also shows if the reader refused the certificate. |
+| The book is not in your Storyteller library | Download it from the Storyteller menu, or give both copies the same title. |
+| Your Storyteller link has expired | Choose `Link with code` again. |

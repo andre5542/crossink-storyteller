@@ -1,18 +1,15 @@
-> **This is a personal fork of [CrossInk](https://github.com/uxjulia/CrossInk)** (itself a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)) that adds [Storyteller](https://storyteller-platform.dev/docs/welcome) support. It is not affiliated with CrossInk, CrossPoint or the Storyteller project, so please don't report this fork's changes there. Everything below the line is CrossInk's own README.
+> This is my fork of [CrossInk](https://github.com/uxjulia/CrossInk), which is a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader). It adds support for [Storyteller](https://storyteller.sh/docs/welcome), a self-hosted server for ebooks and audiobooks. It is not affiliated with these projects, so do not report its problems there.
 >
-> **What this fork adds** (summed up in [Fork changes](./docs/fork-changes.md), with details in [Storyteller](./docs/storyteller.md) and the [changelog](./CHANGELOG.md)):
+> - Your reading position syncs with Storyteller's phone app, web reader, and the Kindle. You link the reader with a code, not a password.
+> - `File Transfer > Storyteller` shows your library, and you can search it and download books.
+> - `Articles` shows web articles that you saved with Readeck.
+> - `Check for Updates` installs this fork's [releases](../../releases), on the [Stable or Nightly channel](docs/release-channels.md).
 >
-> - **Position sync with Storyteller**, shared with its phone app and read-aloud player. Link the account with a code or QR code instead of a password.
-> - **Storyteller library** under `File Transfer > Storyteller`: browse, search, open a book's page and download, 25 books a page. `Download all` keeps going in the background while you browse.
-> - **KOReader-style sync** in `Settings > System > Sync Server`: what to do when the server is ahead or behind, `Fetch Progress` and `Push Progress` in the reader menu, and `Auto Sync` when a book opens or closes.
-> - **Online updates from this fork's [releases](../../releases)** with `Check for Updates`, on the Stable or Nightly channel ([release channels](docs/release-channels.md)).
-> - Smaller additions, such as language packs from this fork and a `Full-Page Image` shortcut, are in the changelog.
+> [Fork changes](./docs/fork-changes.md) has the full list, with pictures. [Storyteller](./docs/storyteller.md) explains the setup, and which server you need.
 >
-> **Server:** works with Storyteller 3 (upstream's current beta) or the [Storyteller server fork](https://github.com/andre5542/storyteller#server-changes); 2.14 and older can't sync positions. Book covers on the X3 and X4, and dependable sync for read-aloud-only books, need the server fork.
+> It is only tested on an Xteink X3. The releases have firmware for the X3, X4, and X4 Classic. See [Installation](./docs/installation.md#installing-this-storyteller-fork), and [Getting started](./docs/development/getting-started.md#this-storyteller-fork) if you want to build it.
 >
-> **Hardware:** only tested on an Xteink X3; the other devices have only run in the simulator. Releases carry firmware for the X3/X4 and the X4 Classic. To install it, see [Installation](./docs/installation.md#installing-this-storyteller-fork); to build and test, see [Getting Started](./docs/development/getting-started.md#this-storyteller-fork).
->
-> The phone app and server are in [andre5542/storyteller](https://github.com/andre5542/storyteller), and the Kindle plugin in [andre5542/storyteller-koreader-plugin](https://github.com/andre5542/storyteller-koreader-plugin).
+> The [phone app and server](https://github.com/andre5542/storyteller) and the [Kindle plugin](https://github.com/andre5542/storyteller-koreader-plugin) have their own repositories. The [setup guide](https://github.com/andre5542/ereader-setup) shows how the parts fit together.
 >
 > ---
 >
@@ -20,7 +17,7 @@
 
 ### Supported Devices
 
-_This fork (Storyteller build) has only been tested on Xteink X3 hardware; the other devices are supported by CrossInk but untested with this fork._
+_CrossInk supports all these devices. This fork is only tested on the X3._
 
 - Xteink X3
 - Xteink X4
@@ -134,7 +131,7 @@ The fastest way to install CrossInk is with Inky, CrossInk's web companion app: 
 
 You can also download a `firmware-*.bin` file from the [releases page](https://github.com/uxjulia/CrossInk/releases) and flash it with the web installer or the command line.
 
-_For this fork's Storyteller build, take the `firmware-*.bin` from [this fork's releases](../../releases/latest) instead: official CrossInk firmware and Inky install stock CrossInk without Storyteller support._
+_For this fork, use the `firmware-*.bin` from [its own releases](../../releases/latest). Inky installs the original CrossInk, without Storyteller._
 
 See [Installation](./docs/installation.md) for step-by-step flashing and revert instructions.
 

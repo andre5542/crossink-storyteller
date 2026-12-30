@@ -1,85 +1,61 @@
-# Live X3/X4 test rig (laptop + USB)
+# Test rig for a real X3 or X4
 
-Automated tests on a real Xteink X3 or X4, run from a laptop. The reader is
-plugged in with its normal USB-C data cable; nothing is opened or soldered.
+`rig.py` runs automatic tests on a reader that is connected to a laptop with its USB cable. You do not have to open the reader or solder anything.
 
-## What already exists (and is reused)
+It presses the buttons with a serial command, `CMD:KEY:<BUTTON>[:<holdMs>]`. Only the `device-rig` build has this command. The releases do not.
 
-| Need | Existing tool | Notes |
-| --- | --- | --- |
-| Flash firmware | `esptool` / `pio run -t upload` | The ESP32-C3's built-in USB Serial/JTAG resets into the bootloader by itself; no button combo. |
-| Back up the stock flash | `esptool read_flash` | Do this once before anything else (see Setup). |
-| Read logs | Firmware serial log, `scripts/debugging_monitor.py` | Logs include `[MEM]` heap lines every 10 s. |
-| Exact screenshots | Firmware `CMD:SCREENSHOT` | Sends the 800x480 1-bit framebuffer, so a camera is not needed to see what the firmware drew. |
-| Push/pull files | Firmware USB file transfer | Already used by the CrossInk desktop flows. |
-| Test framework | [pytest-embedded](https://docs.espressif.com/projects/pytest-embedded/en/latest/) | Espressif's hardware-in-the-loop framework (serial `expect`, flashing). `rig.py` is small enough to start with; its `Reader` class can be wrapped in a pytest fixture later. |
-| Camera + OCR | OpenCV + Tesseract | Only for checks the framebuffer cannot show (ghosting, partial refresh artefacts, front light). |
+## What you need
 
-The only missing piece was pressing buttons. The `device-rig` firmware build
-adds one serial command, `CMD:KEY:<BUTTON>[:<holdMs>]`, which feeds a press
-through the same input path as a finger (`HalGPIO::update`). It is compiled
-only into `pio run -e device-rig`; release and OTA firmware do not have it.
+- A laptop with Python 3.10 or later
+- A USB-C cable that carries data
+- Optional: a webcam with manual focus on a stand and a lamp at an angle, to see what the panel really shows
+- Optional: a servo or solenoid, to press the power button
 
-## Parts
+## Set up
 
-| Part | Required | Approx. cost |
-| --- | --- | --- |
-| Laptop (macOS, Linux or Windows) with Python 3.10+ | yes | - |
-| USB-C **data** cable (not charge-only) | yes | $5 |
-| Phone/laptop stand to hold the reader | optional | $10 |
-| USB webcam (1080p, manual focus is best) on a gooseneck or copy stand, pointing straight down | optional | $25-40 |
-| Small LED panel or desk lamp at an angle (no glare on the panel) | optional, with camera | $15 |
-| Servo or 5 V push solenoid + small USB board (Arduino/ESP32) + relay/driver | optional, see Limits | $15 |
+1. Install the tools. For the camera tests, also install `opencv-python`, `pytesseract`, and the `tesseract` program.
 
-## Setup (once)
+   ```bash
+   python3 -m pip install pyserial pillow esptool platformio
+   ```
 
-```bash
-python3 -m pip install pyserial pillow esptool platformio
-# optional camera checks: python3 -m pip install opencv-python pytesseract  (+ install the tesseract program)
+2. Find the reader's port. It shows as "ESP32 USB Serial/JTAG". On Linux, you must be in the `dialout` group, or `uucp` on Arch.
 
-cd CrossInk
-python3 tools/device-rig/rig.py ports            # the reader shows as "ESP32 USB Serial/JTAG"
+   ```bash
+   python3 tools/device-rig/rig.py ports
+   ```
 
-# Back up the reader's whole 16 MB flash first (a few minutes):
-python3 -m esptool --chip esp32c3 --port <PORT> read_flash 0x0 0x1000000 x3-backup.bin
+3. Back up the whole flash. This takes a few minutes.
 
-pio run -e device-rig                            # rig firmware: normal build + CMD:KEY
-python3 tools/device-rig/rig.py flash .pio/build/device-rig/firmware.bin
-```
+   ```bash
+   python3 -m esptool --chip esp32c3 --port <PORT> read_flash 0x0 0x1000000 x3-backup.bin
+   ```
 
-`rig.py flash` clears the OTA selector before writing app0, so the new build
-boots even if the last OTA update ran from app1. To go back to normal
-firmware, install an update over OTA as usual or flash a release `.bin` the
-same way.
+4. Build and flash the rig firmware.
 
-On Linux, add yourself to the `dialout` group (or `uucp` on Arch) to open the
-port without sudo. On Windows the port is `COMx`.
+   ```bash
+   pio run -e device-rig
+   python3 tools/device-rig/rig.py flash .pio/build/device-rig/firmware.bin
+   ```
 
-## Running tests
+To go back to normal firmware, use `Check for Updates`, or flash a release's `.bin` file with the same command.
+
+## Run tests
 
 ```bash
 python3 tools/device-rig/rig.py monitor                    # live log
 python3 tools/device-rig/rig.py key DOWN                   # one press
 python3 tools/device-rig/rig.py shot home.png              # exact screenshot
 python3 tools/device-rig/rig.py run tools/device-rig/scenarios/smoke.txt --out rig-out
-python3 tools/device-rig/rig.py run tools/device-rig/scenarios/smoke.txt --camera 0 --out rig-out
 ```
 
-A scenario is a text file with one step per line: `key`, `wait <regex>`,
-`sleep`, `shot`, `photo`, `expect-text`, `heap-min-free`, `heap-min-block`,
-`expect-no <regex>` and `reboot` (details at the top of `rig.py`). A failed step
-saves `failure-lineN.png`, stops, and the run exits with status 1. Each run
-keeps `serial.log` and the images in the `--out` folder.
+Add `--camera 0` to the last command to use the webcam. A scenario has one step on each line, and the top of `rig.py` explains the steps. If a step fails, the run stops and saves a screenshot. The `--out` folder has the log and the pictures.
 
-Key names match the simulator's input script (`ENTER` is accepted for
-`CONFIRM`), so a key sequence worked out in the simulator can be replayed on
-the reader.
+The key names are the same as in the simulator, so you can try a scenario there first.
 
-## Heap calibration for the simulator
+## Correct the simulator's memory figures
 
-The simulator now enforces the X3's heap by default (see
-`docs/simulator-device-limits.md`). Its figures come from public X3/X4 logs
-and this firmware's memory map. To fit them to your reader:
+The [simulator's limits](../../docs/simulator-device-limits.md) come from public logs. To use the figures of your reader instead:
 
 ```bash
 python3 tools/device-rig/rig.py run tools/device-rig/scenarios/calibrate.txt --out rig-out
@@ -87,36 +63,10 @@ python3 tools/device-rig/calibrate_heap.py rig-out/serial.log --sim .pio/build/s
 CROSSPOINT_SIM_DEVICE_PROFILE=simulator-device-profile.env pio run -e simulator -t run_simulator
 ```
 
-## What can be automated
+## Limits
 
-| Check | How | Automated? |
-| --- | --- | --- |
-| Flash a build | `rig.py flash` | Yes |
-| Boot to home, no crash | `wait \[MEM\] Boot`, `expect-no PANIC\|abort\|Guru` | Yes |
-| Navigate menus, open a book, page turns | `key` steps | Yes |
-| What is on screen | `shot` (exact framebuffer) | Yes, compare against a saved PNG |
-| Heap floors during a flow | `heap-min-free`, `heap-min-block` | Yes |
-| Wi-Fi, Storyteller download, sync, OTA check | `key` steps + `wait` on log lines | Yes, against a real or mock server on the laptop |
-| The panel really shows it (ghosting, refresh) | `photo` + `expect-text` | Yes, with a camera; OCR is approximate |
-| Physical buttons, power-button wake from deep sleep | servo/solenoid | Only with the optional pusher |
-| Battery drain, sleep current | USB power meter | Manual |
-
-## Limits and risks
-
-- **Deep sleep.** The C3's USB serial port disappears while the reader sleeps,
-  so a serial command cannot wake it. `rig.py` reopens the port when it comes
-  back, but something has to press Power. Either keep runs short of the sleep
-  timeout (set "Sleep after" to its longest value), or add a servo/solenoid on
-  the power button.
-- **Serial presses skip the button hardware.** `CMD:KEY` enters at
-  `HalGPIO::update`, after the resistor ladder and ADC sampling, so bugs in
-  button decoding or debounce need a physical pusher.
-- **Log interleaving.** A log line printed by another task during a screenshot
-  transfer can corrupt that one image; take the screenshot again.
-- **Flashing.** Back up first. Interrupted flashing is recoverable over the
-  same USB port (the ROM bootloader cannot be overwritten). The partition
-  table is not touched.
-- **Camera.** Glare and focus are the usual problems: use a fixed stand,
-  diffuse light at an angle, and photograph after a full refresh.
-- **Battery.** The reader charges during long runs; that is fine, but battery
-  readings during a run are not meaningful.
+- The USB port goes away while the reader sleeps, so the rig cannot wake it. Set the longest time before sleep, or press the power button with a servo.
+- The command comes after the button hardware, so the rig cannot find problems with the real buttons.
+- A line in the log can damage a screenshot. If this happens, take it again.
+- If you interrupt a flash, you can flash again over the same port. The rig does not change the partition table.
+- The reader charges during the tests, so its battery figures mean nothing then. To measure the battery, use a USB power meter.
