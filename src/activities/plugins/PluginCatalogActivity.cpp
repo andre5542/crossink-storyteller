@@ -499,9 +499,8 @@ std::string PluginCatalogActivity::downloadDir() const {
   return manifest.destDir;
 }
 
-PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome,
-                                             bool forArticles)
-    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome), forArticles(forArticles) {}
+PluginCatalogActivity::PluginCatalogActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool fromHome)
+    : CatalogActivity("PluginCatalog", renderer, mappedInput), fromHome(fromHome) {}
 
 PluginCatalogActivity::~PluginCatalogActivity() = default;
 
@@ -514,6 +513,9 @@ void PluginCatalogActivity::onEnter() {
   CatalogActivity::onEnter();
   sdFontSystem.releaseForNetwork(renderer);
   enterPluginPicker();
+  // Opened by holding Select, which may still be down after the restart.
+  if (visit == articles::Visit::SyncOptions && mappedInput.isPressed(MappedInputManager::Button::Confirm))
+    mappedInput.suppressNextConfirmRelease();
   if (forArticles) openReadeckCatalog();
 }
 
@@ -533,6 +535,10 @@ void PluginCatalogActivity::loop() {
   requestUpdateAndWait();
   if (work == Work::Download) {
     downloadItemNow(argument);  // progress callbacks acquire their own lock
+    return;
+  }
+  if (work == Work::Sync) {
+    syncReadeckNow();  // same
     return;
   }
   RenderLock lock;
@@ -776,6 +782,10 @@ void PluginCatalogActivity::onExit() {
 }
 
 void PluginCatalogActivity::startBrowseNow() {
+  if (visit != articles::Visit::Browse && isReadeck()) {
+    pendingWork = Work::Sync;
+    return;
+  }
   // First, so the lists that follow no longer offer them.
   if (isReadeck() && !sendReadeckArchives()) return;
   const bool needsListIndex = !manifest.browseListsUrl.empty() && !manifest.listIndexLoaded;
@@ -807,6 +817,7 @@ void PluginCatalogActivity::startBrowseNow() {
     }
     manifest.listIndexLoaded = true;
   }
+  if (isReadeck() && !offerSyncOptions()) return;
   // Browse lists apply to JSON catalogs; XML lists navigate by folder instead.
   if (wantsListPicker()) {
     if (manifest.browseLists.size() == 1) {
@@ -1224,6 +1235,10 @@ void PluginCatalogActivity::downloadItemNow(const int itemIndex) {
 }
 
 void PluginCatalogActivity::downloadFinished(const bool cancelled) {
+  if (visit != articles::Visit::Browse && cancelled) {
+    exitCatalog();
+    return;
+  }
   state = cancelled ? State::BROWSING : State::DONE;
   requestUpdate();
 }
@@ -1337,6 +1352,7 @@ HttpDownloader::DownloadError PluginCatalogActivity::downloadBook(const Item& it
   if (haveFolder) dest += folder;
   dest += '/';
   dest += filename;
+  if (isReadeck()) dest = articles::placeFor(std::move(dest), item.id);
   if (!protectedpaths::isPluginPath(dest)) {
     LOG_ERR("PCAT", "unsafe download dest rejected: %s", dest.c_str());
     return HttpDownloader::FILE_ERROR;
@@ -1468,6 +1484,12 @@ bool PluginCatalogActivity::handleCustomInput() {
     int ty = 0;
     if (!downloadedArticle.empty() && mappedInput.wasReleased(MappedInputManager::Button::Confirm)) {
       openArticle(downloadedArticle);
+      return true;
+    }
+    if (visit != articles::Visit::Browse) {
+      if (mappedInput.wasReleased(MappedInputManager::Button::Confirm) ||
+          mappedInput.wasReleased(MappedInputManager::Button::Back) || mappedInput.wasScreenTapped(tx, ty))
+        exitCatalog();
       return true;
     }
     if (mappedInput.wasReleased(MappedInputManager::Button::Confirm) ||
@@ -1808,7 +1830,10 @@ void PluginCatalogActivity::buildScreen(UiScreen& screen) {
       buildAuthScreen(screen);
       return;
     case State::DONE:
-      catalogCenteredBlock(screen, {{tr(STR_DOWNLOAD_COMPLETE), true}, {statusMessage.c_str()}});
+      if (visit != articles::Visit::Browse)
+        buildSyncSummary(screen);
+      else
+        catalogCenteredBlock(screen, {{tr(STR_DOWNLOAD_COMPLETE), true}, {statusMessage.c_str()}});
       return;
     case State::NO_TOKEN:
       catalogCenteredBlock(screen,

@@ -21,6 +21,9 @@ key DOWN x2
 key ENTER
 screen Readeck.*open.*127\.0\.0\.1:8000/device.*WXYZ-2345 40
 shot code
-screen Unread.*Favorites 60
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key UP
+key ENTER
+screen Unread.*Favorites 40
 sd-file /plugins/readeck/token.json "access_token"
 expect-no secret

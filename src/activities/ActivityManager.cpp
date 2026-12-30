@@ -1157,13 +1157,14 @@ void ActivityManager::goToArticles(std::string selectPath) {
   replaceActivity(std::move(articles));
 }
 
-bool ActivityManager::goToArticleDownloads(const bool networkBootReady) {
+bool ActivityManager::goToArticleDownloads(const articles::Visit visit, const bool networkBootReady) {
 #ifndef SIMULATOR
-  if (!networkBootReady) return silentRestartToNetwork(NetworkBootTarget::ARTICLE_DOWNLOADS);
+  if (!networkBootReady)
+    return silentRestartToNetwork(NetworkBootTarget::ARTICLE_DOWNLOADS, static_cast<uint32_t>(visit));
 #else
   (void)networkBootReady;
 #endif
-  auto catalog = makeUniqueNoThrow<PluginCatalogActivity>(renderer, mappedInput, true, true);
+  auto catalog = makeUniqueNoThrow<PluginCatalogActivity>(renderer, mappedInput, visit);
   if (!catalog) {
     LOG_ERR("ACT", "Cannot allocate article downloads (free=%u maxAlloc=%u)", ESP.getFreeHeap(), ESP.getMaxAllocHeap());
     return false;

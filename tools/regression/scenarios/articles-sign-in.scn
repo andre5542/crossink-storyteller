@@ -19,7 +19,11 @@ key ENTER
 screen http://127\.0\.0\.1:8000.*reader.*Same as Storyteller.*Sign In.*Use a code instead 40
 shot sign-in
 key ENTER
-screen Unread.*Favorites.*Archive 60
+screen Sync downloads the.*Continue.*Remove archived articles 60
+shot sync-options
+key BACK
+screen Unread.*Favorites.*Archive 40
+sd-file /.crosspoint/article-sync.json "remove_archived": ?false
 sd-file /plugins/readeck/config.json "server": ?"http://127\.0\.0\.1:8000"
 sd-file /plugins/readeck/token.json "access_token"
 expect-no secret
@@ -39,7 +43,6 @@ key ENTER 1200
 screen Archive "Why.*wins"\? 10
 key ENTER
 screen 1 waiting for Wi-Fi 15
-key UP
 key ENTER
 wait Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 60
 screen Unread.*Favorites 40
