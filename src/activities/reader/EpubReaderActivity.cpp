@@ -944,10 +944,25 @@ bool findClippingPageNear(Section& section, const std::string& clippingText, con
   return false;
 }
 
+// Where the chapter's text ends, from its last page with text.
+uint32_t chapterSourceLength(Section& section) {
+  uint32_t length = 0;
+  for (int number = section.pageCount - 1; number >= 0 && length == 0; --number) {
+    const auto page = section.loadPage(number);
+    if (!page) return 0;
+    forEachVisiblePageWord(*page, [&](const uint16_t, const PageTextLine&, const TextBlock& block, const size_t i) {
+      const auto source = block.wordSourceRange(i);
+      if (source.valid()) length = std::max(length, source.end);
+      return true;
+    });
+  }
+  return length;
+}
+
 // Highlights of this chapter that arrived from another device and have not been
 // looked for yet, `first` before the others. Null when there are none, or when
 // memory is short: they are tried again later.
-std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(const Section& section, const int spineIndex,
+std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(Section& section, const int spineIndex,
                                                               const size_t first, bool& none) {
   const auto& clippings = CLIPPINGS.getClippings();
   const auto waiting = [&](const size_t index) {
@@ -972,6 +987,7 @@ std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(const Section& sec
   search->pageCount = section.pageCount;
   search->clippingCount = clippings.size();
   size_t textBytes = 0;
+  uint32_t length = 0;
   const auto add = [&](const size_t candidate) {
     const Clipping& clipping = clippings[candidate];
     if (search->count == search->items.size() ||
@@ -982,9 +998,10 @@ std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(const Section& sec
     textBytes += clipping.textLength;
     auto& item = search->items[search->count++];
     item.clippingIndex = static_cast<uint16_t>(candidate);
-    if (clipping.pageCount > 1)
-      item.position = static_cast<float>(clipping.startPage) / static_cast<float>(clipping.pageCount - 1);
-    item.locator = ClippingQuoteLocator(std::move(text));
+    uint32_t position = ClippingQuoteLocator::UNKNOWN_POSITION;
+    if (clipping.pageCount > 1 && (length || (length = chapterSourceLength(section))))
+      position = static_cast<uint32_t>(static_cast<uint64_t>(length) * clipping.startPage / (clipping.pageCount - 1));
+    item.locator = ClippingQuoteLocator(text, position, length);
   };
   if (waiting(first)) add(first);
   for (; index < clippings.size(); ++index) {
@@ -1022,7 +1039,7 @@ bool keepClippingQuotePlaces(ClippingQuoteSearch& search, const int shownPage) {
   for (size_t i = 0; i < search.count; ++i) {
     auto& item = search.items[i];
     ClippingQuoteLocator::Place place;
-    const auto result = item.locator.finish(item.position, place);
+    const auto result = item.locator.finish(place);
     if (result == ClippingQuoteLocator::Result::Found &&
         CLIPPINGS.cacheQuotePlace(item.clippingIndex, place.start, place.end, place.firstPage, place.lastPage,
                                   search.pageCount)) {

@@ -42,11 +42,12 @@ class Chapter {
     onPage = 0;
     return *this;
   }
-  Result find(const std::string& quote, Place& place,
-              const float position = ClippingQuoteLocator::UNKNOWN_POSITION) const {
-    ClippingQuoteLocator locator(quote);
+  Result find(const std::string& quote, Place& place, const float position = -1.0f) const {
+    ClippingQuoteLocator locator(
+        quote, position < 0 ? ClippingQuoteLocator::UNKNOWN_POSITION : static_cast<uint32_t>(position * offset),
+        offset);
     for (const auto& e : entries) locator.addWord(e.word, e.hyphen, e.newLine, e.start, e.end, e.page);
-    return locator.finish(position, place);
+    return locator.finish(place);
   }
   std::string marked(const Place& place) const {
     std::string out;
@@ -156,7 +157,7 @@ TEST(ClippingQuoteLocator, DoesNotGuessBetweenRepeats) {
   const Chapter chapter = Chapter().text(repeat(3));
   Place place;
   EXPECT_EQ(chapter.find("the old mill", place), Result::Repeated);
-  // More repeats than it keeps, and overlapping ones.
+  // Many repeats, and overlapping ones.
   EXPECT_EQ(Chapter().text(repeat(30)).find("the old mill", place), Result::Repeated);
   EXPECT_EQ(Chapter().text("ha ha ha").find("ha ha", place), Result::Repeated);
   EXPECT_EQ(Chapter().text("a a a a a a a a a a a a a a a a a a a a a").find("a a a a a a a a a a", place),
@@ -174,6 +175,12 @@ TEST(ClippingQuoteLocator, ThePositionSettlesRepeatsOnlyWhenItIsClear) {
   Place none;
   EXPECT_EQ(chapter.find(passage, none, 0.5f), Result::Repeated);
   EXPECT_EQ(chapter.find(passage, none, 0.3f), Result::Repeated);
+  // One of many.
+  Chapter many;
+  for (int i = 0; i < 30; ++i) many.text(repeat(5) + passage, 50);
+  ASSERT_EQ(many.find(passage, first, 0.5f), Result::Found);
+  EXPECT_EQ(many.marked(first), "Nobody|answered|the|door.");
+  EXPECT_EQ(many.find(passage, none), Result::Repeated);
   // Two copies too close to each other for the position to tell.
   const Chapter close = Chapter().text(repeat(40) + passage + passage + repeat(40));
   EXPECT_EQ(close.find(passage, none, 0.5f), Result::Repeated);

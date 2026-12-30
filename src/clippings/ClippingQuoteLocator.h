@@ -9,7 +9,6 @@
 #include <cstring>
 #include <string>
 #include <string_view>
-#include <utility>
 
 // Finds where a highlight made on another device stands in a chapter. Such a
 // highlight arrives as its text and, at best, how far into the chapter it is.
@@ -30,10 +29,15 @@ class ClippingQuoteLocator {
   };
   enum class Result : uint8_t { Found, Missing, Repeated };
   // No idea where in the chapter the highlight is.
-  static constexpr float UNKNOWN_POSITION = -1.0f;
+  static constexpr uint32_t UNKNOWN_POSITION = UINT32_MAX;
 
   ClippingQuoteLocator() = default;
-  explicit ClippingQuoteLocator(std::string quote) : text(utf8ComposeNfc(quote)) {
+  // `position`: where the other device says the highlight starts, of the
+  // chapter's `length`. Only used to choose between repeats of the same text,
+  // and only when it is clear.
+  explicit ClippingQuoteLocator(const std::string& quote, const uint32_t position = UNKNOWN_POSITION,
+                                const uint32_t length = 0)
+      : text(utf8ComposeNfc(quote)), position(position), length(length) {
     size_t kept = 0;
     for (size_t i = 0; i < text.size();) {
       const Character c = characterAt(text, i);
@@ -66,41 +70,19 @@ class ClippingQuoteLocator {
     }
   }
 
-  // `position`: where the other device says the highlight starts, 0 to 1. Only
-  // used to choose between repeats of the same text, and only when it is clear.
-  Result finish(const float position, Place& place) {
+  Result finish(Place& place) {
     closeEnded(false);
     if (tooMany) return Result::Repeated;
-    if (placeCount == 0) return Result::Missing;
-    if (placeCount == 1) {
-      place = places[0];
-      return Result::Found;
-    }
-    if (position < 0.0f || chapterEnd == 0) return Result::Repeated;
-    float nearest = 2.0f, second = 2.0f;
-    size_t best = 0;
-    for (size_t i = 0; i < placeCount; ++i) {
-      const float offset = static_cast<float>(places[i].start) / static_cast<float>(chapterEnd) - position;
-      const float distance = offset < 0.0f ? -offset : offset;
-      if (distance < nearest) {
-        second = nearest;
-        nearest = distance;
-        best = i;
-      } else if (distance < second) {
-        second = distance;
-      }
-    }
-    if (nearest > NEAR || second - nearest < CLEARLY_NEARER) return Result::Repeated;
-    place = places[best];
+    if (count == 0) return Result::Missing;
+    // The devices count a chapter's characters slightly differently: the right
+    // copy is within a hundredth of the chapter, the next one clearly further.
+    if (count > 1 && (position == UNKNOWN_POSITION || nearest > length / 100 || second - nearest < length / 50))
+      return Result::Repeated;
+    place = best;
     return Result::Found;
   }
 
-  size_t textBytes() const { return text.size(); }
-
  private:
-  // The devices count a chapter's characters slightly differently.
-  static constexpr float NEAR = 0.01f;
-  static constexpr float CLEARLY_NEARER = 0.02f;
   // A short text must be whole words ("he" is not in "the"). A long one may
   // start or stop inside a word, as a selection by finger can.
   static constexpr size_t WHOLE_WORDS_BELOW = 16;
@@ -121,9 +103,14 @@ class ClippingQuoteLocator {
 
   std::string text;
   std::array<Open, 8> open;
-  std::array<Place, 8> places;
   uint8_t openCount = 0;
-  uint8_t placeCount = 0;
+  uint32_t position = UNKNOWN_POSITION;
+  uint32_t length = 0;
+  Place best;  // the only one so far, or the nearest to `position`
+  Place last;
+  uint32_t nearest = UINT32_MAX;
+  uint32_t second = UINT32_MAX;
+  uint32_t count = 0;
   bool tooMany = false;
   bool previousJoins = false;
   bool previousBroken = false;
@@ -164,15 +151,22 @@ class ClippingQuoteLocator {
         continue;
       }
       if (joins && previousJoins && text.size() < WHOLE_WORDS_BELOW) continue;
-      if (placeCount > 0 && places[placeCount - 1].start == match.start && places[placeCount - 1].end == match.end)
-        continue;
-      if (placeCount == places.size()) {
-        tooMany = true;
-        continue;
-      }
-      places[placeCount++] = {match.start, match.end, match.firstPage, match.lastPage};
+      if (count == 0 || last.start != match.start || last.end != match.end)
+        keep({match.start, match.end, match.firstPage, match.lastPage});
     }
     openCount = static_cast<uint8_t>(kept);
+  }
+
+  void keep(const Place& place) {
+    last = place;
+    const uint32_t distance = place.start > position ? place.start - position : position - place.start;
+    if (++count == 1 || distance < nearest) {
+      second = nearest;
+      nearest = distance;
+      best = place;
+    } else if (distance < second) {
+      second = distance;
+    }
   }
 
   void addCharacter(const std::string_view character, const bool joins, const uint32_t start, const uint32_t end,
@@ -204,7 +198,6 @@ struct ClippingQuoteSearch {
   static constexpr size_t MAX_QUOTES = 8;
   struct Item {
     uint16_t clippingIndex = 0;
-    float position = ClippingQuoteLocator::UNKNOWN_POSITION;
     ClippingQuoteLocator locator;
   };
   std::array<Item, MAX_QUOTES> items;
