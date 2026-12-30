@@ -24,7 +24,8 @@ if(NOT jpeg_patch_result EQUAL 0)
 endif()
 add_library(jpegdec_host STATIC ${JPEGDEC_SOURCE_DIR}/src/JPEGDEC.cpp)
 target_include_directories(jpegdec_host PUBLIC ${JPEGDEC_SOURCE_DIR}/src)
-target_compile_definitions(jpegdec_host PUBLIC __LINUX__)
+# NO_SIMD: decode with the same code as the ESP32-C3, as the simulator does.
+target_compile_definitions(jpegdec_host PUBLIC __LINUX__ NO_SIMD)
 
 add_executable(JpegDecoderTest JpegDecoderTest.cpp)
 target_compile_definitions(JpegDecoderTest PRIVATE JPEG_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
