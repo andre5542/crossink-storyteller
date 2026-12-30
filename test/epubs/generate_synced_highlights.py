@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the deterministic synced-highlights fixture EPUB.
 
-A short chapter and a long one (over 20 pages at the default text size). Every
+A short chapter and a long one (59 pages at the default text size). Every
 paragraph has its own number, a refrain comes back in every sixth paragraph,
 and the marked passages stand once each, one of them about two thirds into the
 long chapter and running over a paragraph break.

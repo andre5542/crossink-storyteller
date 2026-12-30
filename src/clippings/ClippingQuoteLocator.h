@@ -210,6 +210,7 @@ struct ClippingQuoteSearch {
   std::array<Item, MAX_QUOTES> items;
   uint8_t count = 0;
   int spineIndex = -1;
+  uint32_t layoutSignature = 0;
   uint16_t pageCount = 0;
   uint16_t nextPage = 0;
   size_t clippingCount = 0;

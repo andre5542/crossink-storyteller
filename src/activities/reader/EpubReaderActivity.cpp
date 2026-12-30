@@ -968,6 +968,7 @@ std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(const Section& sec
     return nullptr;
   }
   search->spineIndex = spineIndex;
+  search->layoutSignature = section.layoutSignature();
   search->pageCount = section.pageCount;
   search->clippingCount = clippings.size();
   size_t textBytes = 0;
@@ -3664,6 +3665,7 @@ void EpubReaderActivity::idleFindSyncedHighlights() {
       mappedInput.hasPendingActivity() || readerInputWakePending())
     return;
   if (quoteSearch && (quoteSearch->spineIndex != currentSpineIndex || quoteSearch->pageCount != section->pageCount ||
+                      quoteSearch->layoutSignature != section->layoutSignature() ||
                       quoteSearch->clippingCount != CLIPPINGS.clippingCount()))
     quoteSearch.reset();
   if (!quoteSearch) {

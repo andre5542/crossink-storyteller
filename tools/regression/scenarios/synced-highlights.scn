@@ -1,6 +1,6 @@
 # Highlights made on another device and brought by a Storyteller sync, which
 # says the chapter but not the page. The one on the page being read gets its
-# marker while the page is open. One about 15 pages into a chapter that is not
+# marker while the page is open. One about 38 pages into a chapter that is not
 # open yet opens on its page from the clippings list, marked, over a paragraph
 # break. A sentence that stands ten times in the chapter is marked only when
 # the other device said where it is.
@@ -10,6 +10,8 @@
 @synced-highlight 1 0.6 A lantern swung behind the third window, and for the first time since March the dog did not bark.\nThe keeper wrote the hour down
 @synced-highlight 1 - The bell rang twice and nobody came.
 @synced-highlight 1 0.195 The bell rang twice and nobody came.
+# Without smoothing, because the screenshots do not see pages drawn in gray.
+@settings {"textAntiAliasing": 0}
 @timeout 200
 screen What's New 30
 key BACK
@@ -30,8 +32,10 @@ key DOWN
 sleep 1
 shot list
 key ENTER
-screen lantern.*keeper 60
-log CLIP.*Synced highlight 1 is on page 1\d to 1\d
+screen A lantern swung.*Open.*Delete 10
+key ENTER
+screen lantern .*keeper 60
+log CLIP.*Synced highlight 1 is on page 3\d to 3\d
 log CLIP.*Synced highlight 2 stays unmarked: text repeats
 log CLIP.*Synced highlight 3 is on page \d to \d
 sleep 3
