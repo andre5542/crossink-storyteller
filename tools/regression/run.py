@@ -91,6 +91,7 @@ Header lines, before the first step:
   @wifi                        offer one open Wi-Fi network
   @ota-fixture                 serve GitHub-shaped release feeds for Check for Updates
   @sd-text /path <text>         put a text file on the card (\\n is a line break)
+  @sd-copy /path <file>         put a file of this repository on the card
   @firmware /path name version  put a small valid app image on the card
   @firmware-releases [name=mode]...
                                serve the projects behind Other Firmware (eenk, crosspet,
@@ -357,6 +358,7 @@ class Scenario:
     firmware: list = field(default_factory=list)  # (sd path, project name, version)
     firmware_releases: dict | None = None  # name -> mode
     sd_text: list = field(default_factory=list)  # (sd path, contents)
+    sd_copy: list = field(default_factory=list)  # (sd path, file in the repository)
     plugin_events: list = field(default_factory=list)
     readeck: list | None = None
     articles: list = field(default_factory=list)  # (bookmark id, title)
@@ -400,6 +402,9 @@ def load_scenario(path: Path) -> Scenario:
             elif head == "sd-text":
                 sd_path, _, text = rest.partition(" ")
                 sc.sd_text.append((sd_path, text))
+            elif head == "sd-copy":
+                sd_path, source = rest.split()
+                sc.sd_copy.append((sd_path, source))
             elif head == "firmware-releases":
                 sc.firmware_releases = dict(part.split("=") for part in rest.split())
             elif head == "firmware":
@@ -995,6 +1000,10 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 dest = sd / sd_path.lstrip("/")
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(text.replace("\\n", "\n"))
+            for sd_path, source in sc.sd_copy:
+                dest = sd / sd_path.lstrip("/")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / source, dest)
             if sc.reader_book:
                 seed_reader_book(sd, sc.reader_book)
                 # CrossInk 2.1.0 defaults to the book's own paragraph layout. The
