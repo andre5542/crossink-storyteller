@@ -227,6 +227,29 @@ static std::string eventBook(const Var* vars, const size_t varCount) {
   return {};
 }
 
+bool hasQueuedFor(const std::string& book) {
+  std::lock_guard<std::mutex> guard(outboxMutex);
+  for (const auto& sub : subscribers) {
+    if (sub.name[0] == '\0') continue;
+    const std::string outbox = outboxPath(sub);
+    if (!Storage.exists(outbox.c_str())) continue;
+    std::string raw;
+    // Unreadable now: something may wait in it.
+    if (!Storage.readFileToString("PEVT", outbox, MAX_OUTBOX_BYTES + MAX_EVENT_LINE, raw)) return true;
+    for (size_t start = 0; start < raw.size();) {
+      size_t end = raw.find('\n', start);
+      if (end == std::string::npos) end = raw.size();
+      JsonDocument line;
+      if (deserializeJson(line, raw.data() + start, end - start) == DeserializationError::Ok) {
+        const JsonVariantConst vars = line["vars"];
+        if (vars["book"] == book || vars["path"] == book) return true;
+      }
+      start = end + 1;
+    }
+  }
+  return false;
+}
+
 void emit(const Event e, const Var* vars, const size_t varCount) {
   if (!anySubscriber(e)) return;
 
@@ -628,6 +651,13 @@ static void drainQueued(GfxRenderer* renderer, size_t maxEvents, DrainMode mode,
 
 void drain(GfxRenderer* renderer, size_t maxEvents) { drainQueued(renderer, maxEvents, DrainMode::Ordered); }
 
+static bool (*companionPending)() = nullptr;
+static CompanionSend companionSend = nullptr;
+void setCompanion(bool (*pending)(), const CompanionSend send) {
+  companionPending = pending;
+  companionSend = send;
+}
+
 void pollOnline() {
   static uint32_t last = 0;
   static int lastEnabled = -1;
@@ -640,6 +670,7 @@ void pollOnline() {
   trustedtime::startSync();
   refreshSubscriptions();
   drain(nullptr, 1);
+  if (companionSend) companionSend(1, nullptr, 10000);
 }
 void queueSleep(const char* book, int progress, int endProgress) {
   if (!SETTINGS.pluginsEnabled) return;
@@ -655,7 +686,7 @@ void queueSleep(const char* book, int progress, int endProgress) {
 bool deliverSleepEvents() {
   if (!SETTINGS.pluginsEnabled) return false;
   bool attemptedJoin = false;
-  if (WiFi.status() != WL_CONNECTED && wantsConnectAny()) {
+  if (WiFi.status() != WL_CONNECTED && (wantsConnectAny() || (companionPending && companionPending()))) {
     const auto credential = WIFI_STORE.findCredential(WIFI_STORE.getLastConnectedSsid());
     if (credential) {
       attemptedJoin = true;
@@ -669,6 +700,10 @@ bool deliverSleepEvents() {
     SleepDrainBudget budget(MAX_SLEEP_HTTP_ATTEMPTS, millis(), SLEEP_HTTP_WINDOW_MS);
     drainQueued(nullptr, MAX_EVENT_PLUGINS, DrainMode::Sleep, &budget);
     drainQueued(nullptr, MAX_SLEEP_CONNECT_DELIVERIES, DrainMode::Connect, &budget);
+    if (companionSend) {
+      const SleepDrainBudget window(1, millis(), SLEEP_HTTP_WINDOW_MS);
+      companionSend(SIZE_MAX, [&window] { return window.remainingTime(millis()) == 0; }, SLEEP_HTTP_WINDOW_MS);
+    }
   }
   return attemptedJoin;
 }

@@ -1,0 +1,22 @@
+# An account with two-step sign-in: the password is right but not enough, so
+# the reader shows the code to approve instead of an error.
+@tags gate
+@storyteller
+@readeck --two-step --approve-after 3
+@timeout 240
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sign in to Readeck 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Same as Storyteller.*Sign In 40
+key ENTER
+screen WXYZ-2345 40
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key BACK
+screen Unread.*Favorites 40
+sd-file /plugins/readeck/token.json "access_token"

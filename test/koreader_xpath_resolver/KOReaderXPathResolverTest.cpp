@@ -392,7 +392,7 @@ TEST(KOReaderXPathResolver, ResumesAllIndexedBodySpellingsAtExactTextOffset) {
       ASSERT_TRUE(result.valid);
       EXPECT_EQ(result.spineIndex, 1);
       EXPECT_TRUE(result.hasVisibleTextOffset);
-      EXPECT_EQ(result.visibleTextOffset, 7u);
+      EXPECT_EQ(result.visibleTextOffset, 8u);
       EXPECT_EQ(result.paragraphIndex, 2);
     }
   }
@@ -412,7 +412,7 @@ TEST(KOReaderXPathResolver, MapsIndexedBodyBeforeTranslatingSplitSourceChapter) 
       ASSERT_TRUE(result.valid);
       EXPECT_EQ(result.spineIndex, 2);
       EXPECT_TRUE(result.hasVisibleTextOffset);
-      EXPECT_EQ(result.visibleTextOffset, 2u);
+      EXPECT_EQ(result.visibleTextOffset, 3u);
       EXPECT_EQ(result.paragraphIndex, 1);
     }
   }
@@ -442,4 +442,165 @@ TEST(KOReaderXPathResolver, OnlyNormalizesTheTwoFirstSiblingBodySteps) {
   normalizeEpubBodies(xpath);
   normalizeEpubBodies(xpath);
   EXPECT_EQ(xpath, "/body/DocFragment[2]/body/div[1]/p[1]/text()[1].4");
+}
+
+TEST(KOReaderXPathResolver, ReverseTraversalSharesTextNodeBoundariesAndVisibleRules) {
+  const auto epub = epubWith(
+      "<html>\n<head><title>Ignored</title></head>\n<body>"
+      "<p>One<span>Nested</span><!--comment-->Two<rt>ruby</rt>Three</p>"
+      "<p>End</p></body>\n</html>");
+  for (const size_t chunk : {1, 7, 1024}) {
+    epub->streamChunkSize = chunk;
+    const auto path = ChapterXPathResolver::findXPathForVisibleTextOffset(epub, 0, 11);
+    ASSERT_EQ(path, "/body/DocFragment[1]/body/p[1]/text()[2].2");
+    const auto mapped = ProgressMapper::toCrossPoint(epub, {path, 0.0f}, 0, 20);
+    ASSERT_TRUE(mapped.valid);
+    ASSERT_TRUE(mapped.hasVisibleTextOffset);
+    EXPECT_EQ(mapped.visibleTextOffset, 11u);  // Exact round-trip boundary.
+    EXPECT_EQ(mapped.paragraphIndex, 1u);
+  }
+}
+
+TEST(KOReaderXPathResolver, ReverseDirectBodyTextAfterChild) {
+  const auto epub = epubWith("<html><body>One<p>Two</p>Three</body></html>");
+  const auto result = ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/text()[2].2", 0.0f}, 0, 20);
+  ASSERT_TRUE(result.valid);
+  ASSERT_TRUE(result.hasVisibleTextOffset);
+  EXPECT_EQ(result.visibleTextOffset, 8u);
+}
+
+TEST(KOReaderXPathResolver, MalformedReadableChapterUsesPercentageFallback) {
+  for (const char* html : {"<html><body><p>one</p><p>two</body></html>", "<html><body><p>one</p>"}) {
+    const auto epub = epubWith(html);
+    const KOReaderPosition remote{"/body/DocFragment[1]/body/p[1]/text()[1].1", 0.45f};
+    const auto fallback = ProgressMapper::toCrossPoint(epub, {"", remote.percentage}, 0, 20);
+    const auto result = ProgressMapper::toCrossPoint(epub, remote, 0, 20);
+    EXPECT_TRUE(result.valid);
+    EXPECT_FALSE(result.hasVisibleTextOffset);
+    EXPECT_EQ(result.pageNumber, fallback.pageNumber);
+    epub->failRead = true;
+    EXPECT_FALSE(ProgressMapper::toCrossPoint(epub, remote, 0, 20).valid);
+  }
+}
+
+TEST_F(KOReaderLongChapter, ReverseParserAllocationFailureDoesNotUsePercentageFallback) {
+  XmlTestHeap::limit = 0;
+  const auto result = ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/p[1]/text()[1].1", 0.45f}, 0, 20);
+  EXPECT_FALSE(result.valid);
+}
+
+TEST(KOReaderXPathResolver, ExplicitZeroOffsetWaitsForDirectTextAfterChild) {
+  const auto epub = epubWith("<html><body><p><span>First</span>Second</p></body></html>");
+  const auto xpath = ChapterXPathResolver::findXPathForVisibleTextOffset(epub, 0, 5);
+  ASSERT_EQ(xpath, "/body/DocFragment[1]/body/p[1]/text()[1].0");
+  const auto mapped = ProgressMapper::toCrossPoint(epub, {xpath, 0.0f}, 0, 20);
+  ASSERT_TRUE(mapped.valid);
+  ASSERT_TRUE(mapped.hasVisibleTextOffset);
+  EXPECT_EQ(mapped.visibleTextOffset, 5u);
+
+  // A structural element-only locator still points to the element's start.
+  const auto structural = ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/p[1]", 0.0f}, 0, 20);
+  ASSERT_TRUE(structural.hasVisibleTextOffset);
+  EXPECT_EQ(structural.visibleTextOffset, 0u);
+}
+
+TEST(KOReaderXPathResolver, ExplicitZeroOffsetDoesNotInventAbsentTextNode) {
+  const auto epub = epubWith("<html><body><p><span>First</span></p><p>Second</p></body></html>");
+  const auto mapped = ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/p[1]/text()[1].0", 0.45f}, 0, 20);
+  const auto fallback = ProgressMapper::toCrossPoint(epub, {"", 0.45f}, 0, 20);
+  EXPECT_TRUE(mapped.valid);
+  EXPECT_FALSE(mapped.hasVisibleTextOffset);
+  EXPECT_EQ(mapped.pageNumber, fallback.pageNumber);
+}
+
+TEST(KOReaderXPathResolver, ReverseRecoversOlderPathWithOmittedWrapper) {
+  const auto epub = epubWith("<html><body><div><section><p>One</p><p>Two</p></section></div></body></html>");
+  const auto result =
+      ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/section[1]/p[2]/text()[1].2", 0.0f}, 0, 20);
+  ASSERT_TRUE(result.valid);
+  ASSERT_TRUE(result.hasVisibleTextOffset);
+  EXPECT_EQ(result.visibleTextOffset, 5u);
+  EXPECT_EQ(result.paragraphIndex, 2u);
+}
+
+TEST_F(KOReaderLongChapter, OutgoingOffsetStopsReadingOnceFound) {
+  const auto path = ChapterXPathResolver::findXPathForVisibleTextOffset(epub, 0, 10);
+  EXPECT_FALSE(path.empty());
+  EXPECT_LT(epub->streamedBytes, epub->getBookSize() / 10);
+}
+
+TEST_F(KOReaderLongChapter, OutgoingStructuralAnchorStopsReadingOnceFound) {
+  const auto path = ChapterXPathResolver::findXPathForParagraph(epub, 0, 1);
+  EXPECT_FALSE(path.empty());
+  EXPECT_LT(epub->streamedBytes, epub->getBookSize() / 10);
+}
+
+TEST(KOReaderXPathResolver, PageStartRoundTripDoesNotChoosePreviousPage) {
+  const auto epub = epubWith("<html><body><p>First page.</p><p>Second page.</p></body></html>");
+  constexpr uint32_t secondPageStart = 11;
+  CrossPointPosition start{0, 1, 2};
+  start.hasVisibleTextOffset = true;
+  start.visibleTextOffset = secondPageStart;
+  const auto remote = ProgressMapper::toKOReader(epub, start);
+  ASSERT_TRUE(remote.valid);
+  ASSERT_EQ(remote.xpath, "/body/DocFragment[1]/body/p[2]/text()[1].0");
+  const auto restored = ProgressMapper::toCrossPoint(epub, remote, 0, 2);
+  ASSERT_TRUE(restored.valid);
+  ASSERT_TRUE(restored.hasVisibleTextOffset);
+  // Section::getPageForVisibleTextOffset selects the last page start <= offset.
+  // A one-character decrement resolves to page zero rather than page one.
+  EXPECT_EQ(restored.visibleTextOffset, secondPageStart);
+  EXPECT_EQ(restored.visibleTextOffset < secondPageStart ? 0 : 1, start.pageNumber);
+}
+
+TEST(KOReaderXPathResolver, LegacyParagraphCharacterOffsetRetainsHistoricalBoundary) {
+  const auto epub = epubWith("<html><body><p>One</p><p>Two</p></body></html>");
+  const auto result = ProgressMapper::toCrossPoint(epub, {"/body/DocFragment[1]/body/p[2].2", 0.0f}, 0, 10);
+  ASSERT_TRUE(result.valid);
+  ASSERT_TRUE(result.hasVisibleTextOffset);
+  EXPECT_EQ(result.visibleTextOffset, 4u);
+}
+
+// Places as Storyteller names them for a crengine reader: a named text node and
+// a zero-based character. The synced place must be that very character, since
+// one short of the first character on a page is the page before.
+TEST(KOReaderXPathResolver, LandsOnTheCharacterStorytellerNames) {
+  const std::string text =
+      "One"
+      "Alpha bravo charlie."
+      "Dialogue: quite so, said she."
+      "First sentence. Second one goes on."
+      "Item two"
+      "Loose text."
+      "After the break."
+      "Last paragraph.";
+  const auto epub = epubWith(
+      "<html><body><div><h2>One</h2><p>Alpha bravo charlie.</p>"
+      "<p>Dialogue: <em>quite so</em>, said she.</p>"
+      "<p><span id='s1'>First sentence.</span> <span id='s2'>Second <i>one</i> goes on.</span></p>"
+      "<ul><li><p>Item two</p></li></ul>Loose text.<br/>After the break.</div>"
+      "<p>Last paragraph.</p></body></html>");
+  struct Place {
+    const char* xpath;
+    const char* textThere;
+  };
+  constexpr Place places[] = {
+      {"div/p[1]/text().0", "Alpha"},
+      {"div/p[1]/text().6", "bravo"},
+      {"div/p[2]/em/text().0", "quite so"},
+      {"div/p[2]/text()[2].2", "said she"},
+      {"div/p[3]/span[2]/text()[1].0", "Second"},
+      {"div/p[3]/span[2]/text()[2].1", "goes on"},
+      {"div/ul/li/p/text().5", "two"},
+      {"div/text()[1].6", "text."},
+      {"div/text()[2].6", "the break"},
+      // The body's own first paragraph, not the first one in the chapter.
+      {"p/text().5", "paragraph."},
+  };
+  for (const auto& place : places) {
+    const auto mapped =
+        ProgressMapper::toCrossPoint(epub, {std::string("/body/DocFragment[1]/body/") + place.xpath, 0.5f}, 0, 100);
+    ASSERT_TRUE(mapped.hasVisibleTextOffset) << place.xpath;
+    EXPECT_EQ(mapped.visibleTextOffset, text.find(place.textThere)) << place.xpath;
+  }
 }

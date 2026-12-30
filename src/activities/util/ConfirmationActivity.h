@@ -17,6 +17,7 @@ class ConfirmationActivity : public Activity {
   StrId cancelLabel = StrId::STR_CANCEL;
   StrId confirmLabel = StrId::STR_CONFIRM;
   bool singleOption = false;
+  int startOption = 0;
 
  public:
   ConfirmationActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, const std::string& heading,
@@ -33,6 +34,9 @@ class ConfirmationActivity : public Activity {
     customCancelLabel = cancel;
     customConfirmLabel = confirm;
   }
+
+  // Starts on the Confirm option, for a choice that is easy to take back.
+  void startOnConfirm() { startOption = 1; }
 
   // A notice: one button (OK by default) that closes it. The result is not
   // cancelled whether it is pressed or the popup is dismissed.

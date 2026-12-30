@@ -1,0 +1,39 @@
+# Readeck's lists say which articles are on the reader. Those open instead of
+# downloading again. Leaving the Wi-Fi list goes back to Articles, not to an
+# error, and articles are never offered to the Storyteller sync.
+@tags gate
+@storyteller
+@readeck --signed-in
+@article Ab3dEfGh1jkLmN Why paper still wins
+@timeout 160
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Why paper still wins 20
+key UP
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key BACK
+screen Articles.*Download articles.*Why paper still wins 20
+screen-not Error
+key UP
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Unread.*Favorites 40
+key ENTER
+screen Downloaded.*Why paper still wins.*A short history of the bicycle bell.*Open 40
+shot unread
+key DOWN
+screen Downloaded.*Why paper still wins.*Back \| Download
+key UP
+key ENTER
+screen It.*starts.*with.*a.*small.*habit 40
+sleep 2
+key ENTER
+screen Archive article 20
+key ENTER
+screen Create Clipping
+screen-not Fetch Progress|Push Progress

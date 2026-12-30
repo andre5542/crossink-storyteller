@@ -14,10 +14,11 @@ class MappedInputManager;
 // Shared End-of-Book next-book menu for the EPUB and XTC readers. Collects up to
 // MAX_SUGGESTIONS sibling books once per reader session, handles the menu input, and
 // draws the end screen. With no suggestions the end screen keeps its historical
-// plain-title look and behavior.
+// plain-title look and behavior. A saved article offers Archive first, then the
+// articles after it in the Articles list, and leaves to that list.
 class EndOfBookOptions {
  public:
-  enum class Action { None, Redraw, OpenBook, GoHome, LastPage };
+  enum class Action { None, Redraw, OpenBook, GoHome, LastPage, Archive };
 
   static constexpr size_t MAX_SUGGESTIONS = 3;
 
@@ -47,8 +48,8 @@ class EndOfBookOptions {
 
  private:
   // FreeInkApp hosts the suggestion list (themed rows, touch routing); the title and
-  // button hints stay on the legacy UITheme calls. 4 rows (3 suggestions + Home) is
-  // the whole interaction surface; 2 handler slots give the row action headroom.
+  // button hints stay on the legacy UITheme calls. 5 rows (Archive, 3 suggestions,
+  // Home) is the whole interaction surface; 2 handler slots give the row action headroom.
   using UiApp = freeink::ui::FreeInkApp<6, 2>;
 
   static void listScreen(UiApp::ScreenType& screen, void* user);
@@ -62,7 +63,8 @@ class EndOfBookOptions {
   std::vector<std::string> names;
   // Built once with the suggestions so render() does not allocate on each e-ink refresh.
   std::vector<std::string> rowLabels;
-  std::array<freeink::ui::ListItem, MAX_SUGGESTIONS + 1> rowItems{};
+  std::array<freeink::ui::ListItem, MAX_SUGGESTIONS + 2> rowItems{};
+  bool isArticle = false;  // set before isLoaded, like names
   uint16_t rowCount = 0;
   // Input updates may overlap a repaint on the render task.
   std::atomic<int> selector{0};
@@ -75,4 +77,6 @@ class EndOfBookOptions {
   std::atomic<bool> uiReady{false};
 
   std::string fullPath(size_t index) const;
+  // What choosing a row does; fills openPath for a book.
+  Action actionFor(int row, std::string* openPath) const;
 };
