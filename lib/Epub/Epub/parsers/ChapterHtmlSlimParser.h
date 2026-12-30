@@ -361,6 +361,7 @@ class ChapterHtmlSlimParser {
   void addPendingPublisherPageMarker(const char* label, const char* anchor);
   void attachPendingPublisherPageMarkers(int yPos, bool includeLineEnd = true);
   void flushPartWordBuffer();
+  void addNoBreakSpace(uint32_t visibleOffset, uint32_t sourceOffset, uint32_t referenceOffset);
   void queueInlinePadding(const CssStyle& cssStyle);
   void flushLongTextRunIfNeeded(bool force = false, bool flushLastLine = false);
   size_t bufferedWordsBeforeLayoutLimit() const;

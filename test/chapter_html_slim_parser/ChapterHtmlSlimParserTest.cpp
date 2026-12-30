@@ -278,6 +278,50 @@ TEST_F(ChapterHtmlSlimParserTest, RetainsBengaliWordContextBeyondTokenLimit) {
   EXPECT_EQ(words[0], word);
 }
 
+TEST_F(ChapterHtmlSlimParserTest, PlainSpaceDoesNotBreakFrenchPunctuation) {
+  // At "|", a tag splits the text. Then "~" is a space where a line can't break.
+  const std::pair<const char*, const char*> cases[] = {
+      {"Il dit : « Vraiment ? » Oui !", "Il dit~: «~Vraiment~?~» Oui~!"},
+      {"|Vraiment| ?! Non ; oui", "Vraiment~?! Non~; oui"},
+      {"dit « |mot| » ici", "dit «~mot~» ici"},
+      {"What? No: yes! a :b !c", "What? No: yes! a :b !c"},
+      {"? seul", "? seul"},
+      {" ? seul", "? seul"},
+      {"« Oui »| dit-il", "«~Oui~» dit-il"},
+  };
+  for (const auto& [text, expected] : cases) {
+    ChapterHtmlSlimParser::startElement(&parser, "p", nullptr);
+    bool italic = false;
+    const std::string_view source = text;
+    for (size_t at = 0; at <= source.size();) {
+      const size_t next = std::min(source.find('|', at), source.size());
+      ChapterHtmlSlimParser::characterData(&parser, source.data() + at, next - at);
+      if (next == source.size()) break;
+      if (italic) {
+        ChapterHtmlSlimParser::endElement(&parser, "i");
+      } else {
+        ChapterHtmlSlimParser::startElement(&parser, "i", nullptr);
+      }
+      italic = !italic;
+      at = next + 1;
+    }
+    parser.flushPartWordBuffer();
+    std::string shown;
+    const auto& block = *parser.currentTextBlock;
+    for (size_t i = 0; i < block.words.size(); ++i) {
+      if (block.words[i] == " ") {
+        EXPECT_TRUE(block.wordContinues[i]) << text;
+        shown += "~";
+        continue;
+      }
+      if (i > 0 && !block.wordContinues[i]) shown += " ";
+      shown += block.words[i];
+    }
+    EXPECT_EQ(shown, expected);
+    ChapterHtmlSlimParser::endElement(&parser, "p");
+  }
+}
+
 TEST_F(ChapterHtmlSlimParserTest, HeadingGroupSpacesBothTitleLinesTogether) {
   parser.paragraphAlignment = static_cast<uint8_t>(CssTextAlign::Left);
   cssParser.rulesBySelector_["hgroup.has-h2"] = CssParser::parseInlineStyle("margin: 4.5em 0; text-align: center");
