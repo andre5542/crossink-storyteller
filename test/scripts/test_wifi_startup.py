@@ -25,12 +25,22 @@ template <typename... Args> void log(const char*, Args...) {}
 
 enum wl_status_t { WL_IDLE_STATUS, WL_DISCONNECTED };
 enum class WifiSelectionState { CONNECTING, AUTO_CONNECTING, CONNECTION_FAILED };
-constexpr int WIFI_STA = 1, WIFI_ALL_CHANNEL_SCAN = 2, WIFI_CONNECT_AP_BY_SIGNAL = 3;
+constexpr int WIFI_STA = 1, WIFI_ALL_CHANNEL_SCAN = 2, WIFI_CONNECT_AP_BY_SIGNAL = 3, WIFI_FAST_SCAN = 4;
 constexpr int ESP_MAC_WIFI_STA = 0, ESP_OK = 0, STR_ERROR_GENERAL_FAILURE = 1;
 uint8_t sLastStaDisconnectReason = 2;
 bool sConnectionAttemptLoggingActive = true;
 std::vector<std::string> calls;
 bool macReadOk = true;
+bool haveHint = false;
+
+// The access point and channel that worked last time, kept through sleep.
+bool loadApHint(const std::string& ssid, uint8_t (&bssid)[6], uint8_t& channel) {
+  assert(ssid == "test network");
+  if (!haveHint) return false;
+  for (unsigned i = 0; i < 6; ++i) bssid[i] = 0xB0 + i;
+  channel = 11;
+  return true;
+}
 
 unsigned long millis() { return 1000; }
 void delay(unsigned ms) { assert(ms == 100); calls.emplace_back("delay"); }
@@ -54,12 +64,20 @@ struct {
     running = false;
     return resetOk;
   }
-  void setScanMethod(int method) { assert(method == WIFI_ALL_CHANNEL_SCAN); calls.emplace_back("scan"); }
+  void setScanMethod(int method) {
+    assert(method == WIFI_ALL_CHANNEL_SCAN || method == WIFI_FAST_SCAN);
+    calls.emplace_back(method == WIFI_FAST_SCAN ? "fast scan" : "scan");
+  }
   void setSortMethod(int method) { assert(method == WIFI_CONNECT_AP_BY_SIGNAL); calls.emplace_back("sort"); }
   void setHostname(const char* value) {
     assert(!running);
     hostname = value;
     calls.emplace_back("hostname");
+  }
+  wl_status_t begin(const char* name, const char* pass, int channel, const uint8_t* bssid) {
+    assert(channel == 11 && bssid[0] == 0xB0 && bssid[5] == 0xB5);
+    calls.emplace_back("direct");
+    return begin(name, pass);
   }
   wl_status_t begin(const char* name, const char* pass = nullptr) {
     assert(sConnectionAttemptLoggingActive && sLastStaDisconnectReason == 0);
@@ -80,7 +98,9 @@ int esp_read_mac(uint8_t* mac, int type) {
 
 struct WifiSelectionActivity {
   bool autoConnecting = false, usedSavedPassword = false, selectedRequiresPassword = true;
-  bool autoFailureHandled = false;
+  bool autoFailureHandled = false, hintedAttempt = true;
+  unsigned long connectionTimeoutMs = 0;
+  unsigned long selectConnectionTimeout() { return autoConnecting ? 7000 : 15000; }
   unsigned long connectionStartTime = 0, lastConnectionStatusLogTime = 0;
   int lastLoggedWifiStatus = 0;
   WifiSelectionState state = WifiSelectionState::CONNECTION_FAILED;
@@ -107,9 +127,28 @@ int main() {
       assert(WiFi.ssid == activity.selectedSSID);
       assert(WiFi.password == (encrypted ? activity.enteredPassword : ""));
       assert(activity.connectedIP.empty() && activity.connectionError.empty());
+      assert(!activity.hintedAttempt && activity.connectionTimeoutMs == (automatic ? 7000u : 15000u));
       assert(activity.state == (automatic ? WifiSelectionState::AUTO_CONNECTING : WifiSelectionState::CONNECTING));
     }
   }
+
+  // Only an automatic connection goes straight to the last access point.
+  haveHint = true;
+  for (const bool automatic : {false, true}) {
+    calls.clear();
+    WifiSelectionActivity activity;
+    activity.autoConnecting = automatic;
+    activity.attemptConnection();
+    assert(activity.hintedAttempt == automatic);
+    if (automatic) {
+      assert((calls == std::vector<std::string>{"persistent", "station", "reset", "delay", "fast scan", "sort", "mac",
+                                               "hostname", "direct", "begin"}));
+    } else {
+      assert(calls[4] == "scan" && calls[8] == "begin");
+    }
+    assert(WiFi.password == activity.enteredPassword);
+  }
+  haveHint = false;
 
   // A mode failure must not start a connection or skip automatic fallback.
   WiFi.modeOk = false;

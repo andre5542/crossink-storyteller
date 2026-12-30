@@ -287,3 +287,27 @@ add_subdirectory(xtc_parser)
 
 add_test(NAME EegoPanelIdleRegression
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_eego_panel_idle.py)
+
+# These checks were in no list, so nothing ran them.
+add_test(NAME BookStatsTextFitRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_book_stats_text_fit.py)
+add_test(NAME BookmarkStoreMemoryRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_bookmark_store_memory.py)
+add_test(NAME EpubSizeBatchesRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_epub_size_batches.py)
+add_test(NAME FontKerningRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_font_kerning.py)
+add_test(NAME KeyboardPollingRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_keyboard_polling.py)
+add_test(NAME LatinExtCombiningRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_latin_ext_combining.py)
+add_test(NAME PiccoBuildRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_picco_build.py)
+add_test(NAME TiltSensitivityRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_tilt_sensitivity.py)
+add_test(NAME WifiStartupRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_wifi_startup.py)
+add_test(NAME WifiTransmitPowerRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/scripts/test_wifi_transmit_power.py)
+add_test(NAME TrustedTimeRegression
+  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/test/test_trusted_time.py)
