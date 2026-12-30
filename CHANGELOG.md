@@ -72,6 +72,8 @@
 - A download that fails in Articles or a plugin says why, as book downloads do: the server, the line, the SD card (and how far it got), or too little free memory. Before, every reason read `Download failed`. The details also go to `/.crosspoint/download_log.txt`.
 - Two Readeck articles with the same title no longer overwrite each other: the second one gets part of its Readeck id in its file name.
 - A QR code for a text a little too long for its size no longer crashes the reader. `Show Page as QR` could do it on an ordinary page.
+- A saved position that can't be read is no longer overwritten by the start of the book when you open it, close it or sync (CrossInk, adapted from CrossPoint #4866).
+- A position synced from another device, such as Storyteller, lands on the exact character more often: the reader now finds it in the chapter with the same parser it uses to send its own (CrossInk, adapted from CrossPoint #4897).
 - Reading progress reaches Readeck when you also read other books. The reader ignored the plugin's request to hear about its own articles only (`require_meta`, as in CrossPoint), so closing any other book queued an update Readeck refused, and every article read after it waited behind that one. Updates already stuck this way are dropped at the next sync.
 - `Auto Sync` leaves saved articles and other plugin downloads alone, and no longer shows `Progress sync failed` for a book your Storyteller server doesn't have. It said so for several seconds each time you opened or closed a Readeck article. `Fetch Progress` and `Push Progress` still say why they can't sync such a book.
 - `Sync now` in the Readeck plugin works before anything has been downloaded. The reader answered an error for a folder that did not exist yet, where CrossPoint lists it as empty, so the first sync stopped with `could not list /Readeck on the SD card`.
@@ -149,6 +151,10 @@
 - The sync conflict screen names the chapter each position is actually in when several chapters share one file, instead of the first chapter in that file.
 - `Download all` no longer appears on the Storyteller Authors, Collections and Series lists, which hold no books.
 - Going back in the Storyteller library and other OPDS catalogs returns to the row you opened instead of the top of the list.
+- Footnotes that use legacy named HTML anchors open, including in converted books (CrossInk #1041).
+- `Sunlight Fading Fix` applies from the first screen after the reader starts (CrossInk #1043).
+- EPUBs moved to `Read` are marked as finished (CrossInk #1042).
+- A cover that stops being made partway no longer leaves an incomplete picture behind (CrossInk, adapted from CrossPoint #4926).
 
 ## [v2.1.0] - 2026-12-14
 

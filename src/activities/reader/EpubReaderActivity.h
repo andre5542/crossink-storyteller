@@ -665,7 +665,7 @@ class EpubReaderActivity final : public Activity {
   bool isAtOrPastCompletionTrigger() const;
   bool shouldQueueCompletionPromptOnChapterExit() const;
   void queueCompletionPromptIfNeeded();
-  void setBookCompleted(bool isCompleted);
+  bool setBookCompleted(bool isCompleted);
   void showCompletedFeedback(bool isCompleted);
   void showTiltPageTurnFeedback(bool enabled);
   // Shared dismissal rule for the transient bookmark/completed/tilt confirmations.
@@ -770,6 +770,8 @@ class EpubReaderActivity final : public Activity {
   bool handleFrontlightPanelResult(const FrontlightPanelResult& result) override;
   bool handleExternalReaderMenuAction(uint8_t action) override;
   bool startAutoSyncOnOpen() override;
+  // The saved place can't be read, and no page has been turned since opening.
+  bool onUnreadableSavedPlace() const;
   bool startSyncOnSleep(bool fromTimeout) override;
   bool restorePendingOverlay(const PendingOverlayResume& resume) override;
   void setAutoPageTurnIntervalSeconds(uint16_t seconds);

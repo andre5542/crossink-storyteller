@@ -41,6 +41,9 @@ Simulator-only steps (the rig skips them):
   screen-not <regex>     the text on screen now must not match
   sd-file <path> <regex> the file at <path> on the simulated SD card exists and a line matches
   sd-no-file <path>      nothing exists at <path> on the simulated SD card
+  sd-damage <glob>       overwrite the files that match on the simulated SD card (at least
+                         one must) with bytes that mean nothing
+  sd-damaged <glob>      the files that match still hold those bytes
   deep-sleep             put the reader to sleep (wake it with `key`)
   phone-moves <0..1> <xpath>  with @storyteller: another device saves this position for the
                          book whose position the reader last asked for
@@ -123,6 +126,7 @@ SCENARIOS = HERE / "scenarios"
 REFERENCES = HERE / "reference"
 READER_LAYOUT = {"extraParagraphSpacing": 1, "paragraphAlignment": 0}  # 2.0 defaults
 FIXTURE_BOOKS = ROOT / "test" / "epubs"
+DAMAGE = b"\xffdamaged by the regression suite"  # 32 bytes: no size a saved place has
 
 # Log lines that mean the firmware died or would have died on the device.
 FATAL_PATTERNS = [
@@ -892,6 +896,15 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
             elif cmd == "sd-no-file":
                 if (sim.ctl.parent / "sd" / arg.lstrip("/")).exists():
                     raise StepFailure(f"{arg} exists")
+            elif cmd in ("sd-damage", "sd-damaged"):
+                files = sorted((sim.ctl.parent / "sd").glob(arg.lstrip("/")))
+                if not files:
+                    raise StepFailure(f"nothing on the SD card matches {arg}")
+                for path in files:
+                    if cmd == "sd-damage":
+                        path.write_bytes(DAMAGE)
+                    elif path.read_bytes() != DAMAGE:
+                        raise StepFailure(f"{path.name} was written again: {path.read_bytes()[:40]!r}")
             elif cmd == "phone-moves":
                 progression, _, xpath = arg.partition(" ")
                 server_place(sim, {"progression": float(progression), "xpath": xpath.strip()})
