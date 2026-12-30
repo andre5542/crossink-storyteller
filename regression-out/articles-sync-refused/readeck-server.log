@@ -1,0 +1,5 @@
+mock Readeck on http://127.0.0.1:8000
+GET /api/bookmarks 200
+PATCH /api/bookmarks/Ab3dEfGh1jkLmN 503
+PATCH /api/bookmarks/Bc4eFgHi2klMnO 503
+GET /api/bookmarks 200

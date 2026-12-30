@@ -1,0 +1,231 @@
+    0.006 [SIMHEAP] X3/X4 device limits on: heap 244148 B (235952 + 8192 B regions), 160171 B free at start; Wi-Fi 51200 B, TLS 22528+12288 B, net 600/250 KB/s, SD 1200/400 KB/s. CROSSPOINT_SIM_DEVICE_LIMITS=0 turns this off.
+    0.006 [SIMHEAP] 64-bit host: 1.35 host bytes count as one device byte (pointers are twice their C3 size). A 32-bit simulator build (env simulator-c3) has the device's layout.
+    0.007 [SIMHEAP] low-water: free=160148 largest=151540 (device bytes)
+    0.007 [0] [INF] [BOOT] Reset diagnostic: reset=0(UNKNOWN) sleepWake=0(UNDEFINED)
+    0.007 [0] [INF] [MAIN] Hardware detect: X4
+    0.007 [0] [INF] [BOOT] Post-GPIO diagnostic: device=X4 usb=1 silentReboot=0 silentTarget=0
+    0.007 [0] [INF] [BOOT] Wake route: Other
+    0.007 [0] [INF] [BOOT] Other wake route: continuing boot
+    0.007 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/xfer (flags=0x0 errno=2 No such file or directory)
+    0.007 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/xfer/http (flags=0x0 errno=2 No such file or directory)
+    0.007 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/xfer/ws (flags=0x0 errno=2 No such file or directory)
+    0.007 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/xfer/dav (flags=0x0 errno=2 No such file or directory)
+    0.007 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/usb-upload.tmp (flags=0x0 errno=2 No such file or directory)
+    0.007 SIMRESOURCE mode=off calibrated=0 internal=1048576/1048576 largest=1048576 psram=0/0 largest=0
+    0.007 [0] [DBG] [BOOTMEM] storage ready: free=159780 maxAlloc=151540
+    0.007 [SIMHEAP] low-water: free=156574 largest=151540 (device bytes)
+    0.007 [0] [DBG] [CPS] Settings loaded from file
+    0.008 [SIMHEAP] low-water: free=153534 largest=151540 (device bytes)
+    0.008 [SIMHEAP] low-water: free=149730 largest=147444 (device bytes)
+    0.015 [7] [DBG] [CPS] Resaved settings to update format
+    0.015 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+    0.015 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    0.015 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+    0.017 [10] [DBG] [PEVT] readeck subscribes mask=0x12
+    0.017 [10] [INF] [HYPH] Mapped 0 packs (0 bytes)
+    0.017 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/dictionary.bin (flags=0x0 errno=2 No such file or directory)
+    0.017 [10] [DBG] [UI] Using Lyra theme
+    0.017 [10] [DBG] [BOOTMEM] boot state ready: free=159774 maxAlloc=151540
+    0.018 [10] [DBG] [LIGHT] Frontlight boot state: off (silent=0)
+    0.018 [10] [DBG] [MAIN] Starting CrossInk version 2.1.0
+    0.018 [10] [INF] [MEM] Boot: heap free=159774 total=244148 min=149208 maxAlloc=151540
+    0.024 [SIMHEAP] low-water: free=142856 largest=135156 (device bytes)
+    0.026 [17] [DBG] [ACT] Render task started with 16384-byte stack
+    0.026 [17] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+    0.026 [17] [DBG] [BOOTMEM] display and font resolver ready: free=141831 maxAlloc=135156
+    0.026 [17] [DBG] [ACT] Entering activity: Boot
+    0.026 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.026 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/bootscreen (flags=0x0 errno=2 No such file or directory)
+    0.026 [SCREEN] CrossInk | BOOTING | 2.1.0
+    0.027 [SIMHEAP] low-water: free=139478 largest=135156 (device bytes)
+    0.027 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+    0.027 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    0.027 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+    0.029 [SIMHEAP] low-water: free=134447 largest=131060 (device bytes)
+    0.029 [22] [DBG] [PEVT] readeck subscribes mask=0x12
+    0.029 [22] [DBG] [ACT] Exiting activity: Boot
+    0.029 [22] [DBG] [ACT] Entering activity: Home
+    0.029 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    0.029 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/bookmarks (flags=0x0 errno=2 No such file or directory)
+    0.030 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/global_stats_crossink-simulator.bin (flags=0x0 errno=2 No such file or directory)
+    0.031 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/global_stats_crossink-simulator.bin.bak (flags=0x0 errno=2 No such file or directory)
+    0.031 [24] [DBG] [GSTATS] No global stats yet, starting fresh
+    0.031 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/synced_stats (flags=0x0 errno=2 No such file or directory)
+    0.031 [SCREEN] 100% | No Open Book | Start reading below | Browse Files | Library | Articles | Plugins | File Transfer | Settings | Select | Up | Down
+    0.042 [35] [DBG] [ACT] Entering activity: ReleaseNotes
+    0.044 [SCREEN] v2.1.0 | What's New | 100% | Prepare Books While Charging | While plugged in and asleep, the reader | indexes EPUBs in this folder and its | subfolders. Wake or unplug it to stop. | Some readers stop at full charge. | Settings > System > Prepare Books | While Charging | Sync on Sleep | Sync runs only if the EPUB page is visible | when the device goes to sleep. | Settings > System > Sync Server > Sync | on Sleep | Indic Script Support | With a compatible font, ten Indic scripts | display joined letters correctly. | Full Changelog | github.com/andre5542/crossInk-storyte… | « Done | Up | Down
+    0.145 [138] [DBG] [ACT] Exiting activity: ReleaseNotes
+    0.146 [SCREEN] 100% | No Open Book | Start reading below | Browse Files | Library | Articles | Plugins | File Transfer | Settings | Select | Up | Down
+    1.483 [1475] [DBG] [ACT] Exiting activity: Home
+    1.483 [1475] [DBG] [ACT] Entering activity: Articles
+    1.483 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    1.483 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    1.483 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    1.483 [SCREEN] Articles | Hold Select to change what Sync does | > | Sync | Choose which tags to download | > | Download articles | No articles on this reader | Back | Sync | Up | Down
+    1.929 [1922] [DBG] [ACT] Exiting activity: Articles
+    1.929 [1922] [DBG] [ACT] Entering activity: PluginCatalog
+    1.929 [1922] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    1.929 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+    1.929 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    1.929 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+    1.931 [1924] [DBG] [PEVT] readeck subscribes mask=0x12
+    1.934 [SIMHEAP] low-water: free=131407 largest=129012 (device bytes)
+    1.934 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+    1.934 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+    1.934 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+    1.937 [1930] [DBG] [ACT] Entering activity: WifiSelection
+    1.937 [1930] [INF] [WIFI] selection enter free=132474 maxAlloc=129012 stack=0
+    1.937 [1930] [DBG] [SDFS] Releasing SD font catalog (0 families)
+    1.937 [1930] [INF] [WIFI] event logging registered free=132474 maxAlloc=129012
+    1.937 [1930] [INF] [WIFI] loading credentials free=132474 maxAlloc=129012
+    1.937 [1930] [INF] [WCS] load start
+    1.937 [1930] [INF] [WCS] load no store
+    1.937 [1930] [INF] [WIFI] credentials loaded count=0 free=132474 maxAlloc=129012 stack=0
+    1.937 [1930] [INF] [WIFI] MAC/theme initialized free=134494 maxAlloc=129012
+    1.937 [1930] [INF] [WIFI] starting auto-connect/scan free=134494 maxAlloc=129012
+    1.937 [1930] [INF] [WIFI] Starting WiFi scan (mode=0 status=6/DISCONNECTED heap=134494 maxAlloc=129012)
+    1.937 [SIMHEAP] low-water: free=128088 largest=122868 (device bytes)
+    1.937 [SIMHEAP] low-water: free=121682 largest=114676 (device bytes)
+    1.937 [SIMHEAP] low-water: free=115277 largest=108532 (device bytes)
+    1.937 [SIMHEAP] low-water: free=108871 largest=102388 (device bytes)
+    1.937 [SIMHEAP] low-water: free=102465 largest=96244 (device bytes)
+    1.937 [SIMHEAP] low-water: free=96059 largest=90100 (device bytes)
+    1.937 [SIMHEAP] low-water: free=89653 largest=83956 (device bytes)
+    1.937 [SIMHEAP] low-water: free=83247 largest=77812 (device bytes)
+    2.037 [2030] [INF] [WIFI] WiFi scan requested (result=-1)
+    2.037 [2030] [DBG] [LOOP] New max loop duration: 108 ms (activity: 108 ms)
+    2.037 [SCREEN] 0 networks found | WiFi Networks | 100% | MAC Address: 02-00-00-00-00-01 | Scanning... | « Back
+    2.048 [2041] [INF] [WIFI] WiFi scan complete: rawNetworks=1
+    2.048 [2041] [INF] [WIFI] WiFi scan usable networks=1 hidden=0 duplicates=0
+    2.048 [2041] [INF] [WIFI] Releasing WiFi before network list free=83111 maxAlloc=64500
+    2.078 [2071] [INF] [WIFI] WiFi released before network list mode=0 free=134358 maxAlloc=129012
+    2.079 [SCREEN] 1 networks found | WiFi Networks | 100% | MAC Address: 02-00-00-00-00-01 | |||| | regression-wifi | Add Hidden Network... | * = Encrypted | + = Saved | « Back | Connect | Retry
+    2.379 [2372] [INF] [WIFI] Selected open network: ssid=regression-wifi rssi=-40
+    2.379 [2372] [INF] [WIFI] Connecting to ssid=regression-wifi auto=0 saved=0 encrypted=0 passProvided=0 heap=134127 maxAlloc=129012
+    2.480 [2472] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+    2.480 [SCREEN] 1 networks found | WiFi Networks | 100% | MAC Address: 02-00-00-00-00-01 | Connecting... | to regression-wifi | « Back
+    2.491 [2483] [INF] [WIFI] Connection poll: elapsed=111ms status=3/CONNECTED rssi=-45
+    2.491 [2483] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+    2.491 [2483] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+    2.491 [SIMHEAP] low-water: free=79840 largest=64500 (device bytes)
+    2.491 [2484] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+    2.491 [2484] [DBG] [ACT] Exiting activity: WifiSelection
+    2.491 [2484] [DBG] [WIFI] Free heap at onExit end: 82880 bytes
+    2.491 [SCREEN] Readeck | Loading... | Back
+    2.519 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    2.521 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    2.568 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    2.568 [2560] [DBG] [ACT] Entering activity: ReadeckSyncOptions
+    2.569 [SCREEN] Sync options | Sync downloads the unread articles with | the tags you turn on. | > | Sync now | OFF | Remove archived articles | The ones you archive in Readeck itself | OFF | Tag: x3 | Back | Toggle | Up | Down
+    2.825 [SCREEN] Sync options | Sync downloads the unread articles with | the tags you turn on. | > | Sync now | OFF | Remove archived articles | The ones you archive in Readeck itself | ON | Tag: x3 | Back | Toggle | Up | Down
+    3.627 [SCREEN] Sync options | Sync downloads the unread articles with | the tags you turn on. | > | Sync now | OFF | Remove archived articles | The ones you archive in Readeck itself | ON | Tag: x3 | Back | Select | Up | Down
+    4.157 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    4.157 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    4.158 [4151] [DBG] [ACT] Exiting activity: ReadeckSyncOptions
+    4.158 [SCREEN] Readeck | Loading... | Back
+    4.185 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    4.185 [SCREEN] Readeck | Looking for articles... | Back
+    4.187 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    4.188 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    4.192 [SCREEN] Readeck | Sending to Readeck... | Back
+    4.194 [SCREEN] Readeck | Downloading 1 of 2 | Why paper still wins | 0 KB | Cancel
+    4.197 [4190] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:8000/api/bookmarks/Bc4eFgHi2klMnO/article.epub
+    6.476 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_4317961363917448319 (flags=0x0 errno=2 No such file or directory)
+    6.478 [SCREEN] Readeck | Downloading 2 of 2 | Why paper still wins | 0 KB | Cancel
+    6.482 [6475] [DBG] [HTTP] wolfSSL GET: http://127.0.0.1:8000/api/bookmarks/Ab3dEfGh1jkLmN/article.epub
+    8.723 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_3713806443376181227 (flags=0x0 errno=2 No such file or directory)
+    8.755 [8748] [DBG] [LOOP] New max loop duration: 4573 ms (activity: 4573 ms)
+    8.756 [SCREEN] Readeck | Synced | Downloaded: 2 | Back
+    8.856 [8848] [DBG] [ACT] Exiting activity: PluginCatalog
+    8.886 [8878] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+    8.886 [8878] [DBG] [ACT] Entering activity: Articles
+    8.886 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    8.886 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    8.886 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+    8.887 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_3713806443376181227/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+    8.887 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_4317961363917448319/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+    8.887 [SCREEN] Articles | Hold Select to archive an article | > | Sync | Downloads x3 | > | Download articles | Why paper still wins (1jkLmN) | Why paper still wins | Back | Open | Up | Down
+    9.725 [SIMTEST] shot /home/runner/work/crossink-storyteller/crossink-storyteller/out-7/articles-same-title-r6/list.pgm
+   10.015 [10007] [INF] [MEM] Periodic: heap free=140237 total=244148 min=77297 maxAlloc=131060
+   10.194 [SCREEN] Articles | Hold Select to change what Sync does | > | Sync | Downloads x3 | > | Download articles | Why paper still wins (1jkLmN) | Why paper still wins | Back | Sync | Up | Down
+   10.728 [10721] [DBG] [ACT] Exiting activity: Articles
+   10.728 [10721] [DBG] [ACT] Entering activity: PluginCatalog
+   10.728 [10721] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   10.728 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+   10.728 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   10.728 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+   10.732 [10725] [DBG] [PEVT] readeck subscribes mask=0x12
+   10.735 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   10.735 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   10.735 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   10.737 [10730] [DBG] [ACT] Entering activity: WifiSelection
+   10.737 [10730] [INF] [WIFI] selection enter free=132391 maxAlloc=129012 stack=0
+   10.737 [10730] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   10.737 [10730] [INF] [WIFI] event logging registered free=132391 maxAlloc=129012
+   10.737 [10730] [INF] [WIFI] loading credentials free=132391 maxAlloc=129012
+   10.737 [10730] [INF] [WIFI] credentials loaded count=0 free=132391 maxAlloc=129012 stack=0
+   10.737 [10730] [INF] [WIFI] MAC/theme initialized free=134411 maxAlloc=129012
+   10.737 [10730] [INF] [WIFI] starting auto-connect/scan free=134411 maxAlloc=129012
+   10.737 [10730] [DBG] [WIFI] Attempting saved network: regression-wifi
+   10.737 [10730] [INF] [WIFI] Connecting to ssid=regression-wifi auto=1 saved=1 encrypted=0 passProvided=0 heap=134382 maxAlloc=129012
+   10.837 [10830] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+   10.839 [SCREEN] 0 networks found | WiFi Networks | 100% | MAC Address: 02-00-00-00-00-01 | Connecting to saved Wi-Fi... | to regression-wifi | Cancel | Show
+   10.848 [10841] [INF] [WIFI] Connection poll: elapsed=111ms status=3/CONNECTED rssi=-45
+   10.848 [10841] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+   10.848 [10841] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+   10.848 [10841] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+   10.848 [10841] [DBG] [ACT] Exiting activity: WifiSelection
+   10.848 [10841] [DBG] [WIFI] Free heap at onExit end: 83134 bytes
+   10.851 [SCREEN] Readeck | Loading... | Back
+   10.875 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   10.876 [SCREEN] Readeck | Looking for articles... | Back
+   10.877 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   10.877 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   10.910 [SCREEN] Readeck | Sending to Readeck... | Back
+   10.911 [SCREEN] Readeck | Synced | Nothing new | Back
+   11.179 [11171] [DBG] [ACT] Exiting activity: PluginCatalog
+   11.209 [11202] [DBG] [SDFS] SD font resolver ready; discovery deferred until requested
+   11.209 [11202] [DBG] [ACT] Entering activity: Articles
+   11.209 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   11.209 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   11.209 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   11.210 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_3713806443376181227/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+   11.210 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/epub_4317961363917448319/progress_percent.bin (flags=0x0 errno=2 No such file or directory)
+   11.210 [SCREEN] Articles | Hold Select to archive an article | > | Sync | Downloads x3 | > | Download articles | Why paper still wins (1jkLmN) | Why paper still wins | Back | Open | Up | Down
+   12.067 [12060] [DBG] [ACT] Exiting activity: Articles
+   12.067 [12060] [DBG] [ACT] Entering activity: PluginCatalog
+   12.067 [12060] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   12.067 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins (flags=0x0 errno=2 No such file or directory)
+   12.067 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/readeck (flags=0x0 errno=2 No such file or directory)
+   12.067 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins (flags=0x0 errno=2 No such file or directory)
+   12.070 [12063] [DBG] [PEVT] readeck subscribes mask=0x12
+   12.073 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.crosspoint/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   12.073 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   12.073 [SIM] open failed: /tmp/crossink-reg-articles-same-title-r6-vywuj4se/sd/.plugins/pluginhub (flags=0x0 errno=2 No such file or directory)
+   12.076 [12069] [DBG] [ACT] Entering activity: WifiSelection
+   12.076 [12069] [INF] [WIFI] selection enter free=132402 maxAlloc=129012 stack=0
+   12.076 [12069] [DBG] [SDFS] Releasing SD font catalog (0 families)
+   12.076 [12069] [INF] [WIFI] event logging registered free=132402 maxAlloc=129012
+   12.076 [12069] [INF] [WIFI] loading credentials free=132402 maxAlloc=129012
+   12.076 [12069] [INF] [WIFI] credentials loaded count=0 free=132402 maxAlloc=129012 stack=0
+   12.076 [12069] [INF] [WIFI] MAC/theme initialized free=134423 maxAlloc=129012
+   12.076 [12069] [INF] [WIFI] starting auto-connect/scan free=134423 maxAlloc=129012
+   12.076 [12069] [DBG] [WIFI] Attempting saved network: regression-wifi
+   12.076 [12069] [INF] [WIFI] Connecting to ssid=regression-wifi auto=1 saved=1 encrypted=0 passProvided=0 heap=134394 maxAlloc=129012
+   12.176 [12169] [INF] [WIFI] WiFi.begin returned status=3/CONNECTED
+   12.176 [SCREEN] 0 networks found | WiFi Networks | 100% | MAC Address: 02-00-00-00-00-01 | Connecting to saved Wi-Fi... | to regression-wifi | Cancel | Show
+   12.187 [12180] [INF] [WIFI] Connection poll: elapsed=111ms status=3/CONNECTED rssi=-45
+   12.187 [12180] [INF] [WIFI] Connected to ssid=regression-wifi ip=127.0.0.1 rssi=-45
+   12.187 [12180] [DBG] [WIFI] Connected BSSID: 02:00:00:00:00:02, channel: 1, RSSI: -45 dBm
+   12.187 [12180] [DBG] [WIFI] Connected with saved/open credentials, completing immediately
+   12.187 [12180] [DBG] [ACT] Exiting activity: WifiSelection
+   12.187 [12180] [DBG] [WIFI] Free heap at onExit end: 83146 bytes
+   12.187 [SCREEN] Readeck | Loading... | Back
+   12.232 [SCREEN] Readeck | Unread | Favorites | Archive | All articles | x3 | Back | Open | Up | Down
+   12.521 [SCREEN] Readeck | Loading... | Back
+   12.535 [12528] [DBG] [PCAT] Fetch page 1 start free=83111 maxAlloc=64500
+   12.537 [12530] [DBG] [PCAT] Fetch page 1 downloaded free=83057 maxAlloc=64500
+   12.537 [12530] [DBG] [PCAT] Allocate 10 catalog rows (2560 bytes; free=83911 maxAlloc=64500 headroom=49152)
+   12.538 [SIMHEAP] low-water: free=75656 largest=64500 (device bytes)
+   12.538 [SCREEN] Unread | Downloaded | Why paper still wins | Example Weekly | Downloaded | Why paper still wins | Small Things | Back | Open | Search | Down
+   13.391 SIMRESOURCE final internal_current=1048576 internal_minimum=1048576 internal_largest=1048576 internal_live=0 psram_current=0 psram_minimum=0 psram_largest=0 psram_live=0
