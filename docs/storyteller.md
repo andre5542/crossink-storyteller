@@ -57,7 +57,7 @@ If a cover is missing, `/.crosspoint/download_log.txt` on the card says why.
 
 With my Storyteller fork, two more settings in `What to Sync` do something:
 
-- `Clippings` sends your clippings and bookmarks, and gets the highlights and bookmarks from your other devices. If you delete one, it goes away everywhere. Notes stay on the other devices. The reader lists highlights from other devices, but does not mark them on the page.
+- `Clippings` sends your clippings and bookmarks, and gets the highlights and bookmarks from your other devices. If you delete one, it goes away everywhere. Notes stay on the other devices. The reader lists highlights from other devices and marks them on the page.
 - `Reading Stats` sends the time that you read to Storyteller's Stats page.
 
 ## HTTPS

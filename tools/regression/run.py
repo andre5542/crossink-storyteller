@@ -74,6 +74,10 @@ Header lines, before the first step:
   @library-grid <count>        put <count> fixture books on the card, all in recent books,
                                with the library showing them as a grid
   @reader-book <fixture.epub>  put one fixture book on the card as the only recent book
+  @synced-highlight <chapter> <position> <text>
+                               with @reader-book: a highlight made on another device, as the last
+                               sync with Storyteller saved it. Chapters count from 0; the position
+                               (0 to 1) is how far into the chapter it starts, or - when unknown
   @plugin-events <event>...    install a fixture plugin subscribed to these firmware events
                                (<event>?<key>: only for books whose sidecar has <key>)
                                and turn Plugins on; its queue is
@@ -349,6 +353,7 @@ class Scenario:
     opds: bool = False
     library_grid: int = 0
     reader_book: str = ""
+    synced_highlights: list = field(default_factory=list)  # (chapter, position or None, text)
     firmware: list = field(default_factory=list)  # (sd path, project name, version)
     firmware_releases: dict | None = None  # name -> mode
     sd_text: list = field(default_factory=list)  # (sd path, contents)
@@ -388,6 +393,10 @@ def load_scenario(path: Path) -> Scenario:
                 sc.library_grid = int(rest)
             elif head == "reader-book":
                 sc.reader_book = rest
+            elif head == "synced-highlight":
+                chapter, position, text = rest.split(" ", 2)
+                sc.synced_highlights.append(
+                    (int(chapter), None if position == "-" else float(position), text.replace("\\n", "\n")))
             elif head == "sd-text":
                 sd_path, _, text = rest.partition(" ")
                 sc.sd_text.append((sd_path, text))
@@ -540,6 +549,30 @@ def seed_reader_book(sd: Path, fixture: str) -> None:
     (state / "recent.json").write_text(json.dumps({"books": [
         {"path": f"/Books/{fixture}", "title": title, "author": "Fixture Author", "coverBmpPath": "",
          "coverState": 0}]}))
+
+
+def seed_synced_highlights(sd: Path, fixture: str, highlights: list) -> None:
+    """The book's clippings file as StorytellerClippings::download leaves it (src/ClippingStore.cpp, version 7)."""
+    import struct
+    import zlib
+
+    book = f"/Books/{fixture}"
+
+    def string(value: str) -> bytes:
+        return struct.pack("<I", len(value.encode())) + value.encode()
+
+    data = struct.pack("<BH", 7, len(highlights)) + string(Path(fixture).stem) + string("Fixture Author") + string(book)
+    data += struct.pack("<H", 0)  # no deletions waiting to be sent
+    none = 0xFFFFFFFF
+    for number, (chapter, position, text) in enumerate(highlights):
+        page, pages = (0, 1) if position is None else (round(position * 10000), 10001)
+        data += struct.pack("<8H", chapter, page, page, pages, 0, 0, 0, 0xFFFF)
+        data += struct.pack("<IIHII", 1767225600 + number, 0, 0xFFFF, none, none)
+        data += string(f"0123456789abcdef{number:032x}") + struct.pack("<B48s", 2, b"Made on another device")
+        data += struct.pack("<H", len(text.encode())) + text.encode()
+    folder = sd / ".crosspoint" / "clippings"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"epub_{zlib.crc32(book.encode())}.bin").write_bytes(data)
 
 
 def make_app_image(name: str, version: str, payload: int = 0x30001) -> bytes:
@@ -968,6 +1001,8 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
                 # reader scenarios were measured with extra spacing and justified
                 # text (word indices, page counts), so they keep that layout.
                 merge_settings(sd, READER_LAYOUT)
+                if sc.synced_highlights:
+                    seed_synced_highlights(sd, sc.reader_book, sc.synced_highlights)
             if sc.plugin_events:
                 seed_event_plugin(sd, sc.plugin_events)
                 merge_settings(sd, {"pluginsEnabled": 1})

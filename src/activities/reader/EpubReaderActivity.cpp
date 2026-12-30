@@ -944,8 +944,122 @@ bool findClippingPageNear(Section& section, const std::string& clippingText, con
   return false;
 }
 
+// Where the chapter's text ends, from its last page with text.
+uint32_t chapterSourceLength(Section& section) {
+  uint32_t length = 0;
+  for (int number = section.pageCount - 1; number >= 0 && length == 0; --number) {
+    const auto page = section.loadPage(number);
+    if (!page) return 0;
+    forEachVisiblePageWord(*page, [&](const uint16_t, const PageTextLine&, const TextBlock& block, const size_t i) {
+      const auto source = block.wordSourceRange(i);
+      if (source.valid()) length = std::max(length, source.end);
+      return true;
+    });
+  }
+  return length;
+}
+
+// Highlights of this chapter that arrived from another device and have not been
+// looked for yet, `first` before the others. Null when there are none, or when
+// memory is short: they are tried again later.
+std::unique_ptr<ClippingQuoteSearch> startClippingQuoteSearch(Section& section, const int spineIndex,
+                                                              const size_t first, bool& none) {
+  const auto& clippings = CLIPPINGS.getClippings();
+  const auto waiting = [&](const size_t index) {
+    return index < clippings.size() && clippings[index].spineIndex == static_cast<uint16_t>(spineIndex) &&
+           clippingNeedsQuotePlace(clippings[index]);
+  };
+  size_t index = 0;
+  while (index < clippings.size() && !waiting(index)) ++index;
+  none = index == clippings.size();
+  if (none) return nullptr;
+  // The quotes of one pass hold at most CLIPPING_TEXT_MAX bytes, too much for the stack.
+  if (!MemoryBudget::hasHeap(MemoryBudget::snapshot(), MemoryBudget::EPUB_TEXT_LAYOUT_MIN_FREE,
+                             MemoryBudget::EPUB_TEXT_LAYOUT_MIN_MAX_ALLOC))
+    return nullptr;
+  auto search = makeUniqueNoThrow<ClippingQuoteSearch>();
+  if (!search) {
+    LOG_ERR("CLIP", "OOM: highlight search (%u bytes)", static_cast<unsigned>(sizeof(ClippingQuoteSearch)));
+    return nullptr;
+  }
+  search->spineIndex = spineIndex;
+  search->layoutSignature = section.layoutSignature();
+  search->pageCount = section.pageCount;
+  search->clippingCount = clippings.size();
+  size_t textBytes = 0;
+  uint32_t length = 0;
+  const auto add = [&](const size_t candidate) {
+    const Clipping& clipping = clippings[candidate];
+    if (search->count == search->items.size() ||
+        (search->count > 0 && textBytes + clipping.textLength > CLIPPING_TEXT_MAX))
+      return;
+    std::string text;
+    if (!CLIPPINGS.readClippingText(clipping, text)) return;
+    textBytes += clipping.textLength;
+    auto& item = search->items[search->count++];
+    item.clippingIndex = static_cast<uint16_t>(candidate);
+    uint32_t position = ClippingQuoteLocator::UNKNOWN_POSITION;
+    if (clipping.pageCount > 1 && (length || (length = chapterSourceLength(section))))
+      position = static_cast<uint32_t>(static_cast<uint64_t>(length) * clipping.startPage / (clipping.pageCount - 1));
+    item.locator = ClippingQuoteLocator(text, position, length);
+  };
+  if (waiting(first)) add(first);
+  for (; index < clippings.size(); ++index) {
+    if (index != first && waiting(index)) add(index);
+  }
+  return search;
+}
+
+// Reads one more page of the chapter. False when the page cannot be read.
+bool readClippingQuotePage(ClippingQuoteSearch& search, Section& section) {
+  const auto page = section.loadPage(search.nextPage);
+  if (!page) {
+    LOG_ERR("CLIP", "Highlight search stopped: page %u not readable", search.nextPage);
+    return false;
+  }
+  const TextBlock* previous = nullptr;
+  forEachVisiblePageWord(*page, [&](const uint16_t, const PageTextLine&, const TextBlock& block, const size_t i) {
+    const auto source = block.wordSourceRange(i);
+    if (!source.valid()) return true;
+    const std::string_view visibleWord(block.wordText(i), block.wordTextLen(i));
+    for (size_t item = 0; item < search.count; ++item) {
+      search.items[item].locator.addWord(visibleWord, block.wordEndsWithInsertedHyphen(i), &block != previous,
+                                         source.start, source.end, search.nextPage);
+    }
+    previous = &block;
+    return true;
+  });
+  ++search.nextPage;
+  return true;
+}
+
+// Keeps what a finished read-through found. True when `shownPage` gained a marker.
+bool keepClippingQuotePlaces(ClippingQuoteSearch& search, const int shownPage) {
+  bool redraw = false;
+  for (size_t i = 0; i < search.count; ++i) {
+    auto& item = search.items[i];
+    if (!item.locator.sawText()) continue;
+    ClippingQuoteLocator::Place place;
+    const auto result = item.locator.finish(place);
+    if (result == ClippingQuoteLocator::Result::Found &&
+        CLIPPINGS.cacheQuotePlace(item.clippingIndex, place.start, place.end, place.firstPage, place.lastPage,
+                                  search.pageCount)) {
+      LOG_DBG("CLIP", "Synced highlight %u is on page %u to %u", item.clippingIndex, place.firstPage, place.lastPage);
+      redraw = redraw || (shownPage >= place.firstPage && shownPage <= place.lastPage);
+      continue;
+    }
+    // Never mark a guess, and do not read the chapter again for it.
+    LOG_DBG("CLIP", "Synced highlight %u stays unmarked: %s", item.clippingIndex,
+            result == ClippingQuoteLocator::Result::Repeated ? "text repeats" : "text not found");
+    CLIPPINGS.cacheSourceRange(item.clippingIndex, UINT32_MAX, 0);
+  }
+  return redraw;
+}
+
 uint16_t resolveClippingJumpPage(Section& section, const Clipping& clipping, const std::string& clippingText,
-                                 const uint16_t fallbackPage) {
+                                 uint16_t fallbackPage) {
+  // The saved page is a step in the chapter, not a page of this layout.
+  if (clippingFromOtherDevice(clipping)) fallbackPage = approximateRelayoutPage(clipping, section.pageCount);
   if (clippingHasSourceRange(clipping)) {
     const uint16_t center = approximateRelayoutPage(clipping, section.pageCount);
     // Source positions are separate from the older visible-text progress LUT.
@@ -2951,6 +3065,7 @@ void EpubReaderActivity::onExit() {
   flushPendingSyncMark();  // before a Read-folder move below renames the entry
 
   BOOKMARKS.unload();
+  quoteSearch.reset();
   CLIPPINGS.unload();
 #if CROSSINK_SCALABLE_FONTS
   bookFontSystem.close();
@@ -3555,6 +3670,56 @@ void EpubReaderActivity::idlePrewarmNextPage() {
   page->renderText(renderer, renderFontId, 0, 0);
   scope.endScanAndPrewarm();
   LOG_DBG("ERS", "Idle SD font prewarm: spine=%d page=%d in %lums", currentSpineIndex, nextPage, millis() - startedAt);
+}
+
+void EpubReaderActivity::idleFindSyncedHighlights() {
+  if (!CLIPPINGS.hasClippings() || quoteSearchDoneSpine == currentSpineIndex || lastRenderCompleteMs == 0 ||
+      millis() - lastRenderCompleteMs < IDLE_CHAPTER_START_MS)
+    return;
+  RenderLock lock(*this, RenderLock::Mode::Try);
+  // The text can only be told from its repeats once the whole chapter is laid out.
+  if (!lock.ownsLock() || nextChapterBuild || !section || section->isBuilding() || section->isPartial() ||
+      activeFootnotePreview || automaticPageTurnActive || pendingManualPageTurns.hasPending() ||
+      mappedInput.hasPendingActivity() || readerInputWakePending())
+    return;
+  if (quoteSearch && (quoteSearch->spineIndex != currentSpineIndex || quoteSearch->pageCount != section->pageCount ||
+                      quoteSearch->layoutSignature != section->layoutSignature() ||
+                      quoteSearch->clippingCount != CLIPPINGS.clippingCount()))
+    quoteSearch.reset();
+  if (!quoteSearch) {
+    bool none = false;
+    quoteSearch = startClippingQuoteSearch(*section, currentSpineIndex, SIZE_MAX, none);
+    if (none) quoteSearchDoneSpine = currentSpineIndex;
+    if (!quoteSearch) return;
+  }
+  // One page per loop, so a button press waits for one page read at most.
+  if (quoteSearch->count == 0 ||
+      (quoteSearch->nextPage < quoteSearch->pageCount && !readClippingQuotePage(*quoteSearch, *section))) {
+    quoteSearch.reset();
+    quoteSearchDoneSpine = currentSpineIndex;
+    return;
+  }
+#ifndef SIMULATOR
+  powerManager.deferPowerSaving(250);
+#endif
+  if (quoteSearch->nextPage < quoteSearch->pageCount) return;
+  const bool redraw = keepClippingQuotePlaces(*quoteSearch, section->currentPage);
+  quoteSearch.reset();
+  if (redraw) requestUpdate();
+}
+
+void EpubReaderActivity::findSyncedHighlightNow(const size_t index) {
+  const Clipping* clipping = CLIPPINGS.clippingAt(index);
+  if (!clipping || !section || section->isPartial() || section->isBuilding() || !clippingNeedsQuotePlace(*clipping))
+    return;
+  quoteSearch.reset();
+  bool none = false;
+  const auto search = startClippingQuoteSearch(*section, currentSpineIndex, index, none);
+  if (!search || search->count == 0) return;
+  while (search->nextPage < search->pageCount) {
+    if (!readClippingQuotePage(*search, *section)) return;
+  }
+  keepClippingQuotePlaces(*search, -1);
 }
 
 #if CROSSINK_SCALABLE_FONTS
@@ -4320,6 +4485,7 @@ void EpubReaderActivity::loop() {
     }
     checkpointReadingStatsWhenIdle();
     idlePrewarmNextPage();
+    idleFindSyncedHighlights();
     return;
   }
 
@@ -7441,6 +7607,8 @@ void EpubReaderActivity::render(RenderLock&& lock) {
 #endif
   idleChapterWork.store(IdleChapterWork::None, std::memory_order_relaxed);
   chapterCountRefreshPending = false;
+  // Give its memory back before another chapter is laid out.
+  if (quoteSearch && quoteSearch->spineIndex != currentSpineIndex) quoteSearch.reset();
 #if CROSSINK_SCALABLE_FONTS
   idleTtfReady.store(false, std::memory_order_relaxed);
   idleTtfJob.reset();
@@ -8083,6 +8251,7 @@ void EpubReaderActivity::render(RenderLock&& lock) {
     if (pendingPageJump.has_value()) {
       section->currentPage = *pendingPageJump;
       if (pendingClippingIndex != UINT16_MAX && pendingClippingIndex < CLIPPINGS.clippingCount()) {
+        findSyncedHighlightNow(pendingClippingIndex);
         const Clipping* clipping = CLIPPINGS.clippingAt(pendingClippingIndex);
         const uint16_t fallbackPage = static_cast<uint16_t>(std::max(0, section->currentPage));
         std::string clippingText;
@@ -8132,6 +8301,7 @@ void EpubReaderActivity::render(RenderLock&& lock) {
       }
       section->currentPage = newPage;
       if (pendingClippingIndex != UINT16_MAX && pendingClippingIndex < CLIPPINGS.clippingCount()) {
+        findSyncedHighlightNow(pendingClippingIndex);
         const Clipping* clipping = CLIPPINGS.clippingAt(pendingClippingIndex);
         const uint16_t fallbackPage = static_cast<uint16_t>(std::max(0, section->currentPage));
         std::string clippingText;

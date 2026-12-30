@@ -19,7 +19,8 @@ void operator delete[](void* bytes) noexcept { std::free(bytes); }
 void operator delete[](void* bytes, const std::nothrow_t&) noexcept { std::free(bytes); }
 bool ReadingStatsDate::isValid() const { return false; }
 uint32_t readingStatsDayIndex(const ReadingStatsDate&) { return 0; }
-void SyncPending::SessionMarker::mark(const std::string&, uint8_t) {}
+static int syncMarks = 0;
+void SyncPending::SessionMarker::mark(const std::string&, uint8_t) { ++syncMarks; }
 
 namespace {
 constexpr char BOOK[] = "/book.epub";
@@ -143,6 +144,37 @@ int main() {
   assert(store.cacheSourceRange(0, UINT32_MAX, 0));
   assert(clippingSourceRangeBlocked(*store.clippingAt(0)));
   assert(store.clippingAt(0)->layoutSignature == 0);
+  // A highlight from another device is given its place once, with nothing to send.
+  reset();
+  {
+    Clipping imported;
+    imported.spineIndex = 4;
+    imported.startPage = imported.endPage = 2500;
+    imported.pageCount = CLIPPING_POSITION_STEPS + 1;
+    for (const char* id : {"one", "two"})
+      assert(ClippingStore::mergeFromSync(BOOK, imported, "passage", std::string("0123456789abcdef") + id, false));
+    assert(load());
+    syncMarks = 0;
+    assert(clippingNeedsQuotePlace(*store.clippingAt(0)) && store.clippingAt(0)->startPage == 2500);
+    assert(!store.cacheQuotePlace(0, 40, 40, 14, 15, 30));
+    assert(!store.cacheQuotePlace(0, 40, 90, 15, 14, 30));
+    assert(!store.cacheQuotePlace(0, 40, 90, 14, 30, 30));
+    assert(store.cacheQuotePlace(0, 40, 90, 14, 15, 30));
+    assert(!store.cacheQuotePlace(0, 50, 60, 14, 15, 30));
+    // Looked for in vain: not looked for again.
+    assert(store.cacheSourceRange(1, UINT32_MAX, 0));
+    assert(!store.cacheQuotePlace(1, 40, 90, 14, 15, 30));
+    assert(syncMarks == 0);
+    store.unload();
+    assert(load());
+    const Clipping& placed = *store.clippingAt(0);
+    assert(placed.sourceStart == 40 && placed.sourceEnd == 90);
+    assert(placed.startPage == 14 && placed.endPage == 15 && placed.pageCount == 30);
+    assert(!clippingNeedsQuotePlace(placed) && !clippingNeedsQuotePlace(*store.clippingAt(1)));
+    // This reader's own clippings keep their exact place.
+    assert(add() == ClippingStore::AddResult::Added);
+    assert(!clippingNeedsQuotePlace(*store.clippingAt(2)) && !store.cacheQuotePlace(2, 40, 90, 14, 15, 30));
+  }
   // Every truncation boundary, including a complete first record and partial second.
   for (uint8_t version = 1; version <= 7; ++version) {
     const std::string good = fixture(version);

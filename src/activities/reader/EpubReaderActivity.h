@@ -42,6 +42,7 @@
 #include "StableReadingPace.h"
 #include "activities/Activity.h"
 #include "activities/reader/TouchReaderPreviewModel.h"
+#include "clippings/ClippingQuoteLocator.h"
 #include "components/OptionPopup.h"
 #include "sync/KeptPosition.h"
 #include "sync/SyncPending.h"
@@ -237,6 +238,9 @@ class EpubReaderActivity final : public Activity {
   int idleTtfFont = 0;
   void idlePrewarmTtf(int fontId, FontCacheManager& manager);
 #endif
+  // The idle look for highlights synced from other devices, one chapter at a time.
+  std::unique_ptr<ClippingQuoteSearch> quoteSearch;
+  int quoteSearchDoneSpine = -1;
   int idlePrewarmSpine = -1;
   int idlePrewarmPage = -1;
   int idlePrewarmFontId = 0;
@@ -731,6 +735,8 @@ class EpubReaderActivity final : public Activity {
   bool runBackgroundSectionBuildStep();
   bool backgroundSectionBuildHasHeap();
   void idlePrewarmNextPage();
+  void idleFindSyncedHighlights();
+  void findSyncedHighlightNow(size_t index);
   bool skipLoopDelay() override {
     return backgroundBuildCanUsePageBuffer() && sectionBuildNeedsFastTick() && !backgroundBuildPausedForLowMemory &&
            !backgroundBuildYieldForInput.load(std::memory_order_relaxed);

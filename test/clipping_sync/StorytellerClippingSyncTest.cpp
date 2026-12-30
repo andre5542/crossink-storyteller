@@ -325,6 +325,28 @@ TEST_F(StorytellerClippingSync, ImportsHighlightsFromOtherDevicesIntoTheirChapte
   EXPECT_EQ(CLIPPINGS.clippingCount(), 2U);
 }
 
+TEST_F(StorytellerClippingSync, KeepsHowFarIntoTheChapterAHighlightIs) {
+  constexpr const char* uuid = "6f1c1f0e-3a3c-4c55-9a59-0d7c1e1f0a11";
+  addRemote(uuid, "highlight", "Some years ago", "#crengine(/body[1]/DocFragment[5]/body[1])");
+  JsonDocument row = remote(uuid);
+  row["readium"]["ebook"]["progression"] = 0.4567;
+  row["readium"]["readaloud"]["progression"] = 0.9;
+  saveRow(uuid, row);
+  addRemote("6f1c1f0e-3a3c-4c55-9a59-0d7c1e1f0a12", "highlight", "never mind how long",
+            "#crengine(/body[1]/DocFragment[5]/body[1])");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  load();
+  ASSERT_EQ(CLIPPINGS.clippingCount(), 2U);
+  for (size_t i = 0; i < 2; ++i) {
+    std::string text;
+    ASSERT_TRUE(CLIPPINGS.readClippingText(i, text));
+    const bool placed = text == "Some years ago";
+    EXPECT_EQ(CLIPPINGS.clippingAt(i)->startPage, placed ? 4567 : 0);
+    EXPECT_EQ(CLIPPINGS.clippingAt(i)->pageCount, placed ? CLIPPING_POSITION_STEPS + 1 : 1);
+    EXPECT_TRUE(clippingNeedsQuotePlace(*CLIPPINGS.clippingAt(i)));
+  }
+}
+
 TEST_F(StorytellerClippingSync, DeletionsGoBothWays) {
   addRemote("6f1c1f0e-3a3c-4c55-9a59-0d7c1e1f0a11", "highlight", "Some years ago",
             "#crengine(/body[1]/DocFragment[5]/body[1])");
