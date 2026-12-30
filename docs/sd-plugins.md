@@ -83,13 +83,63 @@ Library, choose **Refresh Library** or look in **Browse Files**.
 
 [Readeck](https://readeck.org/) is a self-hosted read-later server, and the
 [Readeck plugin](https://github.com/TranquilMarmot/crosspoint-readeck) puts its
-articles on the reader. Open `Plugins > Readeck`, pick a list or a tag, and
-select an article to download it to the `Readeck` folder on the SD card.
+articles on the reader. Once the plugin is installed and plugins are on, Home
+has an **Articles** entry: it lists the articles on the reader, newest first,
+apart from your books. They are not in the Library or in recent books.
+
+**Sign in.** Choose `Sign in to Readeck` at the top of Articles. The address,
+username and password start as your Storyteller ones, with Readeck's usual port,
+8000. Check them, change what is different, and choose **Sign In**. Nothing is
+sent before that, and the password goes only to the address on the screen. The
+reader keeps the access Readeck gives it, not a copy of the password. If your
+Readeck account has two-step sign-in, or you would rather not use a password,
+the reader shows a code to approve in a browser. Over `http://`, the password
+crosses your network unencrypted, as it does with any browser. To change the
+address later, use the plugin's settings page, or delete `token.json` in
+`/plugins/readeck` and sign in again.
+
+**Sync.** `Sync`, at the top of Articles, does everything in one press:
+
+- downloads the unread articles that have one of your chosen tags, up to 50 at a
+  time;
+- sends Readeck the archives and reading positions that were waiting for Wi-Fi;
+- with `Remove archived articles` on, removes the articles you archived in Readeck
+  itself. It keeps those whose archiving or reading position Readeck does not have
+  yet, and those with clippings, which the plugin can send only while the article
+  is on the card.
+
+The reader asks for the tags after you sign in, or on the first Sync. To change them
+later, hold Select on `Sync` for a second. The plugin's web page has the same tags
+under its own settings. Tags with a comma in their name cannot be chosen.
+
+<img src="./images/articles/sync-options.png" height="400" alt="Sync options: Sync now, Remove archived articles, and Readeck's tags, one of them on" />
+<img src="./images/articles/synced.png" height="400" alt="Synced: two articles downloaded" />
+
+**Download.** `Download articles` opens Readeck's lists and tags; select an
+article to save it to the `Readeck` folder on the SD card, then `Open` to read it.
+Articles marked `Downloaded` are on the reader already and open. Back returns to
+Articles, and also ends a wait when Readeck is slow. Readeck builds the file while
+it sends it and does not say how big it will be, so the screen shows how much has
+arrived without a total. If the line or the SD card has a hiccup, the download goes
+on from what is saved; if it fails in the end, the screen says why.
+
+<img src="./images/articles/sign-in.png" height="400" alt="Sign in to Readeck: address, username, password, Sign In, and Use a code instead" />
+<img src="./images/articles/list.png" height="400" alt="Articles: Download articles, then two articles with how far one was read" />
 
 <img src="./images/plugins/readeck-browse.png" width="700" alt="The Readeck plugin: lists and tags, unread articles, and a finished download" />
 
-Articles open like any other book, without Wi-Fi. When you close one, or let the
-reader sleep on it, how far you read goes back to Readeck.
+**Read.** Articles open without Wi-Fi, and closing one returns to the list. When
+you close one, or let the reader sleep on it, how far you read goes back to
+Readeck.
+
+**Archive.** Hold Select on an article for a second, choose **Archive article**
+in the reader menu, or choose it on the article's last page. Without Wi-Fi it
+waits: Readeck is told the next time the reader is online, opens Readeck's lists
+or goes to sleep near a known network. The article leaves the reader once
+Readeck has confirmed, not before. Downloading it again keeps it.
+
+Only EPUB files in the `Readeck` folder count as articles. If you gave the plugin
+another download folder, its articles stay with your books, as before.
 
 <img src="./images/plugins/readeck-article.png" width="700" alt="Two articles open in the reader, with a picture and a code sample" />
 

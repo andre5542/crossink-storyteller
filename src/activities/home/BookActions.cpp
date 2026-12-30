@@ -37,6 +37,7 @@
 #include "activities/util/ConfirmationActivity.h"
 #include "activities/util/KeyboardEntryActivity.h"
 #include "activities/util/OptionSelectionActivity.h"
+#include "articles/Articles.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
 #include "sync/BookSyncFile.h"
@@ -517,7 +518,8 @@ bool toggleBookCompleted(const std::string& fullPath, const std::string& display
   // recents if it is opened again after being marked unfinished.
   if (SETTINGS.removeReadBooksFromRecents && completed) RECENT_BOOKS.removeByPath(fullPath);
 
-  if (isEpub && completed && SETTINGS.moveFinishedToReadFolder && fullPath.rfind("/Read/", 0) != 0) {
+  if (isEpub && completed && SETTINGS.moveFinishedToReadFolder && fullPath.rfind("/Read/", 0) != 0 &&
+      !articles::isArticlePath(fullPath)) {
     // This EPUB has not been opened by the reader, so getTitle()/getAuthor()
     // would be empty. Load only metadata before migrating the saved items.
     std::string title;

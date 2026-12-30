@@ -43,15 +43,34 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `library-empty` | Library, Sort and Menu popups |
 | `clip-hold-step` | Clipping selection with the buttons: with `Clipping Hold Moves By` set to Paragraph, holding Down jumps paragraph by paragraph, a single press moves one line, and after marking the start a hold ends on the paragraph's last word and saves |
 | `plugin-reading-progress` | A fixture plugin gets `percent` and `end_percent` when a book closes (first and last page) and when the reader sleeps on the last page |
+| `articles-list` | Home > Articles with two downloaded articles: newest first, not in the Library nor in recent books, closing one returns to the list, and one archived without Wi-Fi leaves the list while its file waits for Readeck |
+| `articles-reader-archive` | An article's last page offers Archive and the next article and does not move it to /Read; the reader menu archives it |
+| `articles-sign-in` | First sign-in to Readeck with the Storyteller address, name and password in one press, a download opened from its last screen, Back to Articles, and an archive that Readeck confirms, which removes the file. The password never reaches the log |
+| `articles-sign-in-code` | Readeck refuses the Storyteller password and the form asks for one; `Use a code instead` signs in |
+| `articles-two-step` | An account with two-step sign-in gets the code to approve instead of an error |
+| `articles-cancel` | With a slow Readeck, Back ends the sign-in and the loading of a list, and the next try works |
+| `articles-downloaded` | Readeck's lists mark and open the articles already on the reader; leaving the Wi-Fi list returns to Articles; the reader menu has no Storyteller sync for an article |
+| `articles-signed-out` | A token Readeck no longer accepts leads to the sign-in, and a Readeck that stops answering is named in the error |
+| `articles-wrong-address` | A wrong Readeck address: the form tells nothing answering from something else answering, and no password is sent |
+| `articles-sync` | The first Sync asks which tags to download, then fetches those articles; the next one takes one press and says nothing is new |
+| `articles-sync-archived` | Sync sends the waiting reading position, then removes the article that was archived in Readeck itself, and keeps the other |
+| `articles-sync-refused` | When Readeck takes no changes, Sync removes nothing: the archive made here and the unsent reading position both keep their article |
+| `articles-sync-cancel` | Back ends a sync that waits for a slow Readeck |
+| `articles-same-title` | Two articles with the same title keep a file each, and both count as downloaded |
+| `articles-large` | A 12 MB article of unknown size with an SD card and a line that fail now and then: the amount received shows, and the download goes on from the saved part |
+| `articles-download-fails` | A download that cannot finish says why and leaves no half-made article |
+| `articles-sleep` | Going to sleep tells Readeck about an archived article and removes it |
 | `clip-hold-page` | The same with `Clipping Hold Moves By` set to Page: the hold ends the selection on the last word of the page, then of the next page (turning to it), and Up comes back a page |
 | `clip-hold-paragraph-pages` | Paragraph hold in a book whose paragraphs are spaced, not indented (`clip-paragraphs.epub`): holding Down lands on a paragraph that opens a page after a page break, then on the paragraph after a full-page picture; Up goes back a paragraph, and after marking the start a hold ends on the paragraph's last word and saves |
 | `clip-hold-line` | Clipping selection with the default step (Line): holding the front Right button moves the cursor one line at a time instead of word by word, holding Left moves back a line, and after marking the start a hold extends the selection line by line and saves |
 | `image-zoom` | EPUB reader with the side Down button set to Full-Page Image: a page without a picture says so, a JPEG picture opens full width in black and white and the button goes back to the page |
 | `image-zoom-png` | The same with a PNG picture and grayscale pictures on, checking the decode log and memory floors |
+| `footnote-legacy-name` | The Footnotes list opens the note that was picked in a book whose notes are marked `<a name="...">` (`legacy-footnotes.epub`), not the first note of the chapter |
+| `finished-moves-to-read` | With `Move Finished to Read Folder` on, a book read to its End of Book page is moved to `/Read` and its menu offers `Mark as Unfinished` |
 | `library-grid-buttons` | Library grid of 11 recent books: front Left and Right move one book, holding Right jumps a page, the side buttons open Sort and the menu |
 | `sleep-wake` | Sleep from Home, wake with Power, back on Home |
 | `storyteller-big-download` | A 16 MB book downloads whole, with free memory staying above 100 KB the whole way |
-| `storyteller-card-write-fail` | The SD card refuses every write past 10 MB of a 16 MB book: three retries from the last saved byte (after 0.5, 1.5 and 3 seconds), then `The SD card stopped saving the book at 10.0 of 16.0 MB.` Leaving the library deletes the saved part. |
+| `storyteller-card-write-fail` | The SD card refuses every write past 10 MB of a 16 MB book: three retries from the last saved byte (after 0.5, 1.5 and 3 seconds), then `The SD card stopped saving the file at 10.0 of 16.0 MB.` Leaving the library deletes the saved part. |
 | `storyteller-card-flaky` | The card fails one write every 3 MB of a 16 MB book and recovers each time: the reader carries on after all five failures and saves the book. The download screen shows how much has arrived (`x of 16.0 MB`). |
 | `storyteller-card-flaky-download-all` | Download all of seven books, one of them 16 MB, with the card failing a write every 2 MB: all seven are saved, the big one after eight failures |
 | `storyteller-description-cover` | The X3/X4 list has no cover column; a book's description page shows its cover beside the title, Next Book shows the next one, and memory stays above the floors |
@@ -65,6 +84,7 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `auto-sync-plugin-article` | Auto Sync leaves a plugin's download (a book with a `.meta.json` next to it) alone |
 | `storyteller-newer-place` | Auto Sync on open and close. The reader sleeps with a book open, the phone plays on to chapter 6: closing the book asks, and does not send chapter 2 over it. Then the phone goes back to chapter 2: opening the book leaves the server there |
 | `storyteller-undo-sync` | The wrong pick in the sync question, both ways. `Undo Sync Choice` in the reader menu opens the other place, and closing the book sends it without asking again |
+| `storyteller-damaged-place` | Auto Sync on open and close. The book's saved place on the card is damaged: opening and closing the book neither replaces it nor sends the first page over the server's place, and the next opening offers the server's |
 | `storyteller-server-off` | Auto Sync on open and close with the server off: a short `Not synced: no answer` and on with it, no error screen. Then a server that takes the request and says nothing: Back ends the wait |
 | `storyteller-first-open` | A book the phone is halfway through is downloaded and opened for the first time: it goes there without asking, and closing sends that page |
 | `storyteller-browse` | Storyteller root, All books, Collections, Reading status (To read, Reading, Read), Authors |
@@ -98,7 +118,11 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `other-firmware-ota-note` | Check for Updates while the spare slot holds the chosen other firmware: the confirmation says the update replaces it and that it is copied back next time |
 
 Storyteller scenarios start `scripts/mock_storyteller_server.py` on a free
-port with the EPUBs in `test/epubs` and link the reader to it.
+port with the EPUBs in `test/epubs` and link the reader to it. Readeck scenarios
+start `scripts/mock_readeck_server.py` on port 8000, where the reader looks for
+Readeck, and install the Readeck plugin from `fixtures/readeck-plugin` (MIT, by
+TranquilMarmot, unchanged). `CROSSINK_LIVE_READECK=1` expects a real Readeck
+there instead.
 
 ## Writing a scenario
 

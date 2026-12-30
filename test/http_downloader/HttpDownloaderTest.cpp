@@ -116,6 +116,55 @@ TEST_P(HttpDownloaderTest, IgnoredRangeRestartsWithoutDuplicateBytes) {
   EXPECT_EQ(requests.size(), 3u);
   EXPECT_EQ(requests[2].count("Range"), 0u);
 }
+TEST_P(HttpDownloaderTest, RepeatedResponseContinuesAfterTheSavedBytes) {
+  // Readeck answers a Range request with the whole article again: the bytes on
+  // the card stay, and only the rest is written.
+  HttpDownloader::DownloadOptions options;
+  options.transport = GetParam();
+  options.stageAsPart = options.replayIgnoredRange = true;
+  options.bufferSize = 2;
+  const auto run = [&] {
+    nextReply = 0;
+    requests.clear();
+    files.clear();
+    return HttpDownloader::downloadToFile("https://example.com/book", "/book", nullptr, nullptr, "", "", options);
+  };
+  const auto chunked = [](std::string body, const bool complete, std::string version = "\"v1\"") {
+    Reply reply{200, std::move(body), 0, "", complete};
+    reply.chunkSize = 2;
+    reply.etag = std::move(version);
+    return reply;
+  };
+  // The second line drops while still in the known part, the third gets further.
+  replies = {chunked("abc", false), chunked("ab", false), chunked("abcde", false), chunked("abcdefgh", true)};
+  ASSERT_EQ(run(), HttpDownloader::OK);
+  EXPECT_EQ(files["/book"], "abcdefgh");
+  ASSERT_EQ(requests.size(), 4u);
+  EXPECT_EQ(requests[1]["Range"], "bytes=3-");
+  EXPECT_EQ(requests[3]["Range"], "bytes=5-");
+  // Another version, or one that ends before the saved part, starts over.
+  replies = {chunked("abc", false), chunked("xyzxyz", true, "\"v2\""), chunked("xyzxyz", true, "\"v2\"")};
+  ASSERT_EQ(run(), HttpDownloader::OK);
+  EXPECT_EQ(files["/book"], "xyzxyz");
+  replies = {chunked("abc", false), chunked("ab", true), chunked("ab", true)};
+  ASSERT_EQ(run(), HttpDownloader::OK);
+  EXPECT_EQ(files["/book"], "ab");
+  EXPECT_EQ(requests[2].count("Range"), 0u);
+}
+TEST_P(HttpDownloaderTest, ReportsBytesWhenTheLengthIsUnknown) {
+  HttpDownloader::DownloadOptions options;
+  options.transport = GetParam();
+  Reply reply{200, "abcdef", 0};
+  replies = {reply};
+  std::vector<std::pair<size_t, size_t>> seen;
+  ASSERT_EQ(HttpDownloader::downloadToFile(
+                "https://example.com/book", "/book",
+                [&seen](const size_t downloaded, const size_t total) { seen.emplace_back(downloaded, total); }, nullptr,
+                "", "", options),
+            HttpDownloader::OK);
+  ASSERT_FALSE(seen.empty());
+  EXPECT_EQ(seen.back(), (std::pair<size_t, size_t>{6, 0}));
+}
 TEST_P(HttpDownloaderTest, RejectsWrongOffsetsAndChangedSizes) {
   for (const auto* range : {"bytes 2-4/6", "bytes 3-5/7", "bytes 3-9/6", "bytes 3-5/*"}) {
     replies = {{200, "abc", 6, "", false}, {206, "def", 3, range, true}};

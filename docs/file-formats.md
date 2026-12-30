@@ -438,14 +438,14 @@ reconciliation instead: `openForReconciliation()` accepts stale sort/search
 keys so each book's `firstSeen` arrival order survives across the rebuild
 even though its fold and permutations are regenerated.
 
-CrossInk's format version is `6`; older indexes rebuild automatically. Versions
-2 through 5 can be read for reconciliation so arrival history survives. The fold
+CrossInk's format version is `11`; older indexes rebuild automatically. Versions
+2 through 10 can be read for reconciliation so arrival history survives. The fold
 version is `3`.
 
 ```c++
 struct ClixHeader {            // 64 bytes, padded to the first 512-byte sector
     char magic[4];              // "CLX1"
-    u8 formatVersion;           // 6
+    u8 formatVersion;           // 11
     u8 foldVersion;             // 3
     u8 flags;                   // bit0: ranks degraded, bit1: dedup degraded, bit2: arrival degraded
     u8 metadataEnabled;         // 0 or 1
@@ -910,6 +910,22 @@ replacements clear the cached document id and map generation in both the main
 record and backup, retaining the catch-up and first-walk stamps. Saved data is
 queued for sync again; the next document lookup recalculates the id even when
 the replacement has the same file size. No binary format version changes.
+
+## `/.crosspoint/article-archive.txt`
+
+Readeck articles archived on the reader and not yet confirmed by the server
+(`src/articles/Articles.cpp`). UTF-8 text, one per line: the Readeck bookmark id
+(letters and digits), a tab, and the article's path in `/Readeck`. At most
+16 KB; lines with another shape are dropped when read. A line goes when Readeck
+answers that the bookmark is archived, or is no longer there, together with the
+article and its `.meta.json` sidecar. The file is deleted with its last line.
+
+## `/.crosspoint/article-sync.json`
+
+What Sync does in Home > Articles, besides the tags (`src/articles/ArticleSync.cpp`):
+`{"remove_archived": false}`. Its presence means the owner has seen the options.
+The tags are `auto_labels` in the Readeck plugin's `config.json`, separated by
+commas, as the plugin's web page writes them.
 
 ## `/.crosspoint/clippings/<bookType>_<crc32(path)>.bin`
 

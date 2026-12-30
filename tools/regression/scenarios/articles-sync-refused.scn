@@ -1,0 +1,36 @@
+# Readeck takes no changes: neither the archive made here nor the reading
+# position gets there, so Sync removes nothing and says what still waits. The
+# article archived in Readeck itself is kept too, for its unsent position.
+@tags gate
+@readeck --signed-in --tags x3 --archived 1 --read-only
+@article Ab3dEfGh1jkLmN Why paper still wins
+@article Bc4eFgHi2klMnO A short history of the bicycle bell
+@sd-text /.crosspoint/article-sync.json {"remove_archived":true}
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sync.*Download articles.*A short history of the bicycle bell.*Why paper still wins 20
+key ENTER 1200
+screen Archive "A short.*Cancel \| Archive 10
+key ENTER
+screen 1 waiting for Wi-Fi.*Why paper still wins 15
+key ENTER
+screen It.*starts.*with.*a.*small.*habit 40
+sleep 2
+key DOWN
+sleep 3
+key BACK
+screen Download articles.*% \| Why paper still wins 30
+key UP x2
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Not everything synced.*Kept until Readeck has your place: 1.*Still to archive in Readeck: 1 60
+shot kept
+sd-file "/Readeck/Why paper still wins.epub.meta.json" Ab3dEfGh1jkLmN
+sd-file "/Readeck/A short history of the bicycle bell.epub.meta.json" Bc4eFgHi2klMnO
+key BACK
+screen 1 waiting for Wi-Fi.*Why paper still wins 30

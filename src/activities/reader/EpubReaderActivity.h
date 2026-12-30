@@ -222,6 +222,7 @@ class EpubReaderActivity final : public Activity {
   void applyKeptPosition(const KeptPosition::Offer& offer);
   // Opens the place the last sync choice left behind (SyncUndo).
   void undoSyncChoice();
+  void askToArchiveArticle(bool returnToReaderMenu);  // src/articles/EpubReaderArticles.cpp
   // Shows a saved position. Holds no lock itself: the caller has the RenderLock.
   void reopenAt(int spineIndex, int pageNumber, int pageCount, std::optional<uint32_t> visibleTextOffset,
                 const char* reason);
@@ -664,7 +665,7 @@ class EpubReaderActivity final : public Activity {
   bool isAtOrPastCompletionTrigger() const;
   bool shouldQueueCompletionPromptOnChapterExit() const;
   void queueCompletionPromptIfNeeded();
-  void setBookCompleted(bool isCompleted);
+  bool setBookCompleted(bool isCompleted);
   void showCompletedFeedback(bool isCompleted);
   void showTiltPageTurnFeedback(bool enabled);
   // Shared dismissal rule for the transient bookmark/completed/tilt confirmations.
@@ -769,6 +770,8 @@ class EpubReaderActivity final : public Activity {
   bool handleFrontlightPanelResult(const FrontlightPanelResult& result) override;
   bool handleExternalReaderMenuAction(uint8_t action) override;
   bool startAutoSyncOnOpen() override;
+  // The saved place can't be read, and no page has been turned since opening.
+  bool onUnreadableSavedPlace() const;
   bool startSyncOnSleep(bool fromTimeout) override;
   bool restorePendingOverlay(const PendingOverlayResume& resume) override;
   void setAutoPageTurnIntervalSeconds(uint16_t seconds);

@@ -37,12 +37,13 @@ inline bool isRootGeneratedLibraryFile(const std::string_view path) {
 }
 
 // Root-only resource folders stay accessible in File Browser. No allocations.
+// "readeck" holds saved articles, which have their own Home screen.
 inline bool isLibraryResourceDirectory(std::string_view path) {
   path = normalizeLibraryRootAliases(path);
   const auto root = path.substr(0, path.find('/'));
-  static constexpr std::array names = {std::string_view("fonts"), std::string_view("dictionaries"),
-                                       std::string_view("plugins"), std::string_view("sleep"),
-                                       std::string_view("sleep-overlay")};
+  static constexpr std::array names = {std::string_view("fonts"),         std::string_view("dictionaries"),
+                                       std::string_view("plugins"),       std::string_view("sleep"),
+                                       std::string_view("sleep-overlay"), std::string_view("readeck")};
   return std::any_of(names.begin(), names.end(),
                      [root](const std::string_view name) { return matchesFoldedLibraryName(root, name); });
 }

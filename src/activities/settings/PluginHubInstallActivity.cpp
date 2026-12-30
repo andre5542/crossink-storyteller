@@ -159,7 +159,7 @@ void PluginHubInstallActivity::onBackButton() { finish(); }
 
 void PluginHubInstallActivity::buildScreen(UiScreen& screen) {
   screenHeader(screen, tr(STR_PLUGIN_HUB));
-  if (buildStatusScreen(screen, true, true)) return;
+  if (buildStatusScreen(screen)) return;
 
   if (state == State::DONE) {
     catalogCenteredBlock(screen, {{tr(STR_DOWNLOAD_COMPLETE), true}, {tr(STR_PLUGIN_HUB_DESCRIPTION)}});
