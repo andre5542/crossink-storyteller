@@ -1,0 +1,32 @@
+# A Readeck that takes its time: Back ends the wait, both while signing in and
+# while a list loads, and the next try works.
+@tags gate
+@storyteller
+@readeck --delay 2
+@timeout 170
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Sign in to Readeck.*To download 20
+key ENTER
+screen WiFi Networks.*regression-wifi 30
+key ENTER
+screen Same as Storyteller.*Sign In 40
+key ENTER
+screen Signing in to Readeck.*Cancel 10
+sleep 1
+key BACK
+screen Check these.*Sign In 6
+key ENTER
+screen Sync downloads the.*Continue.*Remove archived articles 60
+key BACK
+screen Unread.*Favorites 40
+key ENTER
+screen Loading 10
+sleep 1
+key BACK
+screen Unread.*Favorites 6
+key ENTER
+screen Why paper still wins 30

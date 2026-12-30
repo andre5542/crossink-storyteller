@@ -475,3 +475,93 @@ TEST_F(StorytellerClippingSync, OfflineBookmarksWaitForTheNextSync) {
   ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
   EXPECT_EQ(bookmarkRows().size(), 1U);
 }
+
+TEST_F(StorytellerClippingSync, DeletingTheBookHereKeepsItsBookmarksOnTheServer) {
+  addBookmark(2, 0.25f, "Call me Ishmael.");
+  addBookmark(4, 0.5f, "Whenever it is a damp, drizzly November");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  ASSERT_EQ(bookmarkRows().size(), 2U);
+
+  // As BookActions::clearFileMetadata does when a book is deleted.
+  BookmarkStore::deleteForFilePath(BOOK, "epub");
+  ClippingStore::deleteForFilePath(BOOK, "epub");
+
+  // Downloaded again: the bookmarks come back, and nothing is deleted.
+  const unsigned puts = server.puts;
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  EXPECT_EQ(server.puts, puts);
+  ASSERT_EQ(bookmarkRows().size(), 2U);
+  for (const auto& uuid : bookmarkRows()) EXPECT_TRUE(remote(uuid)["deleted"].isNull());
+  EXPECT_EQ(bookmarkCount(), 2U);
+}
+
+TEST_F(StorytellerClippingSync, LosingTheBookmarkFileIsNotDeletingEveryBookmark) {
+  addBookmark(2, 0.25f, "Call me Ishmael.");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  // For example the folder was cleaned up on a computer.
+  std::erase_if(Storage.files, [](const auto& file) { return file.first.starts_with("/.crosspoint/bookmarks/"); });
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  ASSERT_EQ(bookmarkRows().size(), 1U);
+  EXPECT_TRUE(remote(bookmarkRows()[0])["deleted"].isNull());
+  EXPECT_EQ(bookmarkCount(), 1U);
+}
+
+TEST_F(StorytellerClippingSync, DeletingTheLastBookmarkStillReachesTheServer) {
+  addBookmark(2, 0.25f, "Call me Ishmael.");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  {
+    BookmarkStore store;
+    loadBookmarks(store);
+    ASSERT_TRUE(store.removeBookmarkAt(0));
+    store.unload();
+  }
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  EXPECT_FALSE(remote(bookmarkRows()[0])["deleted"].isNull());
+  EXPECT_EQ(bookmarkCount(), 0U);
+}
+
+TEST_F(StorytellerClippingSync, MovingTheBookDoesNotSendItsBookmarksAgain) {
+  constexpr const char* moved = "/Read/test.epub";
+  constexpr const char* renamed = "/Read/Moby-Dick.epub";
+  addBookmark(2, 0.25f, "Call me Ishmael.");
+  addBookmark(4, 0.5f, "Whenever it is a damp, drizzly November");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  const unsigned puts = server.puts;
+
+  // Finished books move to /Read.
+  ASSERT_TRUE(BookmarkStore::migrateForFilePath(BOOK, moved, "Moby-Dick", "Herman Melville", "epub"));
+  EXPECT_EQ(StorytellerClippings::sync(moved, DOCUMENT), Result::Skipped);
+  EXPECT_EQ(server.puts, puts);
+  EXPECT_EQ(bookmarkRows().size(), 2U);
+
+  // Rename in the file browser.
+  BookmarkStore::RenameMigration migration;
+  ASSERT_TRUE(BookmarkStore::beginRenameMigration(moved, renamed, "Moby-Dick", "Herman Melville", "epub", migration));
+  ASSERT_TRUE(BookmarkStore::commitRenameMigration(migration));
+  EXPECT_EQ(StorytellerClippings::sync(renamed, DOCUMENT), Result::Skipped);
+  EXPECT_EQ(server.puts, puts);
+  EXPECT_EQ(bookmarkRows().size(), 2U);
+
+  // A bookmark deleted after the move is deleted everywhere, and only that one.
+  BookmarkStore store;
+  ASSERT_TRUE(store.loadForBook(renamed, "Moby-Dick", "Herman Melville", "epub"));
+  ASSERT_EQ(store.getBookmarks().size(), 2U);
+  ASSERT_TRUE(store.removeBookmarkAt(0));
+  store.unload();
+  ASSERT_EQ(StorytellerClippings::sync(renamed, DOCUMENT), Result::Ok);
+  unsigned deleted = 0;
+  for (const auto& uuid : bookmarkRows()) deleted += remote(uuid)["deleted"].isNull() ? 0 : 1;
+  EXPECT_EQ(deleted, 1U);
+}
+
+TEST_F(StorytellerClippingSync, UndoneRenameKeepsTheBookmarkRecord) {
+  addBookmark(2, 0.25f, "Call me Ishmael.");
+  ASSERT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Ok);
+  const unsigned puts = server.puts;
+  BookmarkStore::RenameMigration migration;
+  ASSERT_TRUE(BookmarkStore::beginRenameMigration(BOOK, "/books/other.epub", "Moby-Dick", "Herman Melville", "epub",
+                                                  migration));
+  ASSERT_TRUE(BookmarkStore::rollbackRenameMigration(migration));
+  EXPECT_EQ(StorytellerClippings::sync(BOOK, DOCUMENT), Result::Skipped);
+  EXPECT_EQ(server.puts, puts);
+}

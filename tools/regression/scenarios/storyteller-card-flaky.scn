@@ -29,5 +29,5 @@ screen Downloading.*Big Book.*[1-9][0-9]*\.[0-9] of 16\.0 MB 60
 log SD write failed; resuming at byte [0-9]+ \(retry 4, 1 here\) 120
 log SD write failed; resuming at byte [0-9]+ \(retry 5, 1 here\) 120
 screen Open the book now\?.*Big Book 150
-expect-no stopped saving the book
+expect-no stopped saving the file
 heap-min-free 100000

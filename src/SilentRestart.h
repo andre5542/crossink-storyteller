@@ -19,6 +19,7 @@ enum class NetworkBootTarget : uint32_t {
   DOWNLOAD_ASSETS = 8,
   PLUGINS = 9,
   OTHER_FIRMWARE = 10,  // payload: the row of the firmware to download
+  ARTICLE_DOWNLOADS = 11,
 };
 
 constexpr bool isNetworkBootTargetValue(const uint32_t value) {
@@ -32,6 +33,7 @@ constexpr bool isNetworkBootTargetValue(const uint32_t value) {
     case NetworkBootTarget::DOWNLOAD_ASSETS:
     case NetworkBootTarget::PLUGINS:
     case NetworkBootTarget::OTHER_FIRMWARE:
+    case NetworkBootTarget::ARTICLE_DOWNLOADS:
       return true;
   }
   return false;
@@ -45,12 +47,16 @@ static_assert(isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::MANAGE_FONTS)) &&
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::DOWNLOAD_ASSETS)) &&
                   isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::PLUGINS)) &&
-                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::OTHER_FIRMWARE)),
+                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::OTHER_FIRMWARE)) &&
+                  isNetworkBootTargetValue(static_cast<uint32_t>(NetworkBootTarget::ARTICLE_DOWNLOADS)),
               "Every network boot target must pass RTC target validation");
 
 // The next silent restart draws no "Loading" popup: the screen still shows
 // what was on it before a quiet network step (an automatic sync).
 void keepPanelOnNextRestart();
+// The next silentRestart() lands on Home > Articles instead of Home, for a
+// network screen that was opened from there.
+void returnToArticlesOnNextRestart();
 bool silentRestart();                     // home screen
 bool silentRestartToSyncSettings();       // Settings > Sync Server
 bool silentRestartToLanguageDownloads();  // Settings > Download Languages

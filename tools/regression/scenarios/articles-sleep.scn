@@ -1,0 +1,23 @@
+# Going to sleep joins the saved Wi-Fi network to tell Readeck about archived
+# articles, and removes them once it has confirmed.
+@tags gate
+@storyteller
+@readeck --signed-in
+@article Ab3dEfGh1jkLmN Why paper still wins
+@sd-text /.crosspoint/wifi.json {"lastConnectedSsid": "regression-wifi", "credentials": [{"ssid": "regression-wifi", "password_obf": ""}]}
+@timeout 160
+screen What's New 30
+key BACK
+screen Browse Files.*Articles
+key DOWN x2
+key ENTER
+screen Why paper still wins 20
+key ENTER 1200
+screen Archive "Why.*wins"\? 10
+key ENTER
+screen 1 waiting for Wi-Fi 15
+sd-file "/Readeck/Why paper still wins.epub" .
+deep-sleep
+log Archived in Readeck and removed: /Readeck/Why paper still wins\.epub 40
+sd-no-file /Readeck/Why paper still wins.epub
+sd-no-file /.crosspoint/article-archive.txt

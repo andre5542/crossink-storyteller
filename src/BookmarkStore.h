@@ -105,6 +105,8 @@ class BookmarkStore {
     std::string sourceSyncPath;
     std::string destinationSyncPath;
     bool syncGuardStaged = false;
+    std::string sourceServerRecord;
+    std::string destinationServerRecord;
     std::string sourceLegacyPath;
     std::string destinationCurrentPath;
     std::string destinationLegacyPath;
@@ -119,8 +121,10 @@ class BookmarkStore {
 
   // The book whose bookmarks are loaded now (empty when none is).
   const std::string& loadedBookPath() const { return bookFilePath; }
-  // The bookmark file of a book; its name keys per-book sync state too.
-  static std::string storeFilePathFor(const std::string& filePath, const std::string& bookType);
+  // Which of an EPUB's bookmarks a Storyteller server knows. A bookmark missing
+  // from the store but listed there was deleted here, so this record must leave
+  // or move together with the bookmark file (see StorytellerClippings.cpp).
+  static std::string serverRecordPath(const std::string& filePath);
   // Title and author saved in a book's bookmark file. False when it has none.
   static bool readStoredBookInfo(const std::string& filePath, const std::string& bookType, std::string& title,
                                  std::string& author);

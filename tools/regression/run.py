@@ -41,6 +41,9 @@ Simulator-only steps (the rig skips them):
   screen-not <regex>     the text on screen now must not match
   sd-file <path> <regex> the file at <path> on the simulated SD card exists and a line matches
   sd-no-file <path>      nothing exists at <path> on the simulated SD card
+  sd-damage <glob>       overwrite the files that match on the simulated SD card (at least
+                         one must) with bytes that mean nothing
+  sd-damaged <glob>      the files that match still hold those bytes
   deep-sleep             put the reader to sleep (wake it with `key`)
   phone-moves <0..1> <xpath>  with @storyteller: another device saves this position for the
                          book whose position the reader last asked for
@@ -75,6 +78,11 @@ Header lines, before the first step:
                                (<event>?<key>: only for books whose sidecar has <key>)
                                and turn Plugins on; its queue is
                                /plugins/regression-events/events.jsonl (nothing answers it)
+  @readeck <mock args>         install the Readeck plugin and start scripts/mock_readeck_server.py on
+                               port 8000, where the reader looks for it next to Storyteller. With
+                               --signed-in the plugin already has its address and token. With
+                               CROSSINK_LIVE_READECK=1, a real Readeck is expected there instead
+  @article <id> <title>        an article downloaded from Readeck earlier; the last one is the newest
   @settings <json object>      merge these values into the reader's settings file
   @wifi                        offer one open Wi-Fi network
   @ota-fixture                 serve GitHub-shaped release feeds for Check for Updates
@@ -118,6 +126,7 @@ SCENARIOS = HERE / "scenarios"
 REFERENCES = HERE / "reference"
 READER_LAYOUT = {"extraParagraphSpacing": 1, "paragraphAlignment": 0}  # 2.0 defaults
 FIXTURE_BOOKS = ROOT / "test" / "epubs"
+DAMAGE = b"\xffdamaged by the regression suite"  # 32 bytes: no size a saved place has
 
 # Log lines that mean the firmware died or would have died on the device.
 FATAL_PATTERNS = [
@@ -344,6 +353,8 @@ class Scenario:
     firmware_releases: dict | None = None  # name -> mode
     sd_text: list = field(default_factory=list)  # (sd path, contents)
     plugin_events: list = field(default_factory=list)
+    readeck: list | None = None
+    articles: list = field(default_factory=list)  # (bookmark id, title)
     settings: dict = field(default_factory=dict)
     smoke: list | None = None
     steps: list = field(default_factory=list)  # (line number, text)
@@ -387,6 +398,12 @@ def load_scenario(path: Path) -> Scenario:
                 sc.firmware.append((sd_path, name, version))
             elif head == "plugin-events":
                 sc.plugin_events = rest.split()
+            elif head == "readeck":
+                sc.readeck = rest.split()
+                sc.wifi = True
+            elif head == "article":
+                bookmark, _, title = rest.partition(" ")
+                sc.articles.append((bookmark, title))
             elif head == "settings":
                 sc.settings.update(json.loads(rest))
             elif head == "wifi":
@@ -657,6 +674,43 @@ def seed_event_plugin(sd: Path, events: list) -> None:
         for name, _, key in (event.partition("?") for event in events)}}))
 
 
+def seed_readeck_plugin(sd: Path, signed_in: bool) -> None:
+    plugin = sd / "plugins" / "readeck"
+    shutil.copytree(HERE / "fixtures" / "readeck-plugin", plugin)
+    if signed_in:
+        (plugin / "config.json").write_text(json.dumps({"server": "http://127.0.0.1:8000", "exclude_labels": ""}))
+        (plugin / "token.json").write_text(json.dumps({"access_token": "made-up-token"}))
+
+
+def seed_articles(sd: Path, articles: list) -> None:
+    folder = sd / "Readeck"
+    folder.mkdir()
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from mock_readeck_server import article_epub
+
+    for hours_ago, (bookmark, title) in enumerate(reversed(articles), 1):
+        path = folder / f"{title}.epub"
+        path.write_bytes(article_epub(title, "Example Weekly"))
+        (folder / f"{title}.epub.meta.json").write_text(json.dumps({"readeck_id": bookmark}))
+        os.utime(path, (time.time() - hours_ago * 3600,) * 2)
+
+
+def start_readeck(args: list, out: Path):
+    proc = subprocess.Popen(
+        [sys.executable, str(ROOT / "scripts" / "mock_readeck_server.py"), *args],
+        stdout=(out / "readeck-server.log").open("w"), stderr=subprocess.STDOUT)
+    for _ in range(75):
+        if proc.poll() is not None:
+            break
+        try:
+            socket.create_connection(("127.0.0.1", 8000), timeout=0.5).close()
+            return proc
+        except OSError:
+            time.sleep(0.2)
+    proc.kill()
+    raise StepFailure("mock Readeck server did not start (is port 8000 taken?)")
+
+
 def merge_settings(sd: Path, values: dict) -> None:
     """Add `values` to the reader's settings file."""
     path = sd / ".crosspoint" / "crossink-settings.json"
@@ -829,7 +883,9 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
                 if hits:
                     raise StepFailure(f"log has {hits[0].strip()[:200]!r}")
             elif cmd == "sd-file":
-                path, _, pattern = arg.partition(" ")
+                # A path with spaces goes in quotes.
+                quoted = re.match(r'"([^"]+)"\s+(.*)$', arg)
+                path, pattern = quoted.groups() if quoted else arg.split(" ", 1) if " " in arg else (arg, "")
                 pattern = pattern.strip()
                 target = sim.ctl.parent / "sd" / path.lstrip("/")
                 if not target.is_file():
@@ -840,6 +896,15 @@ def run_steps(sim: Simulator, sc: Scenario, out: Path, result: Result, args) -> 
             elif cmd == "sd-no-file":
                 if (sim.ctl.parent / "sd" / arg.lstrip("/")).exists():
                     raise StepFailure(f"{arg} exists")
+            elif cmd in ("sd-damage", "sd-damaged"):
+                files = sorted((sim.ctl.parent / "sd").glob(arg.lstrip("/")))
+                if not files:
+                    raise StepFailure(f"nothing on the SD card matches {arg}")
+                for path in files:
+                    if cmd == "sd-damage":
+                        path.write_bytes(DAMAGE)
+                    elif path.read_bytes() != DAMAGE:
+                        raise StepFailure(f"{path.name} was written again: {path.read_bytes()[:40]!r}")
             elif cmd == "phone-moves":
                 progression, _, xpath = arg.partition(" ")
                 server_place(sim, {"progression": float(progression), "xpath": xpath.strip()})
@@ -906,6 +971,13 @@ def run_scenario(sc: Scenario, args, program: Path, out_root: Path) -> Result:
             if sc.plugin_events:
                 seed_event_plugin(sd, sc.plugin_events)
                 merge_settings(sd, {"pluginsEnabled": 1})
+            if sc.readeck is not None:
+                seed_readeck_plugin(sd, "--signed-in" in sc.readeck)
+                merge_settings(sd, {"pluginsEnabled": 1, **READER_LAYOUT})
+                if os.environ.get("CROSSINK_LIVE_READECK") != "1":
+                    helpers.append(start_readeck([arg for arg in sc.readeck if arg != "--signed-in"], out))
+            if sc.articles:
+                seed_articles(sd, sc.articles)
             if sc.settings:
                 merge_settings(sd, sc.settings)
             if sc.wifi:

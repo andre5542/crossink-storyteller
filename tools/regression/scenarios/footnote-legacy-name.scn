@@ -1,0 +1,23 @@
+# A footnote whose target is marked <a name="..."> (books converted from older
+# HTML) opens on that note, not on the first note of the chapter.
+@tags gate
+@reader-book legacy-footnotes.epub
+@settings {"sideButtonDownShort": 16}
+@timeout 150
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen Harbour.*Nothing 40
+sleep 2
+key DOWN
+# Two notes on the page: the first is marked, Down moves to the second.
+screen Select 15
+sleep 1
+key DOWN
+sleep 1
+key ENTER
+screen Quartz 20
+sleep 3
+shot note-17
+screen-not Amber

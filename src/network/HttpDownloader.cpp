@@ -213,15 +213,12 @@ class ProgressNotifier {
   void setTotal(const size_t total) { total_ = total; }
 
   void notify(size_t downloaded, bool force) {
-    // Known gap: with no Content-Length (chunked or close-delimited bodies)
-    // total_ stays 0 and callers never hear about progress, so the OPDS
-    // download screen sits at 0% until the transfer ends. Cancel still works
-    // through shouldCancel. If a server ever does this for books, report
-    // bytes on a timer with total 0 and draw an indeterminate bar.
-    if (!progress_ || !*progress_ || total_ == 0) return;
+    // Without a Content-Length (chunked or close-delimited bodies, as Readeck
+    // sends its articles) total_ stays 0: callers then hear the bytes only.
+    if (!progress_ || !*progress_) return;
 
     const uint32_t now = millis();
-    if (force || downloaded == total_ || downloaded - lastProgressBytes_ >= PROGRESS_UPDATE_BYTES ||
+    if (force || (total_ > 0 && downloaded == total_) || downloaded - lastProgressBytes_ >= PROGRESS_UPDATE_BYTES ||
         now - lastProgressMs_ >= PROGRESS_UPDATE_MS) {
       lastProgressBytes_ = downloaded;
       lastProgressMs_ = now;
@@ -253,6 +250,13 @@ struct Sink {
   int status = 0;
   bool responded = false;
   size_t responseEnd = 0;
+  // Bytes of a repeated response still to drop, and dropped in this attempt
+  // (see DownloadOptions::replayIgnoredRange).
+  size_t replayLeft = 0;
+  size_t replayed = 0;
+  // When the last body bytes arrived: an attempt that ends long after them
+  // ended because the server stopped sending, not because the line dropped.
+  uint32_t lastDataMs = 0;
   std::string validator;
   std::function<bool(std::string_view)> prepareDestination;
   HttpDownloader::DownloadError destinationError = HttpDownloader::OK;
@@ -282,11 +286,29 @@ bool hasExpectedSize(const Sink& sink) {
   return true;
 }
 
+// Drops the part of a repeated response that is on the card already. False when
+// nothing of this buffer is left to write.
+bool dropReplayed(Sink& sink, const uint8_t*& data, size_t& len) {
+  if (sink.replayLeft == 0) return true;
+  sink.lastDataMs = millis();
+  const size_t count = std::min(sink.replayLeft, len);
+  sink.replayLeft -= count;
+  sink.replayed += count;
+  data += count;
+  len -= count;
+  return len > 0;
+}
+
 // Called before any response bytes reach the output, including empty bodies.
 bool prepareResponse(Sink& sink, int status, std::string_view range, bool hasLength, size_t length,
                      const std::string& validator, std::string_view disposition) {
   if (status != 200 && status != 206) return false;
-  if (status == 200 && sink.resumeOffset > 0) {
+  const bool replay = status == 200 && sink.resumeOffset > 0 && sink.options->replayIgnoredRange &&
+                      !sink.validator.empty() && sink.validator == validator;
+  if (replay) {
+    LOG_INF("HTTP", "Server ignored range request; skipping the %zu saved bytes", sink.resumeOffset);
+    sink.replayLeft = sink.resumeOffset;
+  } else if (status == 200 && sink.resumeOffset > 0) {
     sink.rangeIgnored = true;
     return false;
   }
@@ -444,7 +466,7 @@ HttpDownloader::DownloadError runGetWolfSsl(const std::string& url, const std::s
     }
     const int status = http.GET(
         [&http, &sink, &progressNotifier, &prepared, &challengeBytes, &challengeRejected](const uint8_t* data,
-                                                                                          const size_t len) {
+                                                                                          size_t len) {
           const int responseStatus = http.getStatus();
           if (responseStatus == 401 && sink.options->authChallenge) {
             if (len > 8192 - challengeBytes || !sink.options->authChallenge(data, len)) {
@@ -462,6 +484,7 @@ HttpDownloader::DownloadError runGetWolfSsl(const std::string& url, const std::s
             prepared = true;
             progressNotifier.setTotal(sink.total);
           }
+          if (!dropReplayed(sink, data, len)) return true;
           if (!acceptsBody(sink, len)) {
             LOG_ERR("HTTP", "Response exceeds download size policy");
             sink.invalidResponse = true;
@@ -547,6 +570,11 @@ HttpDownloader::DownloadError runGetWolfSsl(const std::string& url, const std::s
       LOG_ERR("HTTP", "Write failed after %zu/%zu bytes", sink.downloaded, sink.total);
       if (!*fileErrorStep) fileErrorStep = "write";
       return HttpDownloader::FILE_ERROR;
+    }
+    if (http.responseComplete() && sink.replayLeft > 0) {
+      LOG_ERR("HTTP", "Repeated response is shorter than the saved part; restarting download");
+      sink.rangeIgnored = true;
+      return HttpDownloader::HTTP_ERROR;
     }
     if (!http.responseComplete() || (sink.total && sink.downloaded != sink.total)) {
       sink.retryable = true;
@@ -753,13 +781,19 @@ HttpDownloader::DownloadError runGetDefault(const std::string& url, const std::s
       }
       if (bytesRead == 0) break;
 
-      if (!acceptsBody(sink, static_cast<size_t>(bytesRead))) {
+#ifdef ESP_ERR_HTTP_EAGAIN
+      lastReadMs = millis();
+#endif
+      auto data = reinterpret_cast<const uint8_t*>(buffer.get());
+      size_t length = static_cast<size_t>(bytesRead);
+      if (!dropReplayed(sink, data, length)) continue;
+      if (!acceptsBody(sink, length)) {
         LOG_ERR("HTTP", "Response exceeds download size policy");
         sink.invalidResponse = true;
         esp_http_client_cleanup(client);
         return HttpDownloader::HTTP_ERROR;
       }
-      if (!sink.write(reinterpret_cast<const uint8_t*>(buffer.get()), static_cast<size_t>(bytesRead))) {
+      if (!sink.write(data, length)) {
         if (sink.diagnostics) sink.diagnostics->callbackRejected = true;
         LOG_ERR("HTTP", "Write failed after %zu/%zu bytes", sink.downloaded, sink.total);
         logNetworkState("Write failure");
@@ -768,12 +802,10 @@ HttpDownloader::DownloadError runGetDefault(const std::string& url, const std::s
         return HttpDownloader::FILE_ERROR;
       }
 
-      sink.downloaded += static_cast<size_t>(bytesRead);
+      sink.downloaded += length;
 #ifdef ESP_ERR_HTTP_EAGAIN
       lastReadMs = millis();
 #endif
-      if (sink.total > 0 && sink.total <= PROGRESS_UPDATE_BYTES) {
-      }
       progressNotifier.notify(sink.downloaded, false);
       if (sink.total > 0 && sink.downloaded >= sink.total) break;
       delay(0);
@@ -782,6 +814,11 @@ HttpDownloader::DownloadError runGetDefault(const std::string& url, const std::s
     const bool complete = esp_http_client_is_complete_data_received(client);
     esp_http_client_cleanup(client);
     progressNotifier.notify(sink.downloaded, true);
+    if (complete && sink.replayLeft > 0) {
+      LOG_ERR("HTTP", "Repeated response is shorter than the saved part; restarting download");
+      sink.rangeIgnored = true;
+      return HttpDownloader::HTTP_ERROR;
+    }
     if (!complete || (sink.total && sink.downloaded != sink.total)) {
       sink.retryable = true;
       LOG_ERR("HTTP", "Incomplete: got %zu of %zu bytes", sink.downloaded, sink.total);
@@ -1095,13 +1132,10 @@ HttpDownloader::DownloadError HttpDownloader::downloadToFile(const std::string& 
   // Test hook state: the last multiple of ..._EVERY bytes whose write failed.
   size_t simFailedMultiple = 0;
 #endif
-  // When the last body bytes arrived: an attempt that ends long after them
-  // ended because the server stopped sending, not because the line dropped.
-  uint32_t lastDataMs = 0;
   sink.write = [&](const uint8_t* data, size_t len) {
     if (!openOutputFile()) return false;
     if (len == 0) return true;
-    lastDataMs = millis();
+    sink.lastDataMs = millis();
 #ifdef SIMULATOR
     // Test hook: the first N downloads fail their first SD write, as a card
     // that stops answering for a moment (seen once on an X3).
@@ -1163,6 +1197,7 @@ HttpDownloader::DownloadError HttpDownloader::downloadToFile(const std::string& 
 
   DownloadError result = HTTP_ERROR;
   HttpDownloadResume::RetryBudget budget;
+  uint8_t fruitlessReplays = 0;
   do {
     if (isCancelRequested(sink.cancelFlag, sink.shouldCancel)) {
       result = ABORTED;
@@ -1174,10 +1209,11 @@ HttpDownloader::DownloadError HttpDownloader::downloadToFile(const std::string& 
     unsyncedBytes = 0;
     sink.rangeIgnored = sink.retryable = sink.invalidResponse = false;
     sink.responseEnd = 0;
+    sink.replayLeft = sink.replayed = 0;
     sink.status = 0;
-    lastDataMs = millis();
+    sink.lastDataMs = millis();
     result = runGet(url, username, password, options.authorizationOrigin, sink, bufferSize, options.transport);
-    const bool silentEnd = millis() - lastDataMs >= STALLED_ATTEMPT_MS;
+    const bool silentEnd = millis() - sink.lastDataMs >= STALLED_ATTEMPT_MS;
     if (sink.destinationError != OK) result = sink.destinationError;
     if (fileOpen) {
       const bool synced = file.sync();
@@ -1245,7 +1281,11 @@ HttpDownloader::DownloadError HttpDownloader::downloadToFile(const std::string& 
       spaceChecked = false;
 #endif
     }
-    if (!budget.again(before, sink.downloaded, silentEnd) ||
+    // Reading past the saved part again is not a stall, but it has to lead somewhere.
+    constexpr uint8_t MAX_FRUITLESS_REPLAYS = 5;
+    fruitlessReplays = sink.replayed > 0 && sink.downloaded == before ? fruitlessReplays + 1 : 0;
+    if (!budget.again(before, sink.downloaded + sink.replayed, silentEnd) ||
+        fruitlessReplays >= MAX_FRUITLESS_REPLAYS ||
         budget.attempts >= (options.maxAttempts ? options.maxAttempts : 1)) {
       if (budget.silentEnds >= HttpDownloadResume::RetryBudget::MAX_SILENT_ENDS)
         LOG_ERR("HTTP", "Server stopped sending %u times in a row; giving up", budget.silentEnds);

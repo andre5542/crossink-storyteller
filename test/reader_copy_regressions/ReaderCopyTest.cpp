@@ -130,6 +130,7 @@ struct Epub {
   Metadata* bookMetadataCache = &metadata;
   std::vector<Spine> spine;
   int guide = 2, guideReads = 0;
+  std::string getCachePath() const { return "/cache"; }
   int getSpineItemsCount() const { return spine.size(); }
   const Spine& getSpineItem(int i) const { return spine.at(i); }
   int resolveHrefToSpineIndex(const std::string&) const;
@@ -166,6 +167,10 @@ struct Reader {
   bool pendingSavedPositionResume = false, resumePageBuildAfterRestart = false;
   int cachedChapterPageNumber = -1, cachedChapterTotalPageCount = -1;
   unsigned cachedVisibleTextOffset = 0;
+  struct {
+    int64_t kept = -1;
+    void protectFallback(uint32_t position) { kept = position; }
+  } progressSaveDebouncer;
   void restore();
 };
 #include "Production.inc"
@@ -250,6 +255,15 @@ int main() {
   noGuide.epub->guide = 0;
   noGuide.restore();
   assert(noGuide.currentSpineIndex == 0);
+  assert(fresh.progressSaveDebouncer.kept == -1);
+  // A saved place that exists but can't be read, or only its backup, is kept.
+  for (const char* left : {"/cache/progress.bin", "/cache/progress.bin.bak"}) {
+    io.files[left] = "damaged";
+    Reader damaged;
+    damaged.restore();
+    assert(damaged.currentSpineIndex == 2 && damaged.progressSaveDebouncer.kept == (2 << 16));
+    io.files.erase(left);
+  }
   APP_STATE.pendingBookmarkSpine = 0;
   APP_STATE.pendingBookmarkProgress = 0.3f;
   Reader bookmark;
