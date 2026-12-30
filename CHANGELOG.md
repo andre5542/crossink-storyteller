@@ -151,6 +151,10 @@
 - The sync conflict screen names the chapter each position is actually in when several chapters share one file, instead of the first chapter in that file.
 - `Download all` no longer appears on the Storyteller Authors, Collections and Series lists, which hold no books.
 - Going back in the Storyteller library and other OPDS catalogs returns to the row you opened instead of the top of the list.
+- Footnotes that use legacy named HTML anchors open, including in converted books (CrossInk #1041).
+- `Sunlight Fading Fix` applies from the first screen after the reader starts (CrossInk #1043).
+- EPUBs moved to `Read` are marked as finished (CrossInk #1042).
+- A cover that stops being made partway no longer leaves an incomplete picture behind (CrossInk, adapted from CrossPoint #4926).
 
 ## [v2.1.0] - 2026-12-14
 

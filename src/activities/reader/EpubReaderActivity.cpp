@@ -2938,6 +2938,15 @@ void EpubReaderActivity::onExit() {
   APP_STATE.readerActivityLoadCount = 0;
   APP_STATE.saveToFile();
 
+  // Complete an automatically moved book only when leaving the End-of-Book
+  // screen. Paging back cancels the automatic move and must not mark it read.
+  if (pendingReadFolderMove && epub && !stats.isCompleted) {
+    const bool atEndOfBook = currentSpineIndex > 0 && currentSpineIndex >= epub->getSpineItemsCount();
+    if (!atEndOfBook || !setBookCompleted(true)) {
+      pendingReadFolderMove = false;
+    }
+  }
+
   finalizeReadingStatsOnExit();
   flushPendingSyncMark();  // before a Read-folder move below renames the entry
 
@@ -6976,9 +6985,9 @@ void EpubReaderActivity::suppressPowerShortcutRelease() {
   mappedInput.suppressNextPowerConfirmRelease();
 }
 
-void EpubReaderActivity::setBookCompleted(bool isCompleted) {
+bool EpubReaderActivity::setBookCompleted(bool isCompleted) {
   if (stats.isCompleted == isCompleted) {
-    return;
+    return true;
   }
 
   stats.setCompleted(isCompleted);
@@ -6998,7 +7007,7 @@ void EpubReaderActivity::setBookCompleted(bool isCompleted) {
     pendingReadFolderMove = false;
   }
   refreshCachedTimeLeftEstimate();
-  if (!stats.save(epub->getCachePath())) return;
+  if (!stats.save(epub->getCachePath())) return false;
   pendingSync.mark(epub->getPath(), SyncPending::STATS_BIT);
   BookSyncFile::onFinishedChanged(epub->getPath(), isCompleted);
   if (statsTrackingActive) {
@@ -7009,6 +7018,7 @@ void EpubReaderActivity::setBookCompleted(bool isCompleted) {
     }
     globalStats.save();
   }
+  return true;
 }
 
 void EpubReaderActivity::showCompletedFeedback(bool isCompleted) {

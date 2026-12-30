@@ -65,6 +65,8 @@ A crash also writes `crash-backtrace.txt` (the backtrace resolved with
 | `clip-hold-line` | Clipping selection with the default step (Line): holding the front Right button moves the cursor one line at a time instead of word by word, holding Left moves back a line, and after marking the start a hold extends the selection line by line and saves |
 | `image-zoom` | EPUB reader with the side Down button set to Full-Page Image: a page without a picture says so, a JPEG picture opens full width in black and white and the button goes back to the page |
 | `image-zoom-png` | The same with a PNG picture and grayscale pictures on, checking the decode log and memory floors |
+| `footnote-legacy-name` | The Footnotes list opens the note that was picked in a book whose notes are marked `<a name="...">` (`legacy-footnotes.epub`), not the first note of the chapter |
+| `finished-moves-to-read` | With `Move Finished to Read Folder` on, a book read to its End of Book page is moved to `/Read` and its menu offers `Mark as Unfinished` |
 | `library-grid-buttons` | Library grid of 11 recent books: front Left and Right move one book, holding Right jumps a page, the side buttons open Sort and the menu |
 | `sleep-wake` | Sleep from Home, wake with Power, back on Home |
 | `storyteller-big-download` | A 16 MB book downloads whole, with free memory staying above 100 KB the whole way |
