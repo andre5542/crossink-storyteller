@@ -1021,10 +1021,10 @@ bool readClippingQuotePage(ClippingQuoteSearch& search, Section& section) {
   forEachVisiblePageWord(*page, [&](const uint16_t, const PageTextLine&, const TextBlock& block, const size_t i) {
     const auto source = block.wordSourceRange(i);
     if (!source.valid()) return true;
-    const std::string_view word(block.wordText(i), block.wordTextLen(i));
+    const std::string_view visibleWord(block.wordText(i), block.wordTextLen(i));
     for (size_t item = 0; item < search.count; ++item) {
-      search.items[item].locator.addWord(word, block.wordEndsWithInsertedHyphen(i), &block != previous, source.start,
-                                         source.end, search.nextPage);
+      search.items[item].locator.addWord(visibleWord, block.wordEndsWithInsertedHyphen(i), &block != previous,
+                                         source.start, source.end, search.nextPage);
     }
     previous = &block;
     return true;
