@@ -1,27 +1,6 @@
-> This is my fork of [CrossInk](https://github.com/uxjulia/CrossInk), which is a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader). It adds support for [Storyteller](https://storyteller.sh/docs/welcome), a self-hosted server for ebooks and audiobooks. It is not affiliated with these projects, so do not report its problems there.
->
-> - Your reading position syncs with Storyteller's phone app, web reader, and the Kindle. You link the reader with a code, not a password.
-> - `File Transfer > Storyteller` shows your library, and you can search it and download books.
-> - `Articles` shows web articles that you saved with Readeck.
-> - `Check for Updates` installs this fork's [releases](../../releases), on the [Stable or Nightly channel](docs/release-channels.md).
->
-> <img src="./docs/images/storyteller/sync-question.png" height="400" alt="The sync question, with the place of the phone and the place of the reader" /> <img src="./docs/images/articles/list.png" height="400" alt="The Articles screen, with Sync, Download articles, and two articles" />
->
-> _The question when the phone and the reader are at different places, and `Articles`, in the simulator with test books._
->
-> [Fork changes](./docs/fork-changes.md) has the full list, with pictures. [Storyteller](./docs/storyteller.md) explains the setup, and which server you need.
->
-> It is only tested on an Xteink X3. The releases have firmware for the X3, X4, and X4 Classic. See [Installation](./docs/installation.md#installing-this-storyteller-fork), and [Getting started](./docs/development/getting-started.md#this-storyteller-fork) if you want to build it.
->
-> The [phone app and server](https://github.com/andre5542/storyteller) and the [Kindle plugin](https://github.com/andre5542/storyteller-koreader-plugin) have their own repositories. The [setup guide](https://github.com/andre5542/ereader-setup) shows how the parts fit together.
->
-> ---
->
-> _CrossInk's README:_ CrossInk is a personal fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader) with a focus on improved fonts and minimal reading stats.
+> **This is a personal fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)** with a focus on improved fonts and minimal reading stats.
 
 ### Supported Devices
-
-_CrossInk supports all these devices. This fork is only tested on the X3._
 
 - Xteink X3
 - Xteink X4
@@ -134,8 +113,6 @@ CrossInk runs on a small, low-power chip with limited memory (especially on the 
 The fastest way to install CrossInk is with Inky, CrossInk's web companion app: https://inky.crossink.dev/#flash-tools. Connect your reader to your computer with a USB cable and follow the steps on the page.
 
 You can also download a `firmware-*.bin` file from the [releases page](https://github.com/uxjulia/CrossInk/releases) and flash it with the web installer or the command line.
-
-_For this fork, use the `firmware-*.bin` from [its own releases](../../releases/latest). Inky installs the original CrossInk, without Storyteller._
 
 See [Installation](./docs/installation.md) for step-by-step flashing and revert instructions.
 
