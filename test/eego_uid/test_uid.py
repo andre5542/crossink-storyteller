@@ -70,7 +70,7 @@ int main() {
                   ("-DFREEINK_DEVICE_EEGO_A4=0",),
                   ("-DFREEINK_DEVICE_EEGO_A4=1", "-DSIMULATOR")):
         binary = work / "test"
-        subprocess.run([args.cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", *flags,
+        subprocess.run([args.cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-Wno-error=format-truncation", *flags,
                         "-I" + str(work), "-I" + str(ROOT / "lib/DeviceInfo"),
                         "-I" + str(ROOT / "freeink-sdk/libs/hardware/BoardConfig/include"),
                         str(work / "test.cpp"), str(ROOT / "lib/DeviceInfo/HalDeviceIdentity.cpp"),

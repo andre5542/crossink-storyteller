@@ -50,6 +50,13 @@ struct Preferences {
 };
 ''',
     "Logging.h": '#pragma once\n#define LOG_DBG(...) ((void)0)\n#define LOG_ERR(...) ((void)0)\n',
+    "esp_attr.h": "#pragma once\n#define RTC_NOINIT_ATTR\n",
+    "esp_system.h": r'''
+#pragma once
+enum esp_reset_reason_t { ESP_RST_POWERON, ESP_RST_SW, ESP_RST_DEEPSLEEP };
+inline esp_reset_reason_t resetReason = ESP_RST_POWERON;
+inline esp_reset_reason_t esp_reset_reason() { return resetReason; }
+''',
     "esp_netif.h": r'''
 #pragma once
 #include <Arduino.h>
@@ -113,9 +120,14 @@ CHECK = r'''
 #include <esp_sntp.h>
 #include <Arduino.h>
 #include <Preferences.h>
+#include <esp_system.h>
+#include <initializer_list>
 #include <cassert>
 #include <cstring>
 int main() {
+  // No clock is shown before a real one was set.
+  assert(trustedtime::wallNow() == 0);
+
   // adopt(): the RTC baseline. Runs before the SNTP checks so the in-RAM floor
   // still starts at 0. Asserted on the floor, not on time(): settimeofday()
   // cannot move the clock of whatever host runs this check. Baselines come from
@@ -171,6 +183,14 @@ int main() {
 
   trustedtime::adopt(rtcNow + 3600);
   assert(storedFloor == rtcNow + 3600);
+
+  // An RTC that was adopted is a wall clock. It lasts through deep sleep and a
+  // restart, but not through a power loss.
+  for (const auto reason : {ESP_RST_DEEPSLEEP, ESP_RST_SW, ESP_RST_POWERON}) {
+    resetReason = reason;
+    trustedtime::initWallClock();
+    assert((trustedtime::wallNow() != 0) == (reason != ESP_RST_POWERON));
+  }
 
   // init()'s floor restore must leave an adopted floor alone, and a clock the
   // floor already trusts is reported rather than pulled back to the host date.

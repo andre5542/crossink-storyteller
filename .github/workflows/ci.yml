@@ -85,9 +85,6 @@ jobs:
           cache-scope: native-tests
 
       # Left out:
-      # - CrashTaskContext, PluginDownloadLifecycle, EegoFrontlightVariant and
-      #   EegoUid compile their own sources with -Werror, which GCC rejects
-      #   (range-loop copies, a missing <cmath> in the SDK, a UID buffer).
       # - I18nTranslation wants every language to translate every key; this
       #   fork adds English-only strings (see docs/languages.md).
       # - date_formatting and I18nIntegration install every community language,
@@ -136,7 +133,7 @@ jobs:
       - name: Run native tests
         run: >-
           ctest --test-dir build-tests --output-on-failure -j"$(nproc)"
-          -E '^(CrashTaskContextRegression|PluginDownloadLifecycleRegression|EegoFrontlightVariantRegression|EegoUidRegression|I18nTranslationTest|date_formatting|I18nIntegrationTest)$'
+          -E '^(I18nTranslationTest|date_formatting|I18nIntegrationTest)$'
 
   return-shim:
     # The "Other Firmware" return shim (tools/return-shim): the generated blobs

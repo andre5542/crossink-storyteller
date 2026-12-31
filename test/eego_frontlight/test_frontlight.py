@@ -15,7 +15,7 @@ def run(cxx):
     sdk = ROOT / 'freeink-sdk/libs/hardware'
     with tempfile.TemporaryDirectory(prefix='eego-frontlight-') as directory:
         binary = str(Path(directory) / 'test')
-        subprocess.run([cxx, '-std=c++17', '-Wall', '-Wextra', '-Werror',
+        subprocess.run([cxx, '-std=c++17', '-include', 'cmath', '-Wall', '-Wextra', '-Werror',
                         '-DFREEINK_DEVICE_EEGO_A4=1',
                         '-I' + str(HERE / 'stubs'),
                         '-I' + str(sdk / 'FrontlightManager/test/host/stubs'),

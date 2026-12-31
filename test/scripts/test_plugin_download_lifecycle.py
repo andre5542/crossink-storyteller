@@ -26,6 +26,7 @@ harness = r"""
 #include <utility>
 #include <vector>
 #define LOG_ERR(...) ((void)0)
+#define tr(id) #id
 std::vector<std::string> events;
 struct Heap {
   uint32_t free = 0, largest = 0;
@@ -41,8 +42,11 @@ struct Renderer {
 };
 struct Activity { void onExit() { events.push_back("exit"); } };
 constexpr int WIFI_MODE_NULL = 0, WIFI_OFF = 0;
+constexpr int WL_CONNECTED = 3;
 struct Wifi {
   int current = 0;
+  int status() { return WL_CONNECTED; }
+  int RSSI() { return -60; }
   int getMode() { return current; }
   void disconnect(bool) { events.push_back("disconnect"); }
   void mode(int value) { current = value; events.push_back("off"); }
@@ -51,8 +55,21 @@ void delay(int value) { assert(value == 30); events.push_back("delay"); }
 // A returning restart also models deep sleep suppressing the real helper.
 void silentRestart() { events.push_back("restart"); }
 struct RenderLock { RenderLock() {} };
+struct FsHelpers {
+  static bool hasEpubExtension(const std::string& path) {
+    return path.size() > 5 && path.compare(path.size() - 5, 5, ".epub") == 0;
+  }
+};
+bool isEpubArchive(const std::string&) { return true; }
+template <typename... Args> void appendDownloadLog(const char*, Args...) { events.push_back("log"); }
 struct HttpDownloader {
-  enum DownloadError { OK, HTTP_ERROR };
+  enum DownloadError { OK, HTTP_ERROR, FILE_ERROR, ABORTED, UNAUTHORIZED };
+  struct FailureInfo {
+    int status = 0;
+    size_t received = 0, total = 0;
+    uint8_t cardWriteFailures = 0, cardErrorCode = 0;
+  };
+  static const char* lastFileErrorStep() { return "write"; }
   enum class Transport { ESP_HTTP, WOLFSSL };
   using Header = std::pair<std::string, std::string>;
   struct DownloadOptions {
@@ -60,30 +77,39 @@ struct HttpDownloader {
     bool stageAsPart = false, checkFreeSpace = false;
     const std::vector<Header>* headers = nullptr;
     std::function<bool()> shouldCancel;
+    FailureInfo* failure = nullptr;
+    bool (*validate)(const std::string&) = nullptr;
+    bool replayIgnoredRange = false;
   };
   static Transport lastTransport;
+  static DownloadError answer;
   static DownloadError downloadToFile(const std::string& url, const std::string& dest,
       std::function<void(size_t, size_t)> progress, const bool* cancel,
       const std::string& user, const std::string& password, const DownloadOptions& options) {
     events.push_back("download");
     lastTransport = options.transport;
-    assert(url == "https://example.invalid/file" && dest == "/file");
+    const bool book = dest == "/file.epub";
+    assert(url == "https://example.invalid/file" && (book || dest == "/file"));
+    assert(options.failure && options.replayIgnoredRange == book && (options.validate == isEpubArchive) == book);
     assert(user == "user" && password == "password");
     assert(options.stageAsPart && options.checkFreeSpace);
     assert(options.headers && options.headers->size() == 1);
     assert(options.headers->front().first == "X-Test");
     assert(cancel && !*cancel && !options.shouldCancel());
     progress(10, 20);
-    return OK;
+    return answer;
   }
 };
 HttpDownloader::Transport HttpDownloader::lastTransport;
+HttpDownloader::DownloadError HttpDownloader::answer = HttpDownloader::OK;
+std::string downloadFailureText(HttpDownloader::DownloadError, const HttpDownloader::FailureInfo&) { return "why"; }
 struct CatalogActivity : Activity {
   Renderer renderer;
   size_t downloadProgress = 99, downloadTotal = 99;
   int lastRenderedPercent = 99;
   unsigned long lastProgressUpdateMs = 99;
   bool cancelDownload = false;
+  std::string failureText = "old", statusMessage;
   void onExit();
   void onDownloadProgress(size_t done, size_t total) { downloadProgress = done; downloadTotal = total; }
 """ + download_declaration + r"""
@@ -110,7 +136,7 @@ int main() {
   for (T transport : {T::WOLFSSL, T::ESP_HTTP}) {
     const uint32_t minFree = transport == T::WOLFSSL ? 40000 : 65536;
     const uint32_t minLargest = transport == T::WOLFSSL ? 20000 : 32768;
-    for (const auto memory : {std::pair{minFree - 1, minLargest}, std::pair{minFree, minLargest - 1},
+    for (const auto& memory : {std::pair{minFree - 1, minLargest}, std::pair{minFree, minLargest - 1},
                              std::pair{minFree, minLargest}, std::pair{65536u, 32768u}}) {
       ESP.free = memory.first;
       ESP.largest = memory.second;
@@ -124,13 +150,28 @@ int main() {
         assert((events == std::vector<std::string>{"cache", "download"}));
         assert(HttpDownloader::lastTransport == transport);
         assert(catalog.downloadProgress == 10 && catalog.downloadTotal == 20);
-      } else assert(events.size() == 1);
+        assert(catalog.failureText.empty());
+      } else {
+        assert(events.size() == 1);
+        assert(catalog.failureText == "STR_DOWNLOAD_FAILED_MEMORY");
+      }
     }
   }
   ESP.free = 40000;
   ESP.largest = 20000;
   assert(catalog.downloadFile("https://example.invalid/file", "/file", "user", "password", headers) == HttpDownloader::OK);
   assert(HttpDownloader::lastTransport == T::WOLFSSL);
+
+  // Only a real failure says why and goes in the log.
+  using E = HttpDownloader::DownloadError;
+  for (const E result : {E::OK, E::HTTP_ERROR, E::FILE_ERROR, E::ABORTED, E::UNAUTHORIZED}) {
+    HttpDownloader::answer = result;
+    events.clear();
+    assert(catalog.downloadFile("https://example.invalid/file", "/file.epub", "user", "password", headers) == result);
+    const bool failed = result == E::HTTP_ERROR || result == E::FILE_ERROR;
+    assert(catalog.failureText == (failed ? "why" : ""));
+    assert((events.back() == "log") == failed);
+  }
 }
 """
 
