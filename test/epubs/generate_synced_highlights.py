@@ -105,13 +105,17 @@ FILES = {
 }
 
 
+def write(archive: ZipFile, files: dict) -> None:
+    for name, text in {"mimetype": "application/epub+zip", **files}.items():
+        info = ZipInfo(name, FIXED_TIME)
+        info.compress_type = ZIP_STORED if name == "mimetype" else ZIP_DEFLATED
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, text.encode("utf-8"))
+
+
 def main() -> None:
     with ZipFile(OUTPUT, "w") as archive:
-        for name, text in {"mimetype": "application/epub+zip", **FILES}.items():
-            info = ZipInfo(name, FIXED_TIME)
-            info.compress_type = ZIP_STORED if name == "mimetype" else ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, text.encode("utf-8"))
+        write(archive, FILES)
     print(f"wrote {OUTPUT}")
 
 

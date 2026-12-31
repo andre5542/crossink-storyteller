@@ -70,7 +70,7 @@ std::optional<size_t> findSerializedPageMarker(const std::vector<uint8_t>& bytes
 }  // namespace
 
 namespace {
-constexpr uint8_t kFullVersion = 135;
+constexpr uint8_t kFullVersion = 136;
 constexpr uint8_t kPreDashPunctuationFullVersion = 128;
 constexpr uint8_t kPreDashPunctuationPartialVersion = 0x83;
 constexpr uint8_t kPreCaseFixFullVersion = 129;
@@ -86,7 +86,7 @@ constexpr uint8_t kPreImageAlignmentPartialVersion = 0xCF;
 constexpr uint8_t kPreFieldsetFullVersion = 93;
 constexpr uint8_t kPreFieldsetPartialVersion = 0xCE;
 constexpr uint8_t kS3BitmapFullVersion = 90;
-constexpr uint8_t kPartialVersion = 0xA1;
+constexpr uint8_t kPartialVersion = 0xA2;
 constexpr uint8_t kS3BitmapPartialVersion = 0xCB;
 constexpr uint8_t kC3BitmapFullVersion = 89;
 constexpr uint8_t kC3BitmapPartialVersion = 0xCA;

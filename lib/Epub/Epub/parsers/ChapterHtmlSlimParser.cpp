@@ -16,6 +16,7 @@
 #include <strings.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
@@ -127,6 +128,32 @@ void ChapterHtmlSlimParser::clearReferenceExclusionIfClosed() {
 }
 
 bool isWhitespace(const char c) { return c == ' ' || c == '\r' || c == '\n' || c == '\t'; }
+
+// French puts a space before ; : ? ! and inside « ». Many books and articles use
+// a plain space there, which lets a line start with "?" or end with "«".
+// `before` is the word so far, `after` starts behind the space. It is empty when
+// a tag follows the space.
+bool isFrenchPunctuationSpace(const std::string_view before, const std::string_view after) {
+  constexpr std::string_view OPENING = "\xC2\xAB";
+  constexpr std::string_view CLOSING = "\xC2\xBB";
+  if (before.size() >= OPENING.size() && before.substr(before.size() - OPENING.size()) == OPENING) {
+    return after.empty() || !isWhitespace(after[0]);
+  }
+  size_t end = 0;
+  while (end < after.size()) {
+    const char c = after[end];
+    if (c == ';' || c == ':' || c == '?' || c == '!') {
+      ++end;
+    } else if (after.substr(end, CLOSING.size()) == CLOSING) {
+      end += CLOSING.size();
+    } else {
+      break;
+    }
+  }
+  if (end == 0) return false;
+  // Not ":name" or "!important".
+  return end == after.size() || !std::isalnum(static_cast<unsigned char>(after[end]));
+}
 
 static char asciiLower(const char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; }
 
@@ -1308,6 +1335,25 @@ bool ChapterHtmlSlimParser::makeRoomForWordCodepoint(const unsigned char* next) 
 }
 
 // flush the contents of partWordBuffer to currentTextBlock
+void ChapterHtmlSlimParser::addNoBreakSpace(const uint32_t visibleOffset, const uint32_t sourceOffset,
+                                            const uint32_t referenceOffset) {
+  if (partWordBufferIndex > 0) flushPartWordBuffer();
+
+  partWordBuffer()[0] = ' ';
+  partWordBuffer()[1] = '\0';
+  partWordBufferIndex = 1;
+  partWordInlinePadding = pendingInlinePadding;
+  pendingInlinePadding = 0;
+  partWordVisibleOffset = visibleOffset;
+  partWordSourceOffset = sourceOffset;
+  partWordReferenceOffset = referenceOffset;
+  nextWordContinues = true;  // Attach space to previous word (no break).
+  flushPartWordBuffer();
+
+  nextWordContinues = true;  // Next real word attaches to this space (no break).
+  capitalizePending = true;
+}
+
 void ChapterHtmlSlimParser::flushPartWordBuffer() {
   if (lowMemoryAbort) {
     partWordBufferIndex = 0;
@@ -4363,6 +4409,17 @@ void XMLCALL ChapterHtmlSlimParser::characterData(void* userData, const XML_Char
       if (startsCodepoint && countSourceOffsets) codepointSourceOffset++;
       continue;
     }
+    if (s[i] == ' ' && self->currentTextBlock &&
+        (self->partWordBufferIndex > 0 || !self->currentTextBlock->isEmpty()) &&
+        isFrenchPunctuationSpace(
+            std::string_view(self->partWordBuffer(), static_cast<size_t>(self->partWordBufferIndex)),
+            std::string_view(s + i + 1, static_cast<size_t>(len - i - 1)))) {
+      // The same as a no-break space, below.
+      self->addNoBreakSpace(codepointOffset, codepointSourceOffset, codepointReferenceOffset);
+      if (startsCodepoint && countVisibleOffsets) codepointOffset++;
+      if (startsCodepoint && countSourceOffsets) codepointSourceOffset++;
+      continue;
+    }
     if (isWhitespace(s[i])) {
       // Currently looking at whitespace, if there's anything in the word buffer, flush it
       if (self->partWordBufferIndex > 0) {
@@ -4397,24 +4454,7 @@ void XMLCALL ChapterHtmlSlimParser::characterData(void* userData, const XML_Char
     //   standalone word for hyphenation purposes, so Liang patterns can produce
     //   "200 Quadrat-" / "kilometer" instead of the unusable "200" / "Quadratkilometer".
     if (static_cast<uint8_t>(s[i]) == 0xC2 && i + 1 < len && static_cast<uint8_t>(s[i + 1]) == 0xA0) {
-      if (self->partWordBufferIndex > 0) {
-        self->flushPartWordBuffer();
-      }
-
-      self->partWordBuffer()[0] = ' ';
-      self->partWordBuffer()[1] = '\0';
-      self->partWordBufferIndex = 1;
-      self->partWordInlinePadding = self->pendingInlinePadding;
-      self->pendingInlinePadding = 0;
-      self->partWordVisibleOffset = codepointOffset;
-      self->partWordSourceOffset = codepointSourceOffset;
-      self->partWordReferenceOffset = codepointReferenceOffset;
-      self->nextWordContinues = true;  // Attach space to previous word (no break).
-      self->flushPartWordBuffer();
-
-      self->nextWordContinues = true;  // Next real word attaches to this space (no break).
-
-      self->capitalizePending = true;
+      self->addNoBreakSpace(codepointOffset, codepointSourceOffset, codepointReferenceOffset);
       i++;  // Skip the second byte (0xA0)
       if (countVisibleOffsets) codepointOffset++;
       if (countSourceOffsets) codepointSourceOffset++;
@@ -4424,24 +4464,7 @@ void XMLCALL ChapterHtmlSlimParser::characterData(void* userData, const XML_Char
     // U+202F (narrow no-break space) — identical logic to U+00A0 above.
     if (static_cast<uint8_t>(s[i]) == 0xE2 && i + 2 < len && static_cast<uint8_t>(s[i + 1]) == 0x80 &&
         static_cast<uint8_t>(s[i + 2]) == 0xAF) {
-      if (self->partWordBufferIndex > 0) {
-        self->flushPartWordBuffer();
-      }
-
-      self->partWordBuffer()[0] = ' ';
-      self->partWordBuffer()[1] = '\0';
-      self->partWordBufferIndex = 1;
-      self->partWordInlinePadding = self->pendingInlinePadding;
-      self->pendingInlinePadding = 0;
-      self->partWordVisibleOffset = codepointOffset;
-      self->partWordSourceOffset = codepointSourceOffset;
-      self->partWordReferenceOffset = codepointReferenceOffset;
-      self->nextWordContinues = true;
-      self->flushPartWordBuffer();
-
-      self->nextWordContinues = true;
-
-      self->capitalizePending = true;
+      self->addNoBreakSpace(codepointOffset, codepointSourceOffset, codepointReferenceOffset);
       i += 2;  // Skip the remaining two bytes (0x80 0xAF)
       if (countVisibleOffsets) codepointOffset++;
       if (countSourceOffsets) codepointSourceOffset++;

@@ -1,0 +1,15 @@
+# French puts a space before ; : ? ! and inside « ». Many books use a plain
+# space there. No line may start with one of these signs, or end with "«".
+@tags gate
+@reader-book french-punctuation.epub
+# Without smoothing, because the screenshots do not see pages drawn in gray.
+@settings {"textAntiAliasing": 0}
+screen What's New 30
+key BACK
+screen Browse Files
+key ENTER
+screen gardien 40
+sleep 3
+shot page
+heap-min-free 60000
+heap-min-block 40000
