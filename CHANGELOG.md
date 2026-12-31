@@ -69,6 +69,7 @@
 
 ### Fixed
 
+- Some JPEG covers and pictures had small marks with the wrong shade next to sharp lines. The picture decoder now reads every bit of these files.
 - Large articles download from Readeck. An article with many pictures can be 10 MB or more, and after any hiccup on the line or the SD card the download started again from zero, because Readeck cannot send the rest of a file, only the whole one again. The screen stayed at `0 KB` all along, so it looked as if nothing happened until it failed. The reader now skips what is already on the card and goes on from there, up to a limit.
 - A download that fails in Articles or a plugin says why, as book downloads do: the server, the line, the SD card (and how far it got), or too little free memory. Before, every reason read `Download failed`. The details also go to `/.crosspoint/download_log.txt`.
 - Two Readeck articles with the same title no longer overwrite each other: the second one gets part of its Readeck id in its file name.

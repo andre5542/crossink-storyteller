@@ -1,0 +1,42 @@
+Subject: [PATCH] Load all the bits of a baseline AC coefficient
+
+A Huffman code can use up to 16 bits and the coefficient after it up to 10.
+The decoder loaded more data before the code, not before the coefficient, so
+after a long code the last bits of the coefficient were read as 0. The picture
+stayed in step, but the 8x8 block got wrong shades. This is more frequent with
+the 32-bit registers of the ESP32-C3.
+---
+diff --git a/src/jpeg.inl b/src/jpeg.inl
+index efe23f6..b431642 100644
+--- a/src/jpeg.inl
++++ b/src/jpeg.inl
+@@ -2210,6 +2210,14 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
+             usHuff &= 0xf; // get (SSSS) - extra length
+             if (pZig < pEnd2 && usHuff)
+             {
++                // CrossInk patch: a code of up to 16 bits can leave too few
++                // bits in the register for the coefficient that follows it.
++                if (ulBitOff > (REGISTER_WIDTH - 17)) // need to get more data
++                {
++                    pBuf += (ulBitOff >> 3);
++                    ulBitOff &= 7;
++                    ulBits = MOTOLONG(pBuf);
++                }
+                 ulCode = ulBits << ulBitOff;
+                 ulTemp = ~(my_ulong) (((my_long) ulCode) >> (REGISTER_WIDTH-1)); // slide sign bit across other 63 bits
+                 ulCode >>= (REGISTER_WIDTH - usHuff);
+@@ -2256,6 +2264,14 @@ static int JPEGDecodeMCU(JPEGIMAGE *pJPEG, int iMCU, int *iDCPredictor)
+             usHuff &= 0xf; // get (SSSS) - extra length
+             if (pZig < pEnd2 && usHuff)
+             {
++                // CrossInk patch: a code of up to 16 bits can leave too few
++                // bits in the register for the coefficient that follows it.
++                if (ulBitOff > (REGISTER_WIDTH - 17)) // need to get more data
++                {
++                    pBuf += (ulBitOff >> 3);
++                    ulBitOff &= 7;
++                    ulBits = MOTOLONG(pBuf);
++                }
+                 ulCode = ulBits << ulBitOff;
+                 ulTemp = ~(my_ulong) (((my_long) ulCode) >> (REGISTER_WIDTH-1)); // slide sign bit across other 63 bits
+                 ulCode >>= (REGISTER_WIDTH - usHuff);

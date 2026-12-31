@@ -64,4 +64,38 @@ TEST_P(JpegDecoderTest, KeepsStripeColumnsAlignedAcrossRows) {
 INSTANTIATE_TEST_SUITE_P(ScanLayouts, JpegDecoderTest,
                          ::testing::Values("luma-422", "luma-420", "luma-440", "luma-444", "luma-422-partial",
                                            "luma-422-wide", "interleaved-422", "interleaved-420", "baseline-422"));
+
+std::vector<uint8_t> readFixture(const std::string& name) {
+  std::ifstream file(std::string(JPEG_FIXTURE_DIR) + "/" + name, std::ios::binary);
+  return {std::istreambuf_iterator<char>(file), {}};
+}
+
+// Large coefficients after 16-bit Huffman codes lost their last bits (patch
+// 0005), and the decoder's x86 code lost data of files longer than its buffer
+// (NO_SIMD). libjpeg's result is next to the fixture.
+TEST(JpegLongCodesTest, MatchesLibjpeg) {
+  constexpr int kSize = 128;
+  auto bytes = readFixture("long-codes.jpg");
+  const auto expected = readFixture("long-codes.pgm");
+  constexpr size_t kPixels = static_cast<size_t>(kSize) * kSize;
+  ASSERT_GT(expected.size(), kPixels);
+  const size_t header = expected.size() - kPixels;
+
+  JPEGDEC decoder;
+  ASSERT_EQ(decoder.openRAM(bytes.data(), static_cast<int>(bytes.size()), collectPixels), 1);
+  ASSERT_EQ(decoder.getWidth(), kSize);
+  ASSERT_EQ(decoder.getHeight(), kSize);
+  DecodedImage image{kSize, kSize, std::vector<uint8_t>(kPixels), std::vector<int>(kPixels)};
+  decoder.setPixelType(EIGHT_BIT_GRAYSCALE);
+  decoder.setUserPointer(&image);
+  ASSERT_EQ(decoder.decode(0, 0, 0), 1);
+  decoder.close();
+
+  for (int y = 0; y < kSize; ++y) {
+    for (int x = 0; x < kSize; ++x) {
+      const size_t index = static_cast<size_t>(y) * kSize + x;
+      ASSERT_NEAR(image.pixels[index], expected[header + index], 10) << "at " << x << "," << y;
+    }
+  }
+}
 }  // namespace
