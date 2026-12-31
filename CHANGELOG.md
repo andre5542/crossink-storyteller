@@ -41,6 +41,7 @@
 
 ### Changed
 
+- The menus are fully in French. 249 texts, most of them for Storyteller, Sync Server and Articles, were still in English. Download French again in `Settings > System > Device > Download Languages` to get them.
 - Includes CrossInk 2.1.0 (its second release candidate, from December 19), listed under v2.1.0 below. Its `Sync on Sleep` setting sits next to this fork's `Also on Power On/Off`; with both on, this fork's sync runs and CrossInk's is skipped. Its `Bookmarks` sync needs CrossPoint Sync, so it stays off with a Storyteller server, which syncs bookmarks through clippings sync instead.
 - In the library's grid view on the X3 and X4, the front Left and Right buttons now move from book to book, like on other screens, and holding one jumps a page. The side buttons open `Sort` (top) and the menu (bottom), with their labels beside the grid. The list view keeps its buttons.
 - This fork's GitHub repository is now `andre5542/crossInk-storyteller`. `Check for Updates`, `Update Channel`, the release notes link and the reader's User-Agent use the new name. Readers on older builds keep finding updates, because GitHub forwards the old name to the new one.

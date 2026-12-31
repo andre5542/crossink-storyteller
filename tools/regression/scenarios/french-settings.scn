@@ -1,0 +1,38 @@
+# The French translation from the card: the System tab and Sync Server, where
+# most texts belong to this fork, have no English left.
+@tags gate
+@storyteller
+@sd-copy /.crossink/languages/french.yaml lib/I18n/translations/french.yaml
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Check for Updates
+key DOWN
+key ENTER
+screen Device Name.*Download Languages
+key DOWN x3
+key ENTER
+screen English.*Français 20
+key DOWN
+key ENTER
+# The reader restarts into French.
+screen Parcourir.*Réglages 90
+# A key pressed while the home screen is still being drawn can get lost.
+sleep 2
+key DOWN x3
+key ENTER
+screen Écran de veille 20
+key RIGHT x3
+screen Serveur de synchro.*Mise à jour
+shot system
+key DOWN x7
+key ENTER
+screen Serveur de synchro.*Associer avec un code 15
+# No picture of this one: the server's port is in it, and changes.
+screen-not Username|Password|Server Type|Not set|Prompt|Never|Auto Sync
+heap-min-free 30000

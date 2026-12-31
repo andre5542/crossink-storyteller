@@ -1,0 +1,40 @@
+# The French translation from the card: the Storyteller library has no English
+# left, apart from the titles of the books.
+@tags gate
+@storyteller --virtual 40 --page-size 20
+@sd-copy /.crossink/languages/french.yaml lib/I18n/translations/french.yaml
+@timeout 300
+screen What's New 30
+key BACK
+screen Browse Files
+key DOWN x3
+key ENTER
+screen Settings.*Sleep Screen
+key RIGHT x3
+screen Check for Updates
+key DOWN
+key ENTER
+screen Device Name.*Download Languages
+key DOWN x3
+key ENTER
+screen English.*Français 20
+key DOWN
+key ENTER
+# The reader restarts into French.
+screen Parcourir.*Réglages 90
+# A key pressed while the home screen is still being drawn can get lost.
+sleep 2
+key DOWN x2
+key ENTER
+screen Transfert de fichiers.*Storyteller 20
+shot file-transfer
+key ENTER
+screen Storyteller.*En cours de lecture.*Tous les livres.*Collections 30
+screen-not Currently|All books|Authors
+shot root
+key DOWN x3
+key ENTER
+screen Storyteller  1-20.*Tout télécharger.*Block Font Sizes 30
+screen-not Download all
+shot all-books
+heap-min-free 30000
